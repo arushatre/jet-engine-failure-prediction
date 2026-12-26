@@ -129,6 +129,7 @@ def test_a_bad_quarter_is_refused(tmp_path, damage, message):
     write_day(tmp_path, day, **damage)
     with pytest.raises(ValueError, match=message):
         quarterly.validate(QUARTER, tmp_path)
+    assert not (tmp_path / f"{day}.parquet").exists()  # the next run downloads it again
 
 
 def test_a_good_quarter_is_accepted_and_a_refused_one_records_nothing(world, monkeypatch):

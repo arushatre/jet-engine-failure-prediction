@@ -165,6 +165,18 @@ def test_a_stuck_impossible_value_is_refused_until_it_can_be_named(history, sens
         assert sensor in {r["sensor"] for r in reply.json()["reasons"]}
 
 
+@pytest.mark.parametrize("sensor", LIMITS)
+@pytest.mark.parametrize("gap", range(1, 9))
+def test_an_impossible_value_with_a_gap_never_gets_an_unnamed_number(history, sensor, gap):
+    """A missing reading restarts the count of repeats."""
+    cut = {"cycles": history["cycles"][:9],
+           "sensors": {s: v[:9] for s, v in history["sensors"].items()}}
+    cut["sensors"][sensor] = [9999.0 if LIMITS[sensor][1] < 9999 else 65535.0] * 9
+    cut["sensors"][sensor][gap] = None
+    reply = ask(cut)
+    assert reply.status_code == 422 or sensor in {r["sensor"] for r in reply.json()["reasons"]}
+
+
 @pytest.mark.skipif(not (RAW / "CMAPSSData.zip").exists(), reason="no NASA archive")
 def test_every_nasa_engine_is_well_inside_the_limits():
     """All four data sets, so all six operating settings and both failure types."""

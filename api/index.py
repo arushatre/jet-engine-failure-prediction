@@ -48,11 +48,13 @@ class History(BaseModel):
     the rolling features can then move the answer by a fraction of a cycle.
 
     A sensor is refused as sent in the wrong unit when every reading is outside its wide physical
-    limits. One believable reading, a zero, or at least 8 identical readings (an error code such as
-    9999) make it a broken sensor, which the trust check judges instead. That check compares levels
-    only from 20 cycles, so in a shorter history these can still get a number with only a "short
-    history" CAUTION: a sensor that reads zero, a unit that changes partway, and a wrong unit whose
-    values stay inside the limits (s20 or s21 in kg/s, or pressures in psi above ambient).
+    limits. One believable reading, a zero, or one value repeated through the last 8 readings (an
+    error code such as 9999) make it a broken sensor, which the trust check judges instead. With
+    `trace`, the first cycles of such a history still show numbers, from before it could be named.
+    The check compares levels only from 20 cycles, so in a shorter history these can still get a
+    number with only a "short history" CAUTION: a sensor that reads zero, a unit that changes
+    partway, and a wrong unit whose values stay inside the limits (s20 or s21 in kg/s, or pressures
+    in psi above ambient).
     """
     model_config = ConfigDict(extra="forbid")
     cycles: list[Annotated[int, Field(ge=1, le=100_000)]] = Field(
@@ -75,7 +77,8 @@ class History(BaseModel):
             low, high, unit = LIMITS.get(name, (-math.inf, math.inf, ""))
             seen = [v for v in values if v is not None]
             # From 8 repeats the trust check always names a stuck sensor. Before that, refusing is safer.
-            stuck = len(seen) >= 8 and len(set(seen)) == 1
+            run = values[:-1] if values[-1] is None else values
+            stuck = len(run) >= 8 and None not in run[-8:] and len(set(seen)) == 1
             if seen and not stuck and all(v != 0 and not low <= v <= high for v in seen):
                 raise ValueError(f"every {name} reading is outside {low} to {high}: "
                                  f"send {unit}, as in the NASA files")
