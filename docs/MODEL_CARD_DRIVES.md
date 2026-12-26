@@ -134,6 +134,9 @@ Lead over the change in SMART 187 alone: -3 to +11 hits, PR-AUC +0.069 to +0.169
 Chosen model intervals: hits 49 to 71, recall 18.1% to 25.7%, PR-AUC 0.261 to 0.383.
 Lead over the change in SMART 187 alone: -8 to +9 hits, PR-AUC +0.083 to +0.155.
 
+Planned check, with censored drives counted as 0 instead of left out: the chosen model's PR-AUC goes
+from 0.365 to 0.362 at 90 days and from 0.320 to 0.315 at 182 days.
+
 ### What the tests show
 
 - **No clear lead in the top 100 over SMART 187 alone.** The model had 48 hits against 45 at 90 days,

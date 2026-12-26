@@ -188,6 +188,9 @@ def model_rows(v):
 def test_drive_locked_test_numbers():
     test = load("drives_test")
     silent = "failures_of_drives_silent_on_the_date"
+    moved = [f"from {m['pr_auc']:.3f} to {m['pr_auc_censored_as_0']:.3f}"
+             for m in (test[w]["models"][test[w]["chosen"]] for w in ("90", "182"))]
+    check(DRIVES, [f"{moved[0]} at 90 days and {moved[1]} at 182 days"])
     signal = "30-day change in SMART 187"
     hits = {w: [f"{test[w]['models'][m]['hits_at_k']:.0f}" for m in (test[w]["chosen"], signal)]
             for w in ("90", "182")}
