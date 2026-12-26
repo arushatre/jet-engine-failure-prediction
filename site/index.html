@@ -302,6 +302,7 @@ summary{cursor:pointer;width:fit-content;min-height:24px}
 </table></div>
 <div class="ctl"><button type="button" id="p-more" aria-controls="p-table">Show all</button></div>
 <p class="note">Main signals are what raised the model’s number most. They are not proven causes. SMART 187 is the drive’s own count of read errors it could not fix. Action follows the costs you set under “Replace, watch or leave”.</p>
+<p class="note">Take the data: <a href="forecasts.json">every forecast as JSON</a>, or <a id="p-csv">every drive’s chance as CSV</a>.</p>
 <div class="detail">
 <h3>Check that nothing was changed</h3>
 <p class="sub">Download the files from the <a id="p-release">public release</a> into one folder and run this there. Every line should say OK.</p>
@@ -360,7 +361,7 @@ summary{cursor:pointer;width:fit-content;min-height:24px}
 
 <section aria-labelledby="yours" class="vsec" id="r-section" hidden>
 <h2 id="yours">Your rule against the model</h2>
-<p class="sub">Write a simple rule and see what it would have caught in a closed window, next to the model listing the same number of drives.</p>
+<p class="sub">Write a simple rule and see what it would have caught in a closed window, next to the model listing the same number of drives. This is one drive model in one company’s data centres, so don’t expect the same counts in your fleet.</p>
 <div class="box">
 <div class="ctl" id="r-windows" role="group" aria-labelledby="r-w"><span id="r-w">Window</span></div>
 <p class="note">Each date is the last day of data used.</p>
@@ -390,18 +391,18 @@ summary{cursor:pointer;width:fit-content;min-height:24px}
 
 <section aria-labelledby="action" class="drv" hidden>
 <h2 id="action">Replace, watch or leave</h2>
-<p class="sub">Swap a drive when its chance of failing times the cost of a failure is above the cost of a swap; watch it when that is above half the swap cost; otherwise leave it.</p>
+<p class="sub">Replace a drive when its chance of failing times the cost of a failure is above the cost of replacing it early; watch it when that is above half the replacement cost; otherwise leave it.</p>
 <div class="box">
 <div class="costs">
 <label>Cost of an unplanned failure, $ (assumption)<input id="a-fail" type="number" min="0" step="any" inputmode="decimal" value="600" aria-describedby="a-error"></label>
-<label>Cost of an early swap, $ (assumption)<input id="a-swap" type="number" min="0" step="any" inputmode="decimal" value="200" aria-describedby="a-error"></label>
+<label>Cost of an early replacement, $ (assumption)<input id="a-swap" type="number" min="0" step="any" inputmode="decimal" value="200" aria-describedby="a-error"></label>
 </div>
 <p class="note">Both costs are made-up starting values. Put in your own.</p>
 <p id="a-error" aria-live="polite"></p>
 <div class="ctl spans" role="group" aria-labelledby="a-span"><span id="a-span">Window</span></div>
 <p id="a-rule" aria-live="polite"></p>
 <ul class="counts" id="a-counts" aria-live="polite"></ul>
-<p class="note">Counts cover every drive in the live forecast. Its windows start at the data cutoff, not today. The rule assumes an early swap avoids the whole failure cost.</p>
+<p class="note">Counts cover every drive in the live forecast. Its windows start at the data cutoff, not today. The rule assumes an early replacement avoids the whole failure cost.</p>
 <p class="note"><span id="a-low"></span> <a href="https://github.com/arushatre/jet-engine-failure-prediction/blob/main/docs/MODEL_CARD_DRIVES.md">Read the drive model card</a>.</p>
 </div>
 </section>

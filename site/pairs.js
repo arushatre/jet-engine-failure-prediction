@@ -1,19 +1,11 @@
 // "Beat the model": guess which of two real past drives failed. Data: pairs.json.
-const $=id=>document.getElementById(id);
-const num=n=>n.toLocaleString('en-US');
-const date=iso=>new Date(iso+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+import {$,el,num,date,load} from './drives.js';
+
 const percent=(x,places=1)=>`${(x*100).toFixed(places)}%`;
 // The order of each drive's counters in pairs.json: SMART 5, 187, 188, 197, 198.
 const COUNTERS=['Reallocated sectors','Uncorrectable read errors','Command timeouts','Pending sectors','Offline uncorrectable'];
 const NAMES=['Drive A','Drive B'];
 let data, round, you, model;
-
-function el(tag,attrs={},...kids){
-  const node=document.createElement(tag);
-  for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);
-  node.append(...kids);
-  return node;
-}
 
 function reading([value,change]){
   if(value===null)return 'not reported';
@@ -78,9 +70,7 @@ function summary(){
 function start(){ round=0; you=0; model=0; show(); }
 
 try{
-  const reply=await fetch('pairs.json');
-  if(!reply.ok)throw new Error(reply.status);
-  data=await reply.json();
+  data=await load('pairs.json');
   $('g-intro').textContent=`Two real drives on ${date(data.cutoff)}. One failed within ${data.days}\u00a0days. Which one?`;
   $('g-next').addEventListener('click',()=>{
     if(round===data.pairs.length)start();

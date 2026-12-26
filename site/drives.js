@@ -38,13 +38,13 @@ export function costs(){
     if(!(v>0)||!isFinite(v))return {error:`The ${name} must be above zero.`};
     return {v};
   };
-  const fail=read('a-fail','cost of an unplanned failure'), swap=read('a-swap','cost of an early swap');
+  const fail=read('a-fail','cost of an unplanned failure'), swap=read('a-swap','cost of an early replacement');
   $('a-fail').setAttribute('aria-invalid',!!fail.error); $('a-swap').setAttribute('aria-invalid',!!swap.error);
   if(fail.error||swap.error)return {error:fail.error||swap.error};
   return {fail:fail.v,swap:swap.v,
-    note:swap.v>=fail.v?'An early swap costs at least as much as the failure it prevents, so no drive is worth swapping.':''};
+    note:swap.v>=fail.v?'An early replacement costs at least as much as the failure it prevents, so no drive is worth replacing.':''};
 }
-const action=(p,c)=>{const v=Math.round(p*UNIT);return above(v,c)?'Swap':above(v,c,2)?'Watch':'Leave'};
+const action=(p,c)=>{const v=Math.round(p*UNIT);return above(v,c)?'Replace':above(v,c,2)?'Watch':'Leave'};
 
 export function reason([signal,value]){
   const m=signal.match(/^(.*), change over (\d+) days$/);
@@ -79,9 +79,9 @@ function actionView(){
   if(c.error){$('a-rule').textContent='No result until both costs are valid.';$('a-counts').replaceChildren();return}
   const count=times=>chances[span].filter(v=>above(v,c,times)).length;
   const swap=count(1), watch=count(2)-swap, r=c.swap/c.fail;
-  $('a-rule').textContent=`Over ${span} days: `+(r<1?`swap above ${line(r)}, watch above ${line(r/2)}, otherwise leave.`
-    :r<2?`swap none, watch above ${line(r/2)}, otherwise leave.`:'leave every drive.');
-  $('a-counts').replaceChildren(...[['swap',swap],['watch',watch],['leave',data.live.drives-swap-watch]]
+  $('a-rule').textContent=`Over ${span} days: `+(r<1?`replace above ${line(r)}, watch above ${line(r/2)}, otherwise leave.`
+    :r<2?`replace none, watch above ${line(r/2)}, otherwise leave.`:'leave every drive.');
+  $('a-counts').replaceChildren(...[['replace',swap],['watch',watch],['leave',data.live.drives-swap-watch]]
     .map(([name,n])=>el('li',{},el('b',{},num(n)),el('span',{},`${n===1?'drive':'drives'} to ${name}`))));
 }
 
@@ -89,7 +89,7 @@ function proof(){
   const live=data.live;
   $('p-sums').replaceChildren(...Object.entries(live.sha256).map(([name,digest])=>
     el('div',{},el('dt',{},name),el('dd',{},el('code',{},digest)))));
-  $('p-release').href=live.release;
+  $('p-release').href=live.release; $('p-csv').href=live.csv;
 }
 
 const publishing=s=>s.kind==='BACKTEST'?'the simulated publishing date':'the publishing date';

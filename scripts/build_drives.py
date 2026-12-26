@@ -80,7 +80,8 @@ def live():
     return {"statement": forecast["statement"], "published": forecast["published"],
             "data_cutoff": forecast["data_cutoff"], "drive_model": forecast["drive_model"],
             "drives": forecast["drives"], "sha256": {name: digest for digest, name in sums},
-            "release": f"{REPO}/releases/tag/{tag}", "windows": windows}
+            "release": f"{REPO}/releases/tag/{tag}",
+            "csv": f"{RAW}/{tag}/forecasts/{folder.name}/all_drives.csv", "windows": windows}
 
 
 def forecasts():

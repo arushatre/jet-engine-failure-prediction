@@ -173,7 +173,7 @@ def test_the_insight_parts_keep_their_labels():
     code = (ROOT / "site" / "insights.js").read_text()
     for label in ("Exploratory: made after these outcomes were known.", "The lists are nested", "the windows overlap each other",
                   "small enough to be chance",
-                  "no clear lead", "wasted swap", "had no reading",
+                  "no clear lead", "wasted replacement", "had no reading",
                   "Most hits came before publishing.", "had no publishing date",
                   "Among all active drives", "on the cutoff day", "showed one later, before the day they failed"):
         assert label in code
