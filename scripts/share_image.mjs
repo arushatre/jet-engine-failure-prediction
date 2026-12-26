@@ -1,9 +1,10 @@
-// Write site/share.png (1200x630) and site/apple-touch-icon.png from the real page.
-// Run: node scripts/share_image.mjs   (needs node 22+ and Google Chrome; set CHROME to override)
+// Write site/share.png (1200x630), site/apple-touch-icon.png and docs/demo.gif from the real page.
+// Run: node scripts/share_image.mjs   (needs node 22+, ffmpeg and Google Chrome; set CHROME to override)
+// Add the public URL to film the GIF with live predictions: node scripts/share_image.mjs https://...
 // The page runs its default freeze sabotage with no API behind it, so it replays the recorded
 // real reply (tests/test_demo.py pins that it equals the model's answer).
-import {spawn} from 'node:child_process';
-import {mkdtempSync, readFileSync, rmSync, statSync, writeFileSync} from 'node:fs';
+import {execFileSync, spawn} from 'node:child_process';
+import {mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync} from 'node:fs';
 import {createServer} from 'node:http';
 import {tmpdir} from 'node:os';
 import {extname, join, normalize} from 'node:path';
@@ -79,6 +80,26 @@ try {
   await run(`document.body.style.margin = 0; document.body.innerHTML = ${JSON.stringify(mark)}`);
   await wait(300);
   await save('apple-touch-icon.png');
+
+  // The guided run, as a visitor sees it, at 5 frames a second.
+  await send('Emulation.setEmulatedMedia', {features: [
+    {name: 'prefers-color-scheme', value: 'light'}, {name: 'prefers-reduced-motion', value: 'no-preference'}]});
+  await size(900, 760, 1);
+  await send('Page.navigate', {url: process.argv[2] ?? `http://127.0.0.1:${server.address().port}/`});
+  await until('the first replay', () => run("!!document.getElementById('d-end')?.textContent"));
+  await run("document.documentElement.style.scrollbarWidth = 'none'; document.querySelector('header.top').remove(); document.getElementById('d-go').click()");
+  await wait(300);
+  await run("document.getElementById('d-caption').scrollIntoView({behavior: 'instant'})");
+  const frames = join(profile, 'frames'), gif = new URL('../docs/demo.gif', import.meta.url).pathname;
+  mkdirSync(frames);
+  for (let n = 0, start = Date.now(); n < 110; n++) {
+    await wait(Math.max(0, start + n * 200 - Date.now()));
+    writeFileSync(join(frames, `${String(n).padStart(3, '0')}.png`),
+      Buffer.from((await send('Page.captureScreenshot')).data, 'base64'));
+  }
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '5', '-i', join(frames, '%03d.png'),
+    '-vf', 'split[a][b];[a]palettegen=max_colors=64[p];[b][p]paletteuse=dither=none', gif]);
+  console.log('demo.gif', statSync(gif).size, 'bytes');
   socket.close();
 } finally {
   chrome.kill();

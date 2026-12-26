@@ -45,6 +45,9 @@ jobs:
       - id: results
         if: always()
         run: if [ -n "$(git status --porcelain results)" ]; then echo changed=true >> "$GITHUB_OUTPUT"; fi
+      # The page's analysis covers every scored backtest, so it is rebuilt when one closes.
+      - if: always() && steps.results.outputs.changed
+        run: python -m drives.insights
       # Also after a failure, so an interrupted download carries on next time.
       - id: days
         if: always()
@@ -62,6 +65,7 @@ jobs:
             results/ledger.json
             results/drift.json
             results/challengers.json
+            results/insights.json
           if-no-files-found: error
       # The next forecast, for review. Nothing here is published.
       - if: steps.results.outputs.changed
@@ -94,7 +98,7 @@ jobs:
           BRANCH: ${{ github.ref_name }}
         run: |
           python3 scripts/build_drives.py  # the site shows these results
-          git add results site/drives.json site/chances.json site/forecasts.json site/pairs.json
+          git add results site/drives.json site/chances.json site/forecasts.json site/pairs.json site/insights.json
           git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

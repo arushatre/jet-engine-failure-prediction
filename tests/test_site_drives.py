@@ -9,12 +9,14 @@ from scripts import build_drives
 from scripts.build_drives import (
     CHANCES,
     FEED,
+    INSIGHTS,
     OUT,
     PAIRS,
     ROOT,
     build,
     build_chances,
     build_feed,
+    build_insights,
     build_pairs,
 )
 
@@ -131,6 +133,53 @@ def test_the_noscript_style_only_hides_the_loading_line():
     page = (ROOT / "site" / "index.html").read_text()
     assert re.findall(r"<noscript>(?:(?!</noscript>).)*?<style>(.*?)</style>", page,
                       re.DOTALL) == ["#p-load{display:none}"]
+
+
+def test_the_insights_equal_a_fresh_build_and_stay_small():
+    assert INSIGHTS.read_text() == build_insights()
+    assert INSIGHTS.stat().st_size < 60_000
+
+
+def test_the_page_gets_the_later_warning_signs():
+    saved = read("results/insights.json")["misses"]["windows"]
+    for window, source in zip(json.loads(INSIGHTS.read_text())["windows"], saved, strict=True):
+        misses = window["misses"]
+        assert misses["sign_before_failing"] == source["never_listed"]["sign_before_failing"]
+        assert misses["sign_before_failing"]["checked"] == misses["warning_sign"]["none"]
+
+
+def test_the_rule_tally_is_recounted_from_the_results():
+    rows = [r for w in read("results/insights.json")["your_rule"]["windows"] for r in w["rises"]]
+    diff = [r["rule"]["caught"] - r["model"]["caught"] for r in rows]
+    tally = json.loads(INSIGHTS.read_text())["tally"]
+    assert tally == {"wins": sum(d > 0 for d in diff), "ties": diff.count(0),
+                     "losses": sum(d < 0 for d in diff)}
+    assert sum(tally.values()) == len(diff)
+    # "Most gaps are small enough to be chance": within two standard deviations of a counting gap.
+    small = [abs(d) <= 2 * (r["rule"]["caught"] + r["model"]["caught"]) ** 0.5
+             for d, r in zip(diff, rows)]
+    assert sum(small) > len(small) / 2
+
+
+def test_nearly_all_short_window_hits_had_failed_before_publishing():
+    """The reason the page gives for showing no savings figure."""
+    windows = read("results/insights.json")["warning_time"]["windows"]
+    short = min(w["days"] for w in windows)
+    hits = [w["model"] for w in windows if w["days"] == short]
+    assert sum(h["failed_by_publishing"] for h in hits) > 0.9 * sum(h["failures"] for h in hits)
+
+
+def test_the_insight_parts_keep_their_labels():
+    code = (ROOT / "site" / "insights.js").read_text()
+    for label in ("Exploratory: made after these outcomes were known.", "The lists are nested", "the windows overlap each other",
+                  "small enough to be chance",
+                  "no clear lead", "wasted replacement", "had no reading",
+                  "Most hits came before publishing.", "had no publishing date",
+                  "Among all active drives", "on the cutoff day", "showed one later, before the day they failed"):
+        assert label in code
+    assert "innerHTML" not in code
+    assert "could not be seen" not in code
+    assert "No savings figure" in code and "avoided" not in code.lower()
 
 
 def test_the_guessing_game_is_fresh_and_does_not_give_the_answer_away():
