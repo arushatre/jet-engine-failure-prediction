@@ -1,12 +1,15 @@
 """Synthetic engines only: five sensors that wear together, each with its own noise."""
 import json
+from itertools import combinations
 
 import numpy as np
 import pandas as pd
 import pytest
 
 import trust_eval
+from rul import trust
 from rul.data import COLUMNS, SENSORS, add_rul
+from rul.features import build_features
 from rul.models import Config
 from rul.trust import CAUTION, DONT_TRUST, TRUST, Detector
 
@@ -101,6 +104,24 @@ def test_estimates_replace_only_hidden_readings(trained):
     estimated = detector.estimate(broken, hidden)
     assert (estimated["s2"] - engine["s2"]).abs().mean() < 2
     np.testing.assert_allclose(estimated["s3"], engine["s3"])
+
+
+def test_many_missing_pairs_are_repaired_one_by_one_but_built_at_once(trained, monkeypatch):
+    detector, engine, config = trained[0], fleet([20]), Config(window=30, slope=True, cycle=True)
+    rows = {40 + 10 * k: list(pair) for k, pair in enumerate(combinations(detector.sensors, 2))}
+    for row, pair in rows.items():
+        engine.loc[row, pair] = np.nan
+    calls = []
+    monkeypatch.setattr(trust, "build_features",
+                        lambda *args: calls.append(1) or build_features(*args))
+    verdict = detector.check(engine)
+    features = detector.repaired_features(engine, verdict, config)
+    assert len(calls) == 2  # it was once per pair, which let one request take seconds
+    for row, pair in rows.items():
+        hidden = np.tile(verdict.rank[row] > 0, (len(engine), 1))
+        alone = build_features(detector.estimate(engine, hidden), detector.sensors, config)
+        suspects = [c for c in alone if c.split("_")[0] in pair]
+        assert features.loc[row, suspects].tolist() == alone.loc[row, suspects].tolist()
 
 
 def test_json_round_trip(trained):

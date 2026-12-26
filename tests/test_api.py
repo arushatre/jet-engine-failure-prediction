@@ -1,9 +1,12 @@
 import json
+from importlib.metadata import requires
 from pathlib import Path
 
 import pandas as pd
 import pytest
 from fastapi.testclient import TestClient
+from packaging.requirements import Requirement
+from packaging.utils import canonicalize_name
 
 from api.index import DETECTOR, MAX_BYTES, SENSORS, app
 from rul.artifact import Artifact
@@ -139,3 +142,22 @@ def test_estimate_is_inside_its_range_and_contributions_add_up(history):
 def test_health_and_model_info():
     assert client.get("/api/health").json()["status"] == "ok"
     assert client.get("/api/model-info").json()["version"] == "fd001-v1"
+
+
+def test_deployed_packages_are_all_pinned_all_needed_and_the_tested_versions():
+    root = Path(__file__).parents[1]
+    tested, deployed = ([line for line in (root / name).read_text().splitlines()
+                         if line and not line.startswith("#")]
+                        for name in ("requirements.txt", "api/requirements.txt"))
+    assert set(deployed) <= set(tested) and all("==" in line for line in deployed)
+    vercel = {"python_version": "3.12", "python_full_version": "3.12.0", "sys_platform": "linux",
+              "platform_system": "Linux", "os_name": "posix", "extra": ""}
+    needed = {"fastapi", "pydantic", "lightgbm", "numpy", "pandas", "scipy"}  # the API's imports
+    queue = list(needed)
+    while queue:
+        for need in map(Requirement, requires(queue.pop()) or []):
+            name = canonicalize_name(need.name)
+            if name not in needed and (not need.marker or need.marker.evaluate(vercel)):
+                needed.add(name)
+                queue.append(name)
+    assert {line.split("==")[0] for line in deployed} == needed

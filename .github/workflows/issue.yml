@@ -1,0 +1,27 @@
+# Opens one issue, unless one with the same title is already open. Called by the other workflows.
+name: Issue
+on:
+  workflow_call:
+    inputs:
+      title:
+        type: string
+        required: true
+      body:
+        type: string
+        required: true
+permissions: {}
+jobs:
+  open:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TITLE: ${{ inputs.title }}
+      BODY: ${{ inputs.body }}
+    steps:
+      - run: |
+          open=$(gh issue list --state open --limit 500 --json title --jq '.[].title')
+          grep -qxF "$TITLE" <<< "$open" || gh issue create --title "$TITLE" --body "$BODY"
