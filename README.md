@@ -98,10 +98,12 @@ RMSE is the typical miss in flight cycles.
 
 ### The trust layer: 30 held-back engines, faults injected on purpose
 
+SD is the standard deviation of a sensor's reading around its own trailing mean, its normal noise.
+
 | Fault, noticed within 20 cycles | Trust layer | Fixed limits |
 |---|---|---|
 | All unseen single-sensor faults | 84.3% | 49.2% |
-| Sudden offset, +3 standard deviations | 100.0% | 41.2% |
+| Sudden offset, +3 SD | 100.0% | 41.2% |
 | Added noise, 2 SD | 72.9% | 42.9% |
 | Slow drift, +5 SD over 60 cycles | 51.9% | 14.5% |
 | Drift that copies normal wear | 21.7% | 11.0% |
