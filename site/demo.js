@@ -180,7 +180,7 @@ async function play() {
   if (answer.error) { $('d-out').hidden = true; return say('d-status', answer.error); }
   say('d-status', '');
   put(scenario, answer);
-  replay(run.reply.trace.length, 8000, signal);
+  replay(run.reply.trace.length, 4800, signal); // under 5 s, so it needs no pause button
 }
 
 // The guided run: about 20 seconds through the same code as Play. Both setups have recordings.
@@ -385,6 +385,7 @@ try {
   document.querySelectorAll('[data-kind]').forEach(b => b.addEventListener('click', () => {
     load(DEFAULTS[b.dataset.kind]);
     runNow();
+    reveal('demo');
   }));
   $('d-copy').addEventListener('click', async () => {
     if (!$('d-form').reportValidity()) return;
