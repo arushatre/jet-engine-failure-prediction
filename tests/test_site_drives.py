@@ -162,9 +162,10 @@ def test_the_insight_parts_keep_their_labels():
     for label in ("Exploratory: made after these outcomes were known.", "The windows overlap",
                   "no clear lead", "wasted swap", "had no reading",
                   "Most hits came before publishing.", "had no publishing date",
-                  "Among all active drives", "could not be seen in these counters"):
+                  "Among all active drives", "on the cutoff day", "showed one later, before the day they failed"):
         assert label in code
     assert "innerHTML" not in code
+    assert "could not be seen" not in code
 
 
 def test_the_guessing_game_is_fresh_and_does_not_give_the_answer_away():
