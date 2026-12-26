@@ -150,6 +150,8 @@ tbody tr:last-child>*{border-bottom:0;font-weight:650}
 .k-safe{width:22px;border-top:5px solid var(--acc)}.k-raw{width:22px;border-top:3px dashed var(--warn)}
 #d-now .k-t{width:12px;height:12px;border-radius:50%;border:3px solid var(--ink)}
 #d-end:not(:empty){margin-top:12px;max-width:60ch}
+#d-why{margin-top:16px;padding-top:14px;border-top:1px solid var(--rule);font-size:14px}
+#d-moved{margin:0;padding:0;list-style:none;max-width:60ch}#d-moved li{display:flex;justify-content:space-between;gap:16px;padding-block:3px}#d-moved b{flex:none;font-weight:600;font-variant-numeric:tabular-nums}
 .demo .detail{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px 32px}.demo .detail .note{margin:0}
 footer{margin-top:88px;border-top:1px solid var(--rule);padding-block:24px 40px;font-size:13px;color:var(--mut)}
 footer p+p{margin-top:8px}footer p{max-width:64ch}
@@ -162,7 +164,7 @@ section{margin-top:56px}h2{font-size:21px}
 .box{padding:16px;border-radius:14px}.detail{margin:20px -15px -15px;padding:18px 15px;border-radius:0 0 13px 13px}
 .grid{gap:4px}.kinds button{padding-inline:4px}#d-caption:not(:empty){min-height:6.4em}#d-what{min-height:4.8em}#d-reason{min-height:4.8em}#d-now>div+div{padding-left:12px}#d-now dt{gap:6px}#d-now .k-safe,#d-now .k-raw{width:16px}#d-now dd{font-size:26px}#d-now .none{font-size:15px;line-height:2.08}#d-chart{height:260px}.tile{font-size:12px;border-radius:6px}.tile .m{top:3px;right:3px;width:7px;height:7px}
 #sum{min-height:4.8em}#say{min-height:6.4em}th,td{padding-left:10px}}
-@media (max-width:360px){.stats b{font-size:20px}.hits th,.hits td{padding-left:6px}.hits td>i{margin-left:4px;width:36px}}
+@media (max-width:360px){.stats b{font-size:20px}.hits th,.hits td{padding-left:6px}.hits td>i{margin-left:4px;width:36px}.dtab th>i{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}.tile:hover{transform:none}}
 /* Beat the model */
 .box>#g-step{margin:0}
@@ -309,6 +311,7 @@ html{scroll-padding-top:56px}
 </dl>
 <svg id="d-chart" role="img" aria-label="Predicted flights left at each flight, with and without the checks. The numbers are in the text above and below."></svg>
 <p id="d-end" aria-live="polite"></p>
+<div id="d-why" hidden><p id="d-why-say"></p><ul id="d-moved"></ul><p class="note" id="d-why-note"></p></div>
 <p class="note" id="d-meta"></p>
 </div>
 </div>

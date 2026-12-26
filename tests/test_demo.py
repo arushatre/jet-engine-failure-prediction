@@ -106,6 +106,24 @@ def test_malformed_links_fall_back_to_a_default():
     assert parsed[5]["chosen"] == {**default["freeze"], "engine": 77}
 
 
+@needs_node
+def test_the_page_shows_what_moved_the_last_prediction():
+    for kind in SABOTAGES:  # the recorded fallback must be able to show it too
+        reply = recorded(kind)["reply"]
+        assert ("contributions" in reply) == (reply["state"] != "DONT_TRUST"), kind
+        if "contributions" not in reply:
+            continue
+        sensors = {k: v for k, v in reply["contributions"]["sensors"].items() if k != "cycle"}
+        top = build_demo.node("m.movers(input)", reply["contributions"])
+        assert top == [[k, sensors[k]] for k in sorted(sensors, key=lambda k: -abs(sensors[k]))[:3]]
+        assert (reply["cycle"], reply["predicted"]) == (
+            reply["trace"][-1]["cycle"], reply["trace"][-1]["predicted"])
+    code = (build_demo.ROOT / "site" / "demo.js").read_text()
+    assert "contributions, predicted, cycle, state} = run.reply" in code
+    for label in ("not what is causing the wear", "so there is no prediction to explain"):
+        assert label in code
+
+
 def test_the_guided_run_starts_where_both_answers_agree():
     freeze = recorded("freeze")
     before = [s for s in freeze["reply"]["trace"] if s["cycle"] < freeze["scenario"]["from"]]

@@ -1,4 +1,4 @@
-// The sabotage maths, and nothing else: one demo engine and a scenario give the body sent to
+// The demo maths, and nothing else: one demo engine and a scenario give the body sent to
 // /api/predict. demo.js runs it in the browser, scripts/build_demo.py runs it through node.
 
 export const TYPES = ['freeze', 'noise', 'shift', 'unplug', 'swap', 'drift'];
@@ -24,6 +24,10 @@ export const engineFor = (engines, s) =>
 export const DRIFT_CLEAN = 104;
 
 export const linkFor = scenario => `?${new URLSearchParams(scenario)}`;
+
+// The three sensors that moved a prediction most, largest first. `cycle` is the engine's age, not a sensor.
+export const movers = contributions => Object.entries(contributions.sensors)
+  .filter(([name]) => name !== 'cycle').sort(([, a], [, b]) => Math.abs(b) - Math.abs(a)).slice(0, 3);
 
 // The scenario a shared link asks for, and the names of the values it got wrong.
 // Old links have no `sabotage`: they were all freezes.

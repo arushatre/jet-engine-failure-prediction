@@ -1,5 +1,5 @@
 // Sabotage demo: break the readings in the browser, ask the live API once, replay its answer.
-import {SIZES, SPREAD, DEFAULTS, DRIFT_CLEAN, body, engineFor, linkFor, parseLink} from './sabotage.js';
+import {SIZES, SPREAD, DEFAULTS, DRIFT_CLEAN, body, engineFor, linkFor, movers, parseLink} from './sabotage.js';
 const $ = id => document.getElementById(id);
 // Plain name, then NASA’s code.
 const NAMES = {
@@ -143,6 +143,7 @@ function clear() {
   for (const id of ['d-state', 'd-reason', 'd-flight', 'd-with', 'd-without', 'd-true', 'd-end', 'd-meta', 'd-record', 'd-copied']) say(id, '');
   delete $('d-state').dataset.state;
   $('d-out').hidden = false;
+  $('d-why').hidden = true;
   $('d-out').classList.remove('stale');
 }
 
@@ -263,7 +264,28 @@ function show(at) {
   $('d-miss').hidden = at < n || !fooled();
   $('d-true').textContent = at === n ? run.e.true_left : '?';
   draw(at);
-  if (at === n) say('d-end', ending());
+  if (at === n) { say('d-end', ending()); why(); }
+}
+
+// Which readings moved the last prediction. The model starts every engine from the same number.
+function why() {
+  const {contributions, predicted, cycle, state} = run.reply;
+  $('d-why').hidden = !contributions && state !== 'DONT_TRUST';
+  if (!contributions) {
+    $('d-moved').replaceChildren();
+    say('d-why-note', '');
+    return say('d-why-say', 'Failcast gave no number at the last flight, so there is no prediction to explain.');
+  }
+  const signed = v => `${v < 0 ? '\u2212' : '+'}${Math.abs(v).toFixed(1)}`, age = contributions.sensors.cycle;
+  say('d-why-say', `The three sensors that moved Failcast’s last prediction most (${Math.round(predicted)} left, at flight ${cycle}):`);
+  $('d-moved').replaceChildren(...movers(contributions).map(([sensor, value]) => {
+    const item = document.createElement('li'), amount = document.createElement('b');
+    amount.textContent = `${signed(value)}\u00a0flights`;
+    item.append(cap(sensorName(sensor)), amount);
+    return item;
+  }));
+  say('d-why-note', `These show how the model reached its number, not what is causing the wear. It starts every engine at ${Math.round(contributions.start)} flights.`
+    + (age ? ` The engine’s age moved it ${signed(age)}; the other sensors make up the rest.` : ''));
 }
 
 // Wrong at the end, and no warning on the way.
