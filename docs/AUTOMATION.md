@@ -7,11 +7,15 @@
 The last quarter handled is the last row of `results/challengers.json` (Q3 2026 before the first
 row). If the quarter after it is not public, nothing changes. If it is:
 
-1. Download the daily files that are missing and check the new quarter: every day present, the same
-   columns, no drive twice on a day, no needed column empty. A bad quarter stops the run.
-2. Score the published forecasts. A window that has not closed stays PENDING (`results/ledger.json`).
+1. Download the daily files that are missing and check each one of the new quarter: the same columns,
+   no drive twice on a day, no needed column empty. A bad file stops the run before scoring.
+2. Score the published forecasts (`results/ledger.json`): hits and misses for the model and for each
+   baseline list. A window that has not closed stays PENDING. A missing day does not stop scoring
+   (section C of `PREREGISTRATION.md` allows 3 in a window), but it stops the steps below, because
+   training needs every day.
 3. Compare every feature on the quarter's last day with the previous 90-day training data
    (`results/drift.json`). PSI above 0.2 is listed as drifted. It is a report, it triggers nothing.
+   Power-on hours and other running totals always drift, because the drives get older.
 4. Compare the challengers with the current settings (`results/challengers.json`).
 5. Write the next forecast as a workflow artifact, `next-forecast`, kept for 90 days.
 
@@ -46,8 +50,13 @@ writes nothing to the repo. Locally: `python -m drives.quarterly`.
 
 ## When it fails
 
-One issue, "The quarterly run failed", is opened unless one is already open. Nothing is committed,
-and the next run starts the quarter again. Downloaded days are kept.
+One issue, "The quarterly run failed", is opened unless one is already open. Results written before
+the failure are committed, but the quarter is not marked as handled, so the next run starts it again.
+Downloaded days are kept. If Backblaze replaces a bad file, delete the `drives-` caches (Actions,
+Caches), or the old copy is used again.
+
+It also fails if a quarter is still not public 120 days after it ended, in case its address changed.
+Rerunning an old run cannot replace newer results: its commit conflicts and fails.
 
 ## Limits
 
@@ -55,7 +64,9 @@ and the next run starts the quarter again. Downloaded days are kept.
   activity in a public repo.
 - GitHub drops a cache after 7 days without use. The history is then downloaded again, which is slow
   but needs no action. The job has 3 hours.
-- A day that Backblaze never releases blocks the quarter until someone decides what to do.
+- A day that Backblaze never releases blocks training until someone decides what to do.
+- Quarters come about 90 days apart, so in a quiet repo the schedule will often be paused when one
+  arrives. Then no issue is opened either. Check, and run it by hand.
 - Three challengers over two windows, every quarter: at 95%, a lucky promotion will happen now and
   then.
 - No forecast is written from a quarter if the quarter after it is already public.

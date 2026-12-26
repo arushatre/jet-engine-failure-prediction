@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from drives import dataset, ledger
+from drives import dataset, ledger, quarterly
 
 CUTOFF = date(2026, 3, 31)
 START = date(2025, 1, 1)
@@ -86,6 +86,28 @@ def test_nothing_after_the_cutoff_reaches_a_forecast(data):
     assert pd.read_csv(first / "all_drives.csv")["p10"].nunique() > 1  # the model did learn something
     assert {f.name: f.read_bytes() for f in first.iterdir()} == {
         f.name: f.read_bytes() for f in second.iterdir()}
+
+
+def test_other_settings_can_be_passed_in(data):
+    other = {w: ("other", ledger.candidates()["lightgbm 15 leaves"]) for w in ledger.WINDOWS}
+    folder = ledger.FORECASTS / "other"
+    ledger.make(DAY, DAY, folder, other)
+    windows = json.loads((folder / "forecast.json").read_text())["windows"]
+    assert {info["model"] for info in windows.values()} == {"other"}
+    assert "[num_leaves: 15]" in (folder / "model_10.txt").read_text()
+
+
+def test_challengers_train_only_on_windows_closed_by_the_comparison_date(data, monkeypatch):
+    end, asked = START + timedelta(85), []
+    monkeypatch.setattr(quarterly, "DATA", data)
+    monkeypatch.setattr(quarterly, "days_of", lambda name: [end])
+    monkeypatch.setattr(quarterly.judge, "__defaults__", (20,))
+    monkeypatch.setattr(quarterly, "training_days", lambda last, first: asked.append(last)
+                        or dataset.training_days(last, first))
+    log = quarterly.challenge("Q1_2025", [])
+    assert [(r["window"], r["evaluation_date"], r["decision"]) for r in log] == [
+        (w, str(end - timedelta(w)), "rejected") for w in (10, 20) for _ in quarterly.CHALLENGERS]
+    assert asked == [end - timedelta(20), end - timedelta(40)]
 
 
 def test_a_forecast_says_what_it_is(data):

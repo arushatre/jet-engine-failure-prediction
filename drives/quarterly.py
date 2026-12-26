@@ -7,7 +7,6 @@ import json
 import sys
 from datetime import date, timedelta
 from pathlib import Path
-from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
@@ -30,7 +29,6 @@ from drives.extract import DATA, KEYS, SMART, extract
 from drives.model import (
     FIRST_DATA,
     LIGHTGBM,
-    OUT,
     Learned,
     bootstrap,
     candidates,
@@ -42,6 +40,7 @@ REVIEW = ROOT / "review"
 SCHEMA = pa.schema([*KEYS.items(), *[(name, pa.int64()) for name in SMART]])
 FIRST_QUARTER = "Q1_2025"
 DONE_QUARTER = "Q3_2026"  # used by the first forecast, before this loop existed
+LATE = 120  # days after a quarter ends; Q3 2026 was released after 34
 DRIFTED = 0.2  # the usual PSI limit for a large shift
 
 # Fixed before any data after PUBLIC_WHEN_LISTED was public. Changing the list moves that date.
@@ -84,11 +83,13 @@ def fetch(name):
 
 
 def validate(name, folder):
-    missing = [str(d) for d in days_of(name) if not (folder / f"{d}.parquet").exists()]
-    if missing:
-        raise ValueError(f"{name} has missing days: {', '.join(missing[:5])}")
+    """Check every daily file of the quarter. Returns the days that have none."""
+    missing = []
     for day in days_of(name):
         path = folder / f"{day}.parquet"
+        if not path.exists():
+            missing.append(str(day))
+            continue
         if not pq.read_schema(path).equals(SCHEMA):
             raise ValueError(f"{day} has different columns or types")
         keys = pq.read_table(path, columns=list(KEYS)).to_pandas()
@@ -99,6 +100,7 @@ def validate(name, folder):
         if not (keys["model"] == MODEL).any():
             raise ValueError(f"{day} has no rows for {MODEL}")
         readings(day, folder)  # raises if a needed column has no values at all
+    return missing
 
 
 def psi(reference, current):
@@ -132,9 +134,8 @@ def all_settings():
 
 def current_settings(log):
     """The frozen choice for each window, replaced by the last promotion."""
-    frozen = json.loads(OUT.read_text())
-    current = {w: frozen[str(w)]["validation"]["chosen"] for w in ledger.WINDOWS}
-    return current | {r["window"]: r["challenger"] for r in log if r["decision"] == "promoted"}
+    promoted = {r["window"]: r["challenger"] for r in log if r["decision"] == "promoted"}
+    return ledger.frozen_settings() | promoted
 
 
 def judge(y, probabilities, current, day, draws=2000):
@@ -183,18 +184,10 @@ def challenge(name, log):
     return result
 
 
-def forecast(cutoff, published):
+def forecast(cutoff, published, log):
     """The next forecast, made by the ledger's own code with the current settings."""
-    log = read_json(RESULTS / "challengers.json", [])
-    chosen = {str(w): {"validation": {"chosen": name}} for w, name in current_settings(log).items()}
-    saved = ledger.OUT, ledger.candidates
-    # ledger.make takes no settings argument, so point it at the promoted ones.
-    ledger.OUT = SimpleNamespace(read_text=lambda: json.dumps(chosen))
-    ledger.candidates = all_settings
-    try:
-        ledger.make(cutoff, published, REVIEW / str(cutoff))
-    finally:
-        ledger.OUT, ledger.candidates = saved
+    chosen = {w: (name, all_settings()[name]) for w, name in current_settings(log).items()}
+    ledger.make(cutoff, published, REVIEW / str(cutoff), chosen)
 
 
 def write_json(name, value):
@@ -206,25 +199,30 @@ def run(today):
     log = read_json(RESULTS / "challengers.json", [])
     name = following(log[-1]["quarter"] if log else DONE_QUARTER)
     if not source.is_public(name):
+        if today > days_of(name)[-1] + timedelta(LATE):
+            raise ValueError(f"{name} is very late. Check whether its address has changed.")
         print(f"{name.replace('_', ' ')} is not public yet. Nothing changed.")
         return False
     fetch(name)
-    validate(name, DATA)
-    ledger.score_all()
+    missing = validate(name, DATA)
+    ledger.score_all()  # allows for a few missing days, by the rule in section C
+    if missing:  # training does not
+        raise ValueError(f"{name} has missing days: {', '.join(missing[:5])}")
     write_json("drift.json", drift(name))
     log += challenge(name, log)
-    # The log is what marks the quarter as done, so it is written after everything that can fail.
-    write_json("challengers.json", log)
     if source.is_public(following(name)):
         print(f"No forecast from {name}: the quarter after it is already public.")
     else:
-        forecast(days_of(name)[-1], today)
+        forecast(days_of(name)[-1], today, log)
+    # The log is what marks the quarter as done, so it is written after everything that can fail.
+    write_json("challengers.json", log)
     return True
 
 
 if __name__ == "__main__":
     if sys.argv[1:2] == ["forecast"]:
-        forecast(*map(date.fromisoformat, sys.argv[2:]))
+        cutoff, published = map(date.fromisoformat, sys.argv[2:])
+        forecast(cutoff, published, read_json(RESULTS / "challengers.json", []))
     elif sys.argv[1:]:
         raise SystemExit(__doc__)
     else:

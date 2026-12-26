@@ -58,13 +58,41 @@ def test_no_new_quarter_changes_nothing(world):
     assert snapshot(root) == {} and made == []
 
 
+def test_a_quarter_that_never_appears_is_an_error(world):
+    world[1].clear()
+    with pytest.raises(ValueError, match="very late"):
+        quarterly.run(date(2027, 6, 1))
+
+
 def test_a_second_run_changes_nothing(world):
     root, _, made = world
     assert quarterly.run(date(2027, 2, 10)) is True
     before = snapshot(root)
     assert quarterly.run(date(2027, 2, 17)) is False
     assert snapshot(root) == before
-    assert made == [(date(2026, 12, 31), date(2027, 2, 10))]
+    assert [args[:2] for args in made] == [(date(2026, 12, 31), date(2027, 2, 10))]
+
+
+def test_a_failed_forecast_does_not_mark_the_quarter_as_done(world, monkeypatch):
+    def fail(*args):
+        raise OSError("disk full")
+    monkeypatch.setattr(quarterly, "forecast", fail)
+    with pytest.raises(OSError):
+        quarterly.run(date(2027, 2, 10))
+    assert not (world[0] / "results" / "challengers.json").exists()
+
+
+def test_the_next_forecast_uses_promoted_settings_and_goes_to_review(tmp_path, monkeypatch):
+    calls = []
+    monkeypatch.setattr(ledger, "make", lambda *args: calls.append(args))
+    monkeypatch.setattr(quarterly, "REVIEW", tmp_path)
+    better = "lightgbm 31 leaves, bigger groups"
+    log = [{"window": 90, "decision": "promoted", "challenger": better}]
+    quarterly.forecast(date(2026, 12, 31), date(2027, 2, 10), log)
+    (_, _, folder, chosen), = calls
+    assert folder == tmp_path / "2026-12-31"
+    assert chosen[90][0] == better and chosen[90][1].model.num_leaves == 31
+    assert chosen[182][0] == ledger.frozen_settings()[182]
 
 
 def test_no_live_forecast_when_the_following_quarter_is_already_public(world):
@@ -93,15 +121,11 @@ def test_open_windows_stay_pending(world):
     ({"serials": ("a", "a")}, "twice"),
     ({"empty": "smart_187_raw"}, "no values"),
     ({"serials": ()}, "no rows"),
-    (None, "missing days"),
 ])
 def test_a_bad_quarter_is_refused(tmp_path, damage, message):
     write_quarter(tmp_path)
     day = quarterly.days_of(QUARTER)[5]
-    if damage is None:
-        (tmp_path / f"{day}.parquet").unlink()
-    else:
-        write_day(tmp_path, day, **damage)
+    write_day(tmp_path, day, **damage)
     with pytest.raises(ValueError, match=message):
         quarterly.validate(QUARTER, tmp_path)
 
@@ -109,12 +133,22 @@ def test_a_bad_quarter_is_refused(tmp_path, damage, message):
 def test_a_good_quarter_is_accepted_and_a_refused_one_records_nothing(world, monkeypatch):
     root = world[0]
     write_quarter(root / "data")
-    quarterly.validate(QUARTER, root / "data")
+    assert quarterly.validate(QUARTER, root / "data") == []
     monkeypatch.setattr(quarterly, "fetch", lambda name: None)
-    (root / "data" / "2026-11-01.parquet").unlink()
+    write_day(root / "data", date(2026, 11, 1), empty="smart_187_raw")
     with pytest.raises(ValueError):
         quarterly.run(date(2027, 2, 10))
     assert list((root / "results").iterdir()) == []
+
+
+def test_a_missing_day_stops_training_but_not_scoring(world, monkeypatch):
+    root, _, made = world
+    write_quarter(root / "data")
+    monkeypatch.setattr(quarterly, "fetch", lambda name: None)
+    (root / "data" / "2026-11-01.parquet").unlink()
+    with pytest.raises(ValueError, match="missing days: 2026-11-01"):
+        quarterly.run(date(2027, 2, 10))
+    assert [p.name for p in (root / "results").iterdir()] == ["ledger.json"] and made == []
 
 
 def synthetic():

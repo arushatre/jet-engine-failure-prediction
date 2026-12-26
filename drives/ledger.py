@@ -57,14 +57,19 @@ def describe(feature):
     return f"{name}, change over {change} days" if change else name
 
 
-def train(cutoff, window):
-    """The frozen settings, fitted on every forecast date whose window has closed by `cutoff`."""
-    name = json.loads(OUT.read_text())[str(window)]["validation"]["chosen"]
+def frozen_settings():
+    """The model chosen for each window in section B, by name."""
+    saved = json.loads(OUT.read_text())
+    return {w: saved[str(w)]["validation"]["chosen"] for w in WINDOWS}
+
+
+def train(cutoff, window, name, settings):
+    """One model, fitted on every forecast date whose window has closed by `cutoff`."""
     days = training_days(cutoff - timedelta(window), FIRST_DATA)
     table = rows(days, window, outcomes(cutoff))
     table = table[table["label"].notna()]
     failed = table.index[table["label"] == 1]
-    model = candidates()[name].fit(table[FEATURES], table["label"]).model
+    model = settings.fit(table[FEATURES], table["label"]).model
     return model, {"model": name, "training_dates": [str(days[0]), str(days[-1])],
                    "training_rows": len(table), "training_failure_rows": len(failed),
                    "training_failed_drives": failed.nunique()}
@@ -86,13 +91,17 @@ def baseline_lists(x):
     return {name: x.index[np.argsort(-s, kind="stable")[:K]].tolist() for name, s in scores.items()}
 
 
-def make(cutoff, published, folder):
-    """Write one forecast. Refuses to touch an existing one."""
+def make(cutoff, published, folder, chosen=None):
+    """Write one forecast. Refuses to touch an existing one.
+
+    `chosen` gives each window's (name, unfitted model). The default is the frozen choice.
+    """
+    chosen = chosen or {w: (name, candidates()[name]) for w, name in frozen_settings().items()}
     folder.mkdir(parents=True)
     x = features(cutoff)
     table, windows = pd.DataFrame(index=x.index), {}
     for window in WINDOWS:
-        model, info = train(cutoff, window)
+        model, info = train(cutoff, window, *chosen[window])
         path = folder / f"model_{window}.txt"
         model.booster_.save_model(path)
         # Rounded before ranking, so the published numbers give the published order.
