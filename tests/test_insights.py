@@ -63,6 +63,7 @@ def test_warning_days_and_misses_match_the_ledger():
         never = missed["never_listed"]
         assert never["failures"] == ledger["failures"] - ledger["lists"]["model"]["hits"]
         assert sum(never["warning_sign"].values()) == never["failures"]
+        assert never["sign_before_failing"]["checked"] == never["warning_sign"]["none"]
         assert sum(r["failures"] for r in never["ranks"]) == never["failures"]
 
 
@@ -116,4 +117,16 @@ def test_right_is_the_share_of_pairs_put_in_order():
     y, p = pd.Series([1, 1, 0, np.nan], x.index), pd.Series([.1, .9, .5, .99], x.index)
     with pytest.MonkeyPatch.context() as m:
         m.setattr(insights, "PAIRS", 1)
-        assert insights.pairs(x, p, y)["right"] == {"model": .5, "smart_187": .5}
+        assert insights.pairs(x, p, y)["right"] == {"model": .5, "smart_187": .5, "warning_count": .5}
+
+
+def test_a_sign_counts_only_between_the_cutoff_and_the_failure(monkeypatch, tmp_path):
+    for n in range(1, 5):
+        (tmp_path / f"2026-01-0{n}.parquet").touch()
+    counts = {"early": [1, 0, 0, 0], "on the day": [0, 0, 1, 0], "before": [0, 1, 0, 0]}
+    monkeypatch.setattr(insights, "DATA", tmp_path)
+    monkeypatch.setattr(insights, "readings", lambda day: pd.DataFrame(
+        {c: {s: v[day.day - 1] for s, v in counts.items()} for c in WARNINGS}))
+    failed = pd.Series(pd.Timestamp("2026-01-03"), counts)
+    assert insights.sign_before_failing(list(counts), failed, date(2026, 1, 1)) == {
+        "checked": 3, "later": 1}

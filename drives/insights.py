@@ -3,12 +3,13 @@
 Trains nothing. Every number describes the closed backtest windows, whose outcomes were known.
 """
 import json
-from datetime import date
+from datetime import date, timedelta
 
 import pandas as pd
 from sklearn.metrics import roc_auc_score
 
-from drives.dataset import features, labels, outcomes
+from drives.dataset import features, labels, outcomes, readings
+from drives.extract import DATA
 from drives.ledger import FORECASTS, ROOT, SCORES, list_result, verify
 from drives.model import WARNINGS, K
 
@@ -29,10 +30,13 @@ NOTES = {
     "warning_time": "Only listed drives that failed inside the window. Days run from the data cutoff, and from the "
                     "simulated publishing date. Zero or less after publishing means it had already failed by then.",
     "misses": "No warning sign: SMART 5, 187, 188, 197 and 198 raw values are all zero at the cutoff and none "
-              "changed in 30 days. Unknown: no sign seen, but a value is missing.",
+              "changed in 30 days. Unknown: no sign seen, but a value is missing. sign_before_failing: of the missed "
+              "failures with no warning sign at the cutoff, how many had a value above zero on a later day before the "
+              "one they failed on.",
     "pairs": "One drive that failed in the window and one that did not, both drawn at random with a fixed seed and "
              "never picked by hand. right is how often each score puts the failed drive first over every such pair in "
-             "the window, with ties counted as half. A missing SMART 187 rise ranks last.",
+             "the window, with ties counted as half. A missing SMART 187 rise ranks last. "
+             "warning_count is how many of SMART 5, 187, 188, 197 and 198 are above zero.",
 }
 
 
@@ -73,10 +77,23 @@ def warning_sign(x):
     return sign.mask(((values != 0) & values.notna()).any(axis=1), "seen")
 
 
-def misses(x, p, order, y, top):
+def sign_before_failing(serials, failed, cutoff):
+    """How many of `serials` reported a warning counter above zero after the cutoff and before failing."""
+    seen, days = set(), (failed[serials].max() - pd.Timestamp(cutoff)).days
+    for n in range(1, days):
+        day = cutoff + timedelta(n)
+        waiting = [s for s in serials if s not in seen and failed[s] > pd.Timestamp(day)]
+        if (DATA / f"{day}.parquet").exists():  # the ledger lists the days Backblaze left out
+            now = readings(day)[WARNINGS].reindex(waiting)
+            seen.update(now.index[(now > 0).any(axis=1)])
+    return {"checked": len(serials), "later": len(seen)}
+
+
+def misses(x, p, order, y, top, failed, cutoff):
     rank = pd.Series(range(1, len(order) + 1), order)
     missed = [s for s in order[K:] if y[s] == 1]
     sign = warning_sign(x)
+    silent = [s for s in missed if sign[s] == "none"]
     ranks, signs = rank[missed], sign[missed].value_counts()
     ends = [*RANKS[1:], len(order)]
     return {
@@ -91,6 +108,8 @@ def misses(x, p, order, y, top):
             "warning_sign": {k: int(signs.get(k, 0)) for k in ("seen", "none", "unknown")},
             "share_with_no_warning_sign": round(int(signs.get("none", 0)) / len(missed), 4),
             "share_of_all_drives_with_no_warning_sign": round(float((sign == "none").mean()), 4),
+            "share_of_all_failures_with_no_warning_sign": round(float((sign[y == 1] == "none").mean()), 4),
+            "sign_before_failing": sign_before_failing(silent, failed, cutoff),
             "ranked_lowest": [{"rank": int(rank[s]), "serial_number": s, "probability": float(p[s]),
                                "counters": {c: None if pd.isna(v) else int(v)
                                             for c, v in x.loc[s, WARNINGS + CHANGES].items()}}
@@ -106,7 +125,9 @@ def pairs(x, p, y):
     rise = x.loc[known, "smart_187_raw_change_30"].fillna(-float("inf")).rank()
     return {"shown": SHOWN, "pairs": [[show(a), show(b)] for a, b in zip(*drawn)],
             "right": {"model": round(float(roc_auc_score(y[known], p[known])), 4),
-                      "smart_187": round(float(roc_auc_score(y[known], rise)), 4)}}
+                      "smart_187": round(float(roc_auc_score(y[known], rise)), 4),
+                      "warning_count": round(float(roc_auc_score(
+                          y[known], (x.loc[known, WARNINGS] > 0).sum(axis=1))), 4)}}
 
 
 def build():
@@ -142,7 +163,7 @@ def build():
                                        pd.Timestamp(published))
                      for key, name in (("model", "model"), ("smart_187", BASELINE))}
             for name, part in (("your_rule", your_rule(x, order, y, lists)),
-                               ("warning_time", times), ("misses", misses(x, p, order, y, top)),
+                               ("warning_time", times), ("misses", misses(x, p, order, y, top, known[0]["failed"], cutoff)),
                                ("pairs", pairs(x, p, y))):
                 blocks[name]["windows"].append(when | part)
     return json.dumps(blocks, separators=(",", ":")) + "\n"
