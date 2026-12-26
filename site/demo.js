@@ -411,6 +411,14 @@ function draw(at) {
   shown.forEach(([name, v], i) => add('text', {x: x(tip.cycle) + 10, y: ys[i], class: 'd-ink'}, narrow ? Math.round(v) : `${name} ${Math.round(v)}`));
 }
 
+// The header link for the last section whose heading has come into the upper part of the screen.
+function here() {
+  const links = [...document.querySelectorAll('.top nav a')];
+  const now = links.findLast(a => { const h = $(a.hash.slice(1)); return h.offsetParent && h.getBoundingClientRect().top < innerHeight * .4; });
+  for (const a of links) if (a === now) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
+}
+addEventListener('scroll', here, {passive: true});
+
 function fromLink() {
   const {chosen, bad} = parseLink(files, location.search);
   if (bad.length) say('d-note', `The link had an invalid or unused ${bad.join(', ')}, so the default is used there.`);
