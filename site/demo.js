@@ -113,8 +113,8 @@ async function ask(scenario, signal) {
     response = await fetch('/api/predict', {method: 'POST', headers: {'Content-Type': 'application/json'},
       body: JSON.stringify(body(files, scenario)),
       signal: AbortSignal.any([signal, AbortSignal.timeout(recorded ? 4000 : 15000)])});
-    json = await response.json();
     if (response.status === 429 && !recorded) return {error: 'Too many requests just now. Wait a minute, then press Play.'};
+    json = await response.json();
     if (response.status === 422) return {error: `The API did not accept this input: ${plainError(json.detail)}.`};
     if (response.ok && json.trace?.length) return {reply: json, live: true, ms: Math.round(performance.now() - began)};
   } catch (error) {
