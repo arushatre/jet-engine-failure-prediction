@@ -41,6 +41,39 @@ A matching hash shows your files match the list beside them. It does not show wh
 For that, look at the date on the public release and tag, and keep your own copy of `SHA256SUMS`.
 A repository owner can still delete or replace a release.
 
+## Use the data
+
+- Feed of every forecast, with its status and scores, plus file hashes for live ones:
+  https://jet-engine-failure-prediction.vercel.app/forecasts.json
+- Every drive's chance in the live forecast:
+  [all_drives.csv](https://raw.githubusercontent.com/arushatre/jet-engine-failure-prediction/refs/tags/forecast-2026-09-30/forecasts/2026-09-30/all_drives.csv)
+
+The feed keeps backtests in a separate list marked BACKTEST. This is real drive data, but it is not
+for real maintenance, replacement, purchase or safety decisions. Credit Backblaze Drive Stats as
+the source.
+
+The 5 drives ranked riskiest over 182 days in the newest forecast:
+
+```python
+import csv, io, json, urllib.request
+
+def get(url):
+    return urllib.request.urlopen(url).read().decode()
+
+feed = json.loads(get("https://jet-engine-failure-prediction.vercel.app/forecasts.json"))
+newest = feed["forecasts"][-1]
+rows = csv.DictReader(io.StringIO(get(newest["files"]["all_drives.csv"]["url"])))
+for row in sorted(rows, key=lambda r: float(r["p182"]), reverse=True)[:5]:
+    print(row["serial_number"], row["p182"])
+```
+
+Ask the engine model about one cycle of one simulated engine. With so little history it answers
+CAUTION:
+
+```
+curl -s https://jet-engine-failure-prediction.vercel.app/api/predict -H 'Content-Type: application/json' -d '{"cycles":[1],"sensors":{"s2":[642.83],"s3":[1590.31],"s4":[1408.6],"s7":[553.94],"s8":[2388.11],"s9":[9051.5],"s11":[47.53],"s12":[521.75],"s13":[2388.12],"s14":[8136.06],"s15":[8.4849],"s17":[393],"s20":[38.7],"s21":[23.3795]}}'
+```
+
 ## Results
 
 ### Engines: 100 test engines
