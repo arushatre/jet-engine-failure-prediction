@@ -6,7 +6,8 @@ training, and 100 test engines that stop at some point before failure.
 
 ## Results on the 100 test engines
 
-The test set was scored once, after features, model and alert rule were frozen.
+The test set was first scored after features, model and alert rule were frozen (commit
+`ae87e52`), and nothing was tuned on it. Later runs only reproduce the same numbers.
 
 | Model | RMSE, RUL capped at 125 (headline) | RMSE, raw RUL | NASA score (lower is better) |
 |---|---|---|---|
@@ -33,10 +34,12 @@ missed engines had 28 or 29 cycles left.
    standard deviation and slope over the last 30 cycles, and the engine's cycle count.
    Only past and current cycles of the same engine are used.
 4. **Validation:** 5 folds that keep engines whole. Sensors and scaling are chosen inside
-   each fold. Each held-out engine is scored at 20 random cut points, to imitate the test set.
+   each fold. Each held-out engine is scored at 20 random cut points, because test
+   engines also stop before failure. The mix differs: 27% of cuts have 125 or more cycles
+   left, against 11% of test engines, so validation and test RMSE are not like for like.
 5. **Improvement:** six ideas were listed, with an acceptance rule, before any was run
    ([PLAN.md](PLAN.md)).
-   Five were kept (`experiments.py`).
+   Five were kept; stronger regularisation was rejected ([log](results/experiments.txt)).
 6. **Alert cutoff:** 30 catches 91.9% of at-risk cycles in validation (95% interval 90.0 to
    93.5%), above the 90% target, so it was not raised.
 

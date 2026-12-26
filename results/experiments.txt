@@ -1,0 +1,8 @@
+start: capped RMSE 20.44, near failure 10.19
+round 1: 30-cycle window: change -1.78 (SE 0.62), 5/5 folds better, near failure -3.42 (SE 0.92) -> KEEP
+round 2: add cycle count: change -1.27 (SE 0.66), 4/5 folds better, near failure -0.45 (SE 0.18) -> KEEP
+round 3: add trailing slope: change -3.33 (SE 0.28), 5/5 folds better, near failure -1.97 (SE 0.40) -> KEEP
+round 4: stronger regularisation: change -0.62 (SE 0.09), 5/5 folds better, near failure +0.20 (SE 0.10) -> reject
+round 5: slower, longer boosting: change -0.13 (SE 0.04), 5/5 folds better, near failure -0.04 (SE 0.02) -> KEEP
+round 6: extremely randomised trees: change -0.86 (SE 0.11), 5/5 folds better, near failure -0.43 (SE 0.12) -> KEEP
+best: capped RMSE 13.06, Config(window=30, slope=True, cycle=True, lightgbm={'n_estimators': 900, 'learning_rate': 0.01, 'extra_trees': True})

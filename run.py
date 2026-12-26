@@ -6,10 +6,23 @@ from pathlib import Path
 import numpy as np
 
 from rul.data import fetch, load_test, load_train
-from rul.metrics import (AT_RISK, RUL_CAP, alert_report, choose_cutoff, recall_interval,
-                         regression_report, rmse)
-from rul.models import (FINAL, capped_rmse_by_fold, engine_folds, fit_predict, out_of_fold,
-                        random_cuts)
+from rul.metrics import (
+    AT_RISK,
+    RUL_CAP,
+    alert_report,
+    choose_cutoff,
+    recall_interval,
+    regression_report,
+    rmse,
+)
+from rul.models import (
+    FINAL,
+    capped_rmse_by_fold,
+    engine_folds,
+    fit_predict,
+    out_of_fold,
+    random_cuts,
+)
 from rul.plots import plot_predictions, plot_sensors
 
 MODELS = ["mean", "linear", "lightgbm"]
@@ -53,8 +66,8 @@ def score_test(train, cutoff):
     plot_predictions(true, final, cutoff, RESULTS / "test_predictions.png")
     return {"models": {name: regression_report(true, predicted)
                        for name, predicted in predictions.items()},
-              "at_risk_engines": int((true < AT_RISK).sum()),
-              "alerts": [alert_report(true, final, c) for c in sorted({AT_RISK, cutoff})]}
+            "at_risk_engines": int((true < AT_RISK).sum()),
+            "alerts": [alert_report(true, final, c) for c in sorted({AT_RISK, cutoff})]}
 
 
 def save(name, report):

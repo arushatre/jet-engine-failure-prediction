@@ -5,7 +5,8 @@
 than a false alarm. **Headline metric (fixed before the test set is opened):** RMSE in
 cycles against true RUL capped at 125. Also reported: raw RMSE, NASA score, alerts.
 
-**Fixed before round 1**
+**Fixed before round 1.** This is the starting setup, kept as written. The final setup is at the
+end.
 - Target: last cycle minus current cycle, capped at 125 for training. Predictions are
   clipped to 0-125 for every model.
 - Folds: 5, by whole engine, seed 42. Sensor choice and scaling happen inside each fold.
@@ -25,3 +26,12 @@ cycles against true RUL capped at 125. Also reported: raw RMSE, NASA score, aler
 | B: models and alert | three models scored on identical folds and cuts; ordering stated honestly |
 | C: improvement | rule above followed; every round logged, including rejections |
 | D: final | config committed, then one test run; an independent rerun from a clean clone reproduces it |
+
+**Final setup, after the six rounds** (`FINAL` in `rul/models.py`; rounds in
+`results/experiments.txt`)
+- Unchanged: target, cap, folds, cuts, the 14 sensors and the alert cutoff of 30.
+- Features, 57 in all: each sensor's current reading plus its 30-cycle trailing mean, std and
+  slope, and the engine's cycle count. All three models get the same features.
+- LightGBM: 900 trees, learning rate 0.01, extremely randomised trees, other settings default.
+- Five ideas kept: 30-cycle window, cycle count, slope, slower boosting, randomised trees.
+  Stronger regularisation was rejected because error near failure rose.
