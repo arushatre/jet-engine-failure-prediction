@@ -26,10 +26,10 @@ function rule(){
   const more=mine[0]-model[0];
   put('r-say',more===0?`A tie: each list caught ${num(mine[0])} of the failures.`
     :`${more>0?'Your rule':'The model'} caught ${num(Math.abs(more))} more: your rule ${num(mine[0])}, the model ${num(model[0])}.`);
-  const row=(name,a,b)=>el('tr',{},el('th',{scope:'row'},name),el('td',{},a),el('td',{},b));
+  const row=(name,a,b,attrs={})=>el('tr',attrs,el('th',{scope:'row'},name),el('td',{},a),el('td',{},b));
   const counts=['Failed (hit)','Survived (a wasted replacement)','Left with no failure']
     .map((name,i)=>row(name,num(mine[i]),num(model[i])));
-  const spend=c.error?[]:[row('Cost of replacing survivors',money(mine[1]*c.swap),money(model[1]*c.swap))];
+  const spend=c.error?[]:[row('Cost of replacing survivors',money(mine[1]*c.swap),money(model[1]*c.swap),{class:'total'})];
   $('r-rows').replaceChildren(row('Drives listed',num(listed),num(listed)),...counts,...spend);
   const link=el('a',{href:'#action'},'Replace, watch or leave');
   $('r-cost').replaceChildren(...c.error?[`No cost shown. ${c.error} Fix it under `,link,'.']

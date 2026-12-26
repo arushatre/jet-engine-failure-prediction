@@ -45,7 +45,7 @@ h1{font-size:clamp(30px,4.2vw,48px);line-height:1.08;font-weight:650;letter-spac
 .lead{margin-top:14px;font-size:19px;line-height:1.5;color:var(--mut);max-width:62ch}
 .go{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-top:18px}
 .go a{display:inline-flex;align-items:center;min-height:40px}
-.go .note{margin:0 0 0 auto}.go .note a{display:inline}.end{margin-top:40px}
+.go .note{margin:0 0 0 auto}.go .note a{display:inline}.go.end{margin-top:40px}
 #d-state{scroll-margin-top:72px}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:48px 0 0;padding:0;border-top:1px solid var(--rule);list-style:none}
 .stats li{padding:22px 28px 0 0}
@@ -99,7 +99,7 @@ th,td{padding:10px 0 10px 16px;text-align:right;border-bottom:1px solid var(--ru
 th:first-child,td:first-child{text-align:left;padding-left:0}
 thead th{color:var(--mut);font-weight:600;font-size:13px}
 tbody th{font-weight:400}
-tbody tr:last-child>*{border-bottom:0;font-weight:650}
+tbody tr:last-child>*{border-bottom:0}.total>*{font-weight:650}
 .how{list-style:none;counter-reset:s;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:20px 0 0;padding:0}
 .how li{counter-increment:s;background:var(--card);border-radius:14px;box-shadow:inset 0 0 0 1px var(--rule);padding:20px 22px;font-size:14px;line-height:1.55}
 .how li::before{content:counter(s);display:grid;place-items:center;width:24px;height:24px;margin-bottom:12px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--rule);background:var(--page);font-size:12px;font-weight:650}
@@ -190,7 +190,7 @@ section{margin-top:56px}h2{font-size:21px}
 .key .k-dot{width:8px;height:8px;border-radius:50%;background:var(--mut)}
 #m-box>*+*{margin-top:12px}#m-box h3{margin-top:22px;font-size:16px}
 #m-box ul{margin-bottom:0;padding-left:18px;font-size:13px}#m-box li+li{margin-top:6px}
-#m-box .vs{max-width:420px}#m-box .vs thead th:last-child{width:30%}#m-box .vs tbody tr:last-child>*{font-weight:400}
+#m-box .vs{max-width:420px}#m-box .vs thead th:last-child{width:30%}
 .vsec p{max-width:60ch}
 .vs thead th:nth-child(n+2),.vs td{width:24%}
 [hidden]{display:none!important}
@@ -206,7 +206,6 @@ div.drv>*+*,.drv .box>*+*,.drv .detail>*+*{margin-top:14px}
 .dtab tr>*:first-child{padding-left:0;width:3em}
 .dtab thead th:nth-child(n+3),.dtab td:nth-child(n+3){text-align:right;width:5em}
 .dtab tbody th span{display:block;font-size:13px;line-height:1.45;color:var(--mut)}
-.dtab tbody tr:last-child>*,.hits tbody tr:last-child>*{font-weight:400;border-bottom:0}
 .drv .detail{margin-top:24px}
 #p-sums{margin-bottom:0;font-size:13px}
 #p-sums div+div{margin-top:8px}#p-sums dt{color:var(--mut)}#p-sums dd{margin:0}
@@ -498,7 +497,7 @@ html{scroll-padding-top:56px}
 <tr><th scope="row">Always guess the average</th><td>41.9</td><td>41.9</td></tr>
 <tr><th scope="row">Linear regression</th><td>18.2</td><td>19.5</td></tr>
 <tr><th scope="row">Random forest</th><td>12.1</td><td>14.3</td></tr>
-<tr><th scope="row">LightGBM (used here)</th><td>11.3</td><td>13.1</td></tr>
+<tr class="total"><th scope="row">LightGBM (used here)</th><td>11.3</td><td>13.1</td></tr>
 </tbody></table></div>
 </section>
 
