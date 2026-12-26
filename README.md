@@ -154,6 +154,7 @@ Hits are real failures among the 100 highest ranked drives.
 
 - **No clear lead in the top 100 over watching SMART 187 alone.** Both 95% intervals for the
   difference include zero. The model ranks the whole fleet better (PR-AUC), which is a different thing.
+  Against logistic regression, even that lead is clear at 90 days only.
 - **Most failures are missed.**
 - The SMART 187 comparison was thought of after validation, before the tests.
 
@@ -166,8 +167,8 @@ overlap ones used to choose or test settings, so they show the loop works and ar
 - At 182 days, the two closed backtests had 65 and 63 hits. After publishing: 19 of 51 and 22 of 59
   drives still listed.
 
-API speed, 60 warm calls from one machine: median round trip 231 ms, 95th percentile 512 ms. The
-first call, on a cold server, took 5400 ms.
+API speed, 60 warm calls from one machine: median round trip 253 ms, 95th percentile 277 ms. The
+first call, on a cold server, took 4986 ms.
 
 ## Method
 

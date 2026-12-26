@@ -34,6 +34,7 @@ def test_the_check_numbers_are_the_evaluation():
         f"{ev['false_alarms']['detector']['engines']:.0%}"]
     assert f"against {ev['headline']['baseline']['detected']:.1%} for fixed limits" in block
     assert f"to {ev['engines']} simulated engines" in block
+    assert f"chance alarms: {read('results/trust_posthoc.json')['no_fault']['detector']['share']:.1%} with no fault" in block
 
 
 def test_the_engine_model_numbers_are_the_results():

@@ -101,4 +101,6 @@ and only reopens the review issue.
   hand.
 - Three challengers over two windows, every quarter: at 95%, a lucky promotion will happen now and
   then.
+- After the first promotion for a window, its original settings leave the comparison. They can only
+  come back by hand.
 - No forecast is written from a quarter if the quarter after it is already public.
