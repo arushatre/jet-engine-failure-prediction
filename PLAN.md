@@ -51,3 +51,9 @@ secondary results. The headline model, its features, folds and cutoff do not cha
 (recall 98.2%, precision 86.7%) and is kept unchanged. The raw range covered only 62%, so both
 ends are widened by one conformal margin, taken from the out-of-fold random cuts. In validation
 each fold uses a margin from the other four folds.
+
+**Bug fix after the first test run of the range.** Fitted on all 100 engines, the 90th
+percentile model stopped after one tree and always predicted 125, because its starting value was
+already the cap. The test range came out 65 cycles wide against 29 in validation, which exposed
+it. The cause was confirmed on training data, and that model now starts from zero. The test
+range is therefore a second look; the headline and the early warning do not use this model.

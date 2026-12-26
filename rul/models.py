@@ -44,6 +44,9 @@ def make_model(name, config):
     params = {"n_estimators": 300, "learning_rate": 0.03} | config.lightgbm
     if name in QUANTILES:
         params |= {"objective": "quantile", "alpha": QUANTILES[name]}
+    if name == "lightgbm_high":
+        # The 90th percentile is the cap itself; starting there leaves nothing to split on.
+        params["boost_from_average"] = False
     return LGBMRegressor(**params, random_state=SEED, deterministic=True,
                          force_col_wise=True, n_jobs=4, verbose=-1)
 

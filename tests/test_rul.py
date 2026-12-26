@@ -200,3 +200,9 @@ def test_margin_widens_the_range_to_cover_80_percent():
     low, high = true + pd.Series([1, 2, 3, 4, 5, 6]), true + 10
     assert range_margin(true, low, high) == 5
     assert range_report(true, *widen(low, high, 5))["coverage"] == pytest.approx(5 / 6)
+
+
+def test_high_end_still_learns_when_many_rows_sit_at_the_cap(engines):
+    lives = engines.groupby("unit")["RUL"].transform("max")
+    capped = engines.assign(RUL=engines["RUL"].where(engines["RUL"] < lives / 2, 125))
+    assert fit_predict("lightgbm_high", capped, capped, CONFIG).min() < 100
