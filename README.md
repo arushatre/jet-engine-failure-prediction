@@ -3,9 +3,11 @@
 It predicts which machines will die, publishes its guesses before the results are out, and tells
 you when not to trust it.
 
-**Live demo: https://jet-engine-failure-prediction.vercel.app** (the engine half)
+**Live demo: https://jet-engine-failure-prediction.vercel.app**
 
-![Freezing a sensor in the Failcast demo](docs/demo.gif)
+Break a simulated engine's sensor in six ways, or browse the drive forecast and its scoreboard.
+
+![Breaking a sensor in the Failcast demo](docs/demo.gif)
 
 ## In 10 seconds
 
@@ -130,6 +132,7 @@ flowchart LR
   B[Backblaze daily files] --> D[Drive models] --> F[Forecast + SHA-256] --> R[GitHub release]
   B --> S[Scoring, weekly GitHub Action] --> L[results/ledger.json]
   R --> S
+  F --> W
 ```
 
 Details: [engine model card](MODEL_CARD.md), [drive model card](docs/MODEL_CARD_DRIVES.md),
