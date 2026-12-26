@@ -152,17 +152,17 @@ def test_a_broken_sensor_gets_a_verdict_not_an_error(history, sensor, wrong):
 
 
 @pytest.mark.parametrize("sensor", LIMITS)
-@pytest.mark.parametrize("cycles, status, named", [(1, 422, None), (2, 200, False), (8, 200, True)])
-def test_a_stuck_value_is_judged_from_two_readings_and_named_from_eight(
-        history, sensor, cycles, status, named):
+@pytest.mark.parametrize("cycles", [1, 2, 7, 8])
+def test_a_stuck_impossible_value_is_refused_until_it_can_be_named(history, sensor, cycles):
     cut = {"cycles": history["cycles"][:cycles],
            "sensors": {s: v[:cycles] for s, v in history["sensors"].items()}}
     cut["sensors"][sensor] = [9999.0 if LIMITS[sensor][1] < 9999 else 65535.0] * cycles
     reply = ask(cut)
-    assert reply.status_code == status
-    if status == 200:
+    if cycles < 8:
+        assert reply.status_code == 422
+    else:
         assert reply.json()["state"] == "CAUTION"
-        assert (sensor in {r["sensor"] for r in reply.json()["reasons"]}) is named
+        assert sensor in {r["sensor"] for r in reply.json()["reasons"]}
 
 
 @pytest.mark.skipif(not (RAW / "CMAPSSData.zip").exists(), reason="no NASA archive")
