@@ -1,10 +1,11 @@
-"""Write site/drives.json, chances.json and forecasts.json from forecasts/ and results/.
+"""Write site/drives.json, chances.json, forecasts.json and pairs.json from forecasts/ and results/.
 
 `--check` fails if any of them is out of date. forecasts.json is the public feed.
 """
 import csv
 import hashlib
 import json
+import random
 import sys
 from pathlib import Path
 
@@ -12,6 +13,8 @@ ROOT = Path(__file__).parents[1]
 OUT = ROOT / "site" / "drives.json"
 CHANCES = ROOT / "site" / "chances.json"
 FEED = ROOT / "site" / "forecasts.json"
+PAIRS = ROOT / "site" / "pairs.json"
+SIDE_SEED = 0  # which side the failed drive is on in the guessing game
 REPO = "https://github.com/arushatre/jet-engine-failure-prediction"
 RAW = "https://raw.githubusercontent.com/arushatre/jet-engine-failure-prediction/refs/tags"
 DISCLAIMER = ("Built from real drive data as a public experiment. Not for real maintenance, "
@@ -170,8 +173,35 @@ def build_feed():
     return json.dumps(data, indent=1) + "\n"
 
 
+def build_pairs():
+    """The guessing game: the newest 90-day window of the fixed random pairs, failed side shuffled."""
+    block = read("results/insights.json")["pairs"]["windows"]
+    window = max((w for w in block if w["days"] == 90), key=lambda w: w["cutoff"])
+    [entry] = [e for e in read("results/ledger.json")
+               if e.get("kind") == "BACKTEST" and e["data_cutoff"] == window["cutoff"]]
+    scored = entry["windows"]["90"]
+    at = {name: i for i, name in enumerate(window["shown"])}
+    sides = [i % 2 for i in range(len(window["pairs"]))]  # half each, so one side is no clue
+    random.Random(SIDE_SEED).shuffle(sides)
+
+    def drive(row):
+        serial, chance, values = row
+        return {"serial": serial, "chance": chance, "hours": values[at["smart_9_raw"]],
+                "counters": [[values[at[f"smart_{n}_raw"]], values[at[f"smart_{n}_raw_change_30"]]]
+                             for n in (5, 187, 188, 197, 198)]}
+
+    pairs = []
+    for (failed, survivor), where in zip(window["pairs"], sides):
+        drives = [drive(survivor)]
+        drives.insert(where, drive(failed))
+        pairs.append({"failed": where, "drives": drives})
+    data = {"cutoff": window["cutoff"], "days": window["days"], "drives": scored["drives"],
+            "failures": scored["failures"], "right": window["right"], "pairs": pairs}
+    return json.dumps(data, separators=(",", ":")) + "\n"
+
+
 if __name__ == "__main__":
-    files = {OUT: build(), CHANCES: build_chances(), FEED: build_feed()}
+    files = {OUT: build(), CHANCES: build_chances(), FEED: build_feed(), PAIRS: build_pairs()}
     for path, text in files.items():
         if sys.argv[1:] != ["--check"]:
             path.write_text(text)

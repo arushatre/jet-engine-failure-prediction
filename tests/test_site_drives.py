@@ -10,10 +10,12 @@ from scripts.build_drives import (
     CHANCES,
     FEED,
     OUT,
+    PAIRS,
     ROOT,
     build,
     build_chances,
     build_feed,
+    build_pairs,
 )
 
 DATA = json.loads(OUT.read_text())
@@ -129,3 +131,18 @@ def test_the_noscript_style_only_hides_the_loading_line():
     page = (ROOT / "site" / "index.html").read_text()
     assert re.findall(r"<noscript>(?:(?!</noscript>).)*?<style>(.*?)</style>", page,
                       re.DOTALL) == ["#p-load{display:none}"]
+
+
+def test_the_guessing_game_is_fresh_and_does_not_give_the_answer_away():
+    assert PAIRS.read_text() == build_pairs()
+    assert PAIRS.stat().st_size < 20_000
+    game = json.loads(PAIRS.read_text())
+    windows = read("results/insights.json")["pairs"]["windows"]
+    source = max((w for w in windows if w["days"] == game["days"] == 90), key=lambda w: w["cutoff"])
+    assert game["cutoff"] == source["cutoff"] and game["right"] == source["right"]
+    for pair, (failed, survivor) in zip(game["pairs"], source["pairs"], strict=True):
+        drives, at = pair["drives"], pair["failed"]
+        assert (drives[at]["serial"], drives[1 - at]["serial"]) == (failed[0], survivor[0])
+        assert drives[0]["chance"] != drives[1]["chance"]  # the page has no tie wording
+    sides = [pair["failed"] for pair in game["pairs"]]
+    assert sum(sides) == len(sides) / 2 and sides != [i % 2 for i in range(len(sides))]
