@@ -20,6 +20,31 @@ export const DEFAULTS = {
 export const engineFor = (engines, s) =>
   engines.find(e => s.sabotage === 'swap' ? e.set : !e.set && e.unit === s.engine);
 
+// What the model says for the drift example's engine with no drift at all (tests pin it).
+export const DRIFT_CLEAN = 104;
+
+export const linkFor = scenario => `?${new URLSearchParams(scenario)}`;
+
+// The scenario a shared link asks for, and the names of the values it got wrong.
+// Old links have no `sabotage`: they were all freezes.
+export function parseLink(engines, search) {
+  const query = new URLSearchParams(search), bad = [];
+  let name = query.get('sabotage') ?? 'freeze';
+  if (!Object.hasOwn(DEFAULTS, name)) { bad.push('sabotage'); name = 'freeze'; }
+  const chosen = {...DEFAULTS[name]};
+  const take = (key, value, ok) => {
+    if (!query.has(key)) return;
+    if (key in chosen && ok(value)) chosen[key] = value; else bad.push(key);
+  };
+  take('engine', Number(query.get('engine')), v => !!engineFor(engines, {engine: v}));
+  take('sensor', query.get('sensor'), v => Object.hasOwn(SPREAD, v));
+  const last = name === 'swap' ? 0 : engineFor(engines, chosen).cycles.length - 1;
+  take('from', Number(query.get('from')), v => Number.isInteger(v) && v >= 2 && v <= last);
+  if (last) chosen.from = Math.min(chosen.from, last);
+  take('size', Number(query.get('size')), v => SIZES[name]?.includes(v));
+  return {chosen, bad};
+}
+
 // Seeded standard normals (mulberry32 and Box-Muller), so a link repeats its noise exactly.
 function normals(seed) {
   const uniform = () => {

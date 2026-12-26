@@ -1,5 +1,5 @@
 // Sabotage demo: break the readings in the browser, ask the live API once, replay its answer.
-import {SIZES, SPREAD, DEFAULTS, body, engineFor} from './sabotage.js';
+import {SIZES, SPREAD, DEFAULTS, DRIFT_CLEAN, body, engineFor, linkFor, parseLink} from './sabotage.js';
 const $ = id => document.getElementById(id);
 const NAMES = {
   s2: 'low-pressure compressor outlet temperature (T24)',
@@ -33,12 +33,13 @@ const KINDS = {
   unplug: {noun: 'unplugged sensor', what: 'The sensor sends nothing from the start flight on.',
     chart: () => 'unplugged'},
   swap: {what: 'The readings are replaced by those of an engine the model was never built for: one of NASA’s FD002 test engines. FD002 engines fly in six operating conditions, and the model learned from one.'},
-  drift: {noun: 'drift', what: 'The readings creep further away each flight. The example this button loads beats the detector: Failcast never notices it. Part of that answer’s error is the model’s own, since it reads this engine low even untouched.',
+  drift: {noun: 'drift', what: 'The readings creep further away each flight. The example this button loads fools Failcast: it never notices.',
     size: n => `${way(n)} per 100 flights`, chart: s => `drifting ${s.size < 0 ? 'down' : 'up'}`},
 };
 const real = r => r.problem !== 'short history';
 // Plain words for one flight's reasons. More than three sensors are counted, not listed.
 function explain(reasons) {
+  if (!reasons.length) return 'No sensor looks wrong.';
   const flagged = reasons.filter(r => r.sensor), many = flagged.length > 3;
   const lines = reasons.filter(r => !many || !r.sensor).map(r => `${cap(r.sensor ? sensorName(r.sensor) : r.problem)}: `
     + `${r.sensor ? `${r.problem}, ` : ''}${r.detail.replace(/cycle/g, 'flight')}.`);
@@ -54,7 +55,7 @@ const noticed = (trace, s) => trace.find(step => s.sabotage === 'swap' ? step.re
 const stoppedAt = steps => steps[steps.findLastIndex(s => s.state !== 'DONT_TRUST') + 1];
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
-let files, recordings, kind = 'freeze', run = null, frame = 0, request = null;
+let files, recordings, kind = 'freeze', run = null, frame = 0, request = null, touring = false;
 
 const say = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; };
 const same = (a, b) => JSON.stringify(Object.entries(a).sort()) === JSON.stringify(Object.entries(b).sort());
@@ -65,8 +66,6 @@ function fields() {
   if (SIZES[kind]) s.size = +$('d-size').value;
   return s;
 }
-
-const link = () => `?${new URLSearchParams(fields())}`;
 
 // The one place that sets what each control shows and whether it does anything.
 function sync() {
@@ -102,20 +101,21 @@ function plainError(detail) {
 
 async function ask(scenario, signal) {
   let response, json;
-  const began = performance.now();
+  const began = performance.now(), recording = recordings[scenario.sabotage];
+  const recorded = same(scenario, recording.scenario);
   try {
     response = await fetch('/api/predict', {method: 'POST', headers: {'Content-Type': 'application/json'},
       body: JSON.stringify(body(files, scenario)),
-      signal: AbortSignal.any([signal, AbortSignal.timeout(4000)])});
+      signal: AbortSignal.any([signal, AbortSignal.timeout(recorded ? 4000 : 15000)])});
     json = await response.json();
+    if (response.status === 429 && !recorded) return {error: 'Too many requests just now. Wait a minute, then press Play.'};
     if (response.status === 422) return {error: `The API did not accept this input: ${plainError(json.detail)}.`};
     if (response.ok && json.trace?.length) return {reply: json, live: true, ms: Math.round(performance.now() - began)};
   } catch (error) {
     if (signal.aborted) throw error;
     console.warn(error);
   }
-  const recording = recordings[scenario.sabotage];
-  if (same(scenario, recording.scenario)) return {reply: recording.reply, live: false};
+  if (recorded) return {reply: recording.reply, live: false};
   return {error: 'The live API did not give a prediction. Only the example each Sabotage button loads has a recording: press one of those buttons, or press Play to try again.'};
 }
 
@@ -127,34 +127,91 @@ function clear() {
   delete $('d-state').dataset.state;
 }
 
+// Drop whatever is running and return the signal of the run that replaces it.
 function stop() {
   request?.abort();
+  touring = false;
   clear();
   say('d-status', '');
+  say('d-caption', '');
+  return (request = new AbortController()).signal;
+}
+
+// Put one answer on the page, ready to replay from flight 1.
+function put(scenario, {reply, live, ms}) {
+  clear();
+  run = {...scenario, reply, e: engineFor(files, scenario), at: 0};
+  say('d-record', live ? '' : 'Recording: the live API did not give a prediction');
+  say('d-meta', `Model ${reply.model}. ` + (live ? `Live reply in ${ms} ms, of which the model took ${Math.round(reply.latency_ms)} ms.` : 'Recorded reply, so no latency to show.'));
+}
+
+// Replay from the flight on screen to flight `to`. Never finishes if the run is dropped.
+function replay(to, ms, signal) {
+  return new Promise(done => {
+    const start = run.at, began = performance.now();
+    if (still.matches) { show(to); return done(); }
+    const tick = now => {
+      if (signal.aborted) return;
+      const at = Math.max(1, Math.min(to, start + Math.ceil((now - began) / ms * (to - start))));
+      show(at);
+      if (at < to) frame = requestAnimationFrame(tick); else done();
+    };
+    frame = requestAnimationFrame(tick);
+  });
 }
 
 async function play() {
-  const scenario = fields();
-  stop();
-  const {signal} = request = new AbortController();
+  const scenario = fields(), signal = stop();
   say('d-status', 'Loading: asking the model…');
   let answer;
   try { answer = await ask(scenario, signal); } catch { return; } // replaced by a newer run
+  if (signal.aborted) return;
   if (answer.error) return say('d-status', answer.error);
   say('d-status', '');
-  const {reply, live, ms} = answer;
-  run = {...scenario, reply, e: engineFor(files, scenario), at: 1};
-  say('d-record', live ? '' : 'Recording: the live API did not give a prediction');
-  say('d-meta', `Model ${reply.model}. ` + (live ? `Live reply in ${ms} ms, of which the model took ${Math.round(reply.latency_ms)} ms.` : 'Recorded reply, so no latency to show.'));
-  const n = reply.trace.length;
-  if (still.matches) return show(n);
-  const began = performance.now();
-  const tick = now => {
-    const at = Math.max(1, Math.min(n, Math.ceil((now - began) / 8000 * n)));
-    show(at);
-    if (at < n) frame = requestAnimationFrame(tick);
+  put(scenario, answer);
+  replay(run.reply.trace.length, 8000, signal);
+}
+
+// The guided run: about 20 seconds through the same code as Play. Both setups have recordings.
+async function tour() {
+  const {freeze, swap} = DEFAULTS, signal = stop();
+  touring = true;
+  const select = s => { load(s); history.replaceState(null, '', linkFor(fields())); };
+  const step = async (caption, to, ms) => {
+    say('d-caption', caption);
+    await Promise.all([replay(to, Math.min(ms, 4000), signal), new Promise(r => setTimeout(r, ms))]);
+    return !signal.aborted;
   };
-  frame = requestAnimationFrame(tick);
+  select(freeze);
+  say('d-note', '');
+  say('d-status', 'Loading: asking the model…');
+  $('d-caption').scrollIntoView({behavior: still.matches ? 'auto' : 'smooth'});
+  let answers;
+  try { answers = await Promise.all([freeze, swap].map(s => ask(s, signal))); } catch { return; }
+  if (signal.aborted) return;
+  say('d-status', '');
+  put(freeze, answers[0]);
+  const trace = run.reply.trace, n = trace.length, end = trace[n - 1], sensor = freeze.sensor.slice(1);
+  if (!await step(`1 of 4. Engine ${freeze.engine}, untouched. Both answers are the same, so the lines overlap.`, freeze.from - 1, 5000)) return;
+  if (!await step(`2 of 4. Sensor ${sensor} freezes at flight ${freeze.from}. Watch the two lines split.`, n - 1, 5000)) return;
+  if (!await step(`3 of 4. The truth: ${run.e.true_left} flights were left. No checks said ${Math.round(end.unprotected)}, Failcast said ${Math.round(end.predicted)}.`, n, 5000)) return;
+  select(swap);
+  put(swap, answers[1]);
+  const other = run.reply.trace;
+  if (!await step(`4 of 4. An unfamiliar engine. Failcast refuses to give a number; with no checks the model still says ${Math.round(other.at(-1).unprotected)}.`, other.length, 5000)) return;
+  touring = false;
+}
+
+// Any other control, or Escape, ends the guided run where a Play would have ended.
+function cancel() {
+  if (!touring) return;
+  touring = false;
+  request.abort();
+  cancelAnimationFrame(frame);
+  say('d-status', '');
+  say('d-caption', '');
+  if (run) show(run.reply.trace.length);
+  else say('d-note', 'Stopped. Press Play to run these settings.');
 }
 
 // Everything shown here comes from the reply, apart from the true flights left (NASA's answer file).
@@ -197,7 +254,8 @@ function ending() {
         + (end.reasons.some(r => r.sensor === sensor) ? ' While a sensor looks wrong, Failcast estimates it from the others.' : ' By the last flight it trusted that sensor again.');
   } else {
     text += `It never noticed ${swap ? 'that this is a different engine' : `the ${noun}`} and ended on ${STATES[end.state]}.`;
-    if (end.state === 'TRUST' && Math.abs(Math.round(end.predicted) - truth) >= 10) text += ' This one beats the detector: the answer is wrong and nothing warned you.';
+    if (end.state === 'TRUST' && Math.abs(Math.round(end.predicted) - truth) >= 10) text += ' This one fools Failcast: the answer is wrong and nothing warned you.';
+    if (same(fields(), DEFAULTS.drift)) text += ` The drift is not the whole error: untouched, the model already says ${DRIFT_CLEAN} here.`;
   }
   return text;
 }
@@ -257,24 +315,8 @@ function draw(at) {
   }
 }
 
-// Old links have no `sabotage`: they were all freezes.
 function fromLink() {
-  const query = new URLSearchParams(location.search), bad = [];
-  let name = query.get('sabotage') ?? 'freeze';
-  if (!Object.hasOwn(DEFAULTS, name)) { bad.push('sabotage'); name = 'freeze'; }
-  const chosen = {...DEFAULTS[name]};
-  const take = (key, value, ok) => {
-    if (!query.has(key)) return;
-    if (key in chosen && ok(value)) chosen[key] = value; else bad.push(key);
-  };
-  take('engine', Number(query.get('engine')), v => !!engineFor(files, {engine: v}));
-  take('sensor', query.get('sensor'), v => Object.hasOwn(SPREAD, v));
-  if (name !== 'swap') {
-    const last = engineFor(files, chosen).cycles.length - 1;
-    take('from', Number(query.get('from')), v => Number.isInteger(v) && v >= 2 && v <= last);
-    chosen.from = Math.min(chosen.from, last);
-  } else take('from', 0, () => false);
-  take('size', Number(query.get('size')), v => SIZES[name]?.includes(v));
+  const {chosen, bad} = parseLink(files, location.search);
   if (bad.length) say('d-note', `The link had an invalid or unused ${bad.join(', ')}, so the default is used there.`);
   return chosen;
 }
@@ -302,11 +344,11 @@ try {
     const max = +$('d-from').max;
     if (kind !== 'swap' && +$('d-from').value > max) {
       $('d-from').value = max;
-      say('d-note', `This engine has fewer flights, so the start moved to flight ${max}.`);
+      say('d-note', `This engine’s start flight can be ${max} at most, so it moved there.`);
     }
     say('d-note', $('d-note').textContent || 'Press Play to run these settings.');
   });
-  const runNow = () => { say('d-note', ''); history.replaceState(null, '', link()); play(); };
+  const runNow = () => { say('d-note', ''); history.replaceState(null, '', linkFor(fields())); play(); };
   $('d-form').addEventListener('submit', event => { event.preventDefault(); runNow(); });
   document.querySelectorAll('[data-kind]').forEach(b => b.addEventListener('click', () => {
     load(DEFAULTS[b.dataset.kind]);
@@ -314,7 +356,7 @@ try {
   }));
   $('d-copy').addEventListener('click', async () => {
     if (!$('d-form').reportValidity()) return;
-    history.replaceState(null, '', link());
+    history.replaceState(null, '', linkFor(fields()));
     try {
       await navigator.clipboard.writeText(location.href);
       say('d-copied', 'Link copied.');
@@ -322,6 +364,12 @@ try {
       say('d-copied', 'Copying did not work. The address bar has the link.');
     }
   });
+  $('d-tour').addEventListener('click', tour);
+  for (const type of ['pointerdown', 'click', 'input']) $('demo-box').addEventListener(type, event => {
+    const control = event.target.closest('button, select, input');
+    if (control && control.id !== 'd-tour') cancel();
+  }, true);
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') cancel(); });
   for (const b of document.querySelectorAll('#demo-box button')) b.disabled = false;
   new ResizeObserver(() => run && draw(run.at)).observe($('d-chart'));
   play();

@@ -75,7 +75,41 @@ def test_the_drift_example_beats_the_detector():
     assert all(step["state"] == "TRUST" and not step["reasons"] for step in after)
     clean = build_demo.reply({"cycles": e["cycles"], "sensors": e["sensors"]})
     assert clean["state"] == "TRUST"
+    if build_demo.shutil.which("node"):  # the number the page quotes
+        assert build_demo.node("m.DRIFT_CLEAN") == round(clean["predicted"])
     assert drift["reply"]["predicted"] < clean["predicted"] - 5 < e["true_left"] - 5
+
+
+@needs_node
+def test_shared_links_round_trip():
+    files, scenarios = load("engines.json"), list(build_demo.defaults().values())
+    scenarios += [{"sabotage": "shift", "engine": 77, "sensor": "s21", "from": 2, "size": 2},
+                  {"sabotage": "freeze", "engine": 12, "sensor": "s15", "from": 216}]
+    parsed = build_demo.node("input.scenarios.map(s => m.parseLink(input.files, m.linkFor(s)))",
+                             {"files": files, "scenarios": scenarios})
+    assert parsed == [{"chosen": s, "bad": []} for s in scenarios]
+
+
+@needs_node
+def test_malformed_links_fall_back_to_a_default():
+    links = ["?sabotage=__proto__", "?sabotage=<script>", "?engine=999&sensor=toString&from=1e9",
+             "?sabotage=swap&engine=40&from=3", "?sabotage=noise&size=7&from=2.5", "?engine=77"]
+    parsed = build_demo.node("input.links.map(l => m.parseLink(input.files, l))",
+                             {"files": load("engines.json"), "links": links})
+    default = build_demo.defaults()
+    assert [p["bad"] for p in parsed] == [
+        ["sabotage"], ["sabotage"], ["engine", "sensor", "from"], ["engine", "from"],
+        ["from", "size"], []]
+    assert [p["chosen"] for p in parsed[:5]] == [
+        default["freeze"], default["freeze"], default["freeze"], default["swap"],
+        default["noise"]]
+    assert parsed[5]["chosen"] == {**default["freeze"], "engine": 77}
+
+
+def test_the_guided_run_starts_where_both_answers_agree():
+    freeze = recorded("freeze")
+    before = [s for s in freeze["reply"]["trace"] if s["cycle"] < freeze["scenario"]["from"]]
+    assert all(s["predicted"] == s["unprotected"] for s in before)
 
 
 def test_the_other_examples_are_noticed():
