@@ -143,13 +143,16 @@ function clear() {
   for (const id of ['d-state', 'd-reason', 'd-flight', 'd-with', 'd-without', 'd-true', 'd-end', 'd-meta', 'd-record', 'd-copied']) say(id, '');
   delete $('d-state').dataset.state;
   $('d-out').hidden = false;
+  $('d-out').classList.remove('stale');
 }
 
-// Drop whatever is running and return the signal of the run that replaces it.
+// End whatever is running and return the signal of the run that replaces it.
 function stop() {
   request?.abort();
+  cancelAnimationFrame(frame);
   guide(false);
-  clear();
+  $('d-out').classList.toggle('stale', !!run); // the last answer stays, greyed, until the next one
+  say('d-copied', '');
   say('d-status', '');
   say('d-caption', '');
   return (request = new AbortController()).signal;
@@ -184,7 +187,7 @@ async function play() {
   let answer;
   try { answer = await ask(scenario, signal); } catch { return; } // replaced by a newer run
   if (signal.aborted) return;
-  if (answer.error) { $('d-out').hidden = true; return say('d-status', answer.error); }
+  if (answer.error) { clear(); $('d-out').hidden = true; return say('d-status', answer.error); }
   say('d-status', '');
   put(scenario, answer);
   replay(run.reply.trace.length, 4800, signal); // under 5 s, so it needs no pause button
@@ -231,7 +234,7 @@ function cancel() {
   cancelAnimationFrame(frame);
   say('d-status', '');
   say('d-caption', '');
-  if (run) show(run.reply.trace.length);
+  if (run && !$('d-out').classList.contains('stale')) show(run.reply.trace.length);
   else say('d-note', 'Stopped. Press Play to run these settings.');
 }
 
@@ -395,6 +398,7 @@ try {
   $('d-form').addEventListener('invalid', () => { $('d-more').open = true; }, true); // or its message has nowhere to show
   $('d-form').addEventListener('change', () => {
     stop();
+    if (run) say('d-status', 'Last run, before your change.');
     say('d-note', '');
     sync();
     const max = +$('d-from').max;
@@ -432,10 +436,12 @@ try {
     if (event.target.closest('button, select, input')) cancel();
   }, true);
   document.addEventListener('keydown', event => { if (event.key === 'Escape') cancel(); });
+  $('d-fields').disabled = false;
   for (const b of document.querySelectorAll('#demo-box button, #d-go')) b.disabled = false;
   new ResizeObserver(() => run && draw(run.at)).observe($('d-chart'));
   play();
 } catch (error) {
   console.error(error);
+  $('d-out').hidden = true;
   say('d-status', 'The demo data did not load. Reload the page.');
 }

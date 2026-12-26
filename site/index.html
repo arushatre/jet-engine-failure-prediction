@@ -114,15 +114,16 @@ tbody tr:last-child>*{border-bottom:0;font-weight:650}
 .kinds button:hover,#d-copy:hover,#d-stop:hover{border-color:var(--ink)}
 .kinds button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
 #d-what{margin-block:12px;min-height:4.8em}
-.fields{display:grid;gap:12px;padding-block:8px 4px}
+.fields{min-width:0;margin:0;padding:0;border:0;display:grid;gap:12px;padding-block:8px 4px}
 .fields label{display:grid;gap:4px;font-size:14px;font-weight:600;min-width:0}
 .fields select,.fields input{width:100%;font:inherit;font-size:14px;font-weight:400;color:var(--ink);background:var(--card);border:1px solid var(--mut);border-radius:8px;min-height:40px;padding:4px 8px}
 .fields :disabled{color:var(--mut);border-style:dashed;cursor:default;opacity:1}
 #d-more summary{font-size:14px;width:auto}
 #d-go,#d-play{font-size:14px;font-weight:600;min-height:40px;padding:6px 22px;border:1px solid var(--acc);border-radius:8px;background:var(--acc);color:var(--on-acc)}
-#d-go:disabled,#d-play:disabled{opacity:.5;cursor:default}
 .acts{display:flex;gap:8px;margin-top:12px}#d-play{flex:1}
-#demo-box button:disabled{cursor:default}
+#d-go:disabled,#demo-box button:disabled{cursor:default;color:var(--mut);background:var(--card);border:1px dashed var(--edge)}
+.read{position:relative}.read:has(.stale) #d-status{position:absolute;right:0;top:4px;margin:0;font-size:13px} /* so nothing jumps */
+.stale #d-state,.stale #d-reason,.stale #d-now dd,.stale #d-end{color:var(--mut)}.stale :is(path,circle,rect,.d-cut){opacity:.35}
 .note{font-size:13px;color:var(--mut);max-width:64ch}.note:not(:empty){margin-top:10px}
 #d-guide{display:flex;align-items:start;justify-content:space-between;gap:16px}#d-stop{flex:none;padding-inline:14px}
 #d-caption:not(:empty){margin-bottom:14px;min-height:3.2em;max-width:60ch;font-weight:600}
@@ -153,9 +154,9 @@ tbody tr:last-child>*{border-bottom:0;font-weight:650}
 footer{margin-top:88px;border-top:1px solid var(--rule);padding-block:24px 40px;font-size:13px;color:var(--mut)}
 footer p+p{margin-top:8px}footer p{max-width:64ch}
 footer nav{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:12px}
-@media (max-width:900px){.bench{grid-template-columns:minmax(0,1fr);gap:20px}.kinds{grid-template-columns:repeat(3,minmax(0,1fr))}#d-what{min-height:3.2em}.grid{grid-template-columns:repeat(10,minmax(0,1fr))}.tile{aspect-ratio:auto;min-height:40px}.how,.two{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){.bench{grid-template-columns:minmax(0,1fr);gap:28px}.kinds{grid-template-columns:repeat(3,minmax(0,1fr))}#d-what{min-height:3.2em}.grid{grid-template-columns:repeat(10,minmax(0,1fr))}.tile{aspect-ratio:auto;min-height:40px}.how,.two{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:640px){
-.top nav{display:none}.wrap{padding-inline:16px}.hero{padding-top:24px}.lead{font-size:16px;margin-top:12px}.go{margin-top:14px;gap:4px 16px}.go .note{margin:0;flex-basis:100%}
+.wrap{padding-inline:16px}.hero{padding-top:24px}.lead{font-size:16px;margin-top:12px}.go{margin-top:14px;gap:4px 16px}.go .note{margin:0;flex-basis:100%}
 .stats{margin-top:32px}.stats li{padding:16px 10px 0 0}.stats li+li{padding-left:10px}.stats b{font-size:24px}.stats span{font-size:12px}
 section{margin-top:56px}h2{font-size:21px}
 .box{padding:16px;border-radius:14px}.detail{margin:20px -15px -15px;padding:18px 15px;border-radius:0 0 13px 13px}
@@ -193,6 +194,9 @@ section{margin-top:56px}h2{font-size:21px}
 div.drv>*+*,.drv .box>*+*,.drv .detail>*+*{margin-top:14px}
 #p-load:empty{display:none}
 .drv p{max-width:60ch}
+.tl{position:relative;height:10px;border-radius:99px;background:var(--rule)}
+.tl i{position:absolute;inset:0 0 0 auto;border-radius:0 99px 99px 0;background:var(--mut)}.tl i::before{content:"";position:absolute;left:-1px;top:-5px;height:20px;border-left:2px solid var(--ink)}
+#p-time .w-ax{margin-top:8px;line-height:1.4}#p-time .w-ax>:nth-child(2){text-align:center}#p-time .w-ax>:last-child{text-align:right}
 #p-state{font-variant-numeric:tabular-nums}
 .dtab td,.dtab th{vertical-align:top;text-align:left;padding-left:12px}
 .dtab tr>*:first-child{padding-left:0;width:3em}
@@ -204,9 +208,11 @@ div.drv>*+*,.drv .box>*+*,.drv .detail>*+*{margin-top:14px}
 #p-sums div+div{margin-top:8px}#p-sums dt{color:var(--mut)}#p-sums dd{margin:0}
 .hits td{white-space:nowrap}.hits tbody th{padding-right:8px}
 .hits td span{display:inline-block;min-width:2em}
-.hits td>i{display:inline-block;width:clamp(48px,18vw,240px);height:10px;margin-left:10px;border-radius:99px;background:var(--rule);overflow:hidden;text-align:left}
-.hits td>i>i{display:block;height:100%;background:var(--mut)}
-.hits .own>*{font-weight:650}.hits .own td>i>i{background:var(--acc)}
+.dtab th>i{float:right;width:clamp(56px,18vw,240px);margin-top:6px}
+.hits td>i{display:inline-block;width:clamp(48px,18vw,240px);margin-left:10px}
+.hits td>i,.dtab th>i{height:10px;border-radius:99px;background:var(--rule);overflow:hidden;text-align:left}
+.hits td>i>i,.dtab th>i>i{display:block;height:100%;background:var(--mut)}
+.hits .own>*{font-weight:650}.hits .own td>i>i,.dtab th>i>i{background:var(--acc)}
 .hits td:nth-child(2),.hits thead th:nth-child(2){text-align:left}
 #s-after:not(:empty){margin-block:14px 0}
 #s-grid{margin-top:18px}
@@ -227,14 +233,28 @@ summary{cursor:pointer;width:fit-content;min-height:24px}
 .costs label{display:grid;gap:4px;font-size:14px;font-weight:600}
 .costs input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--mut);border-radius:8px;min-height:36px;padding:4px 8px;width:100%}
 .costs input[aria-invalid=true]{border-color:var(--bad);border-width:2px}
-#a-error:not(:empty){margin-top:10px;color:var(--warn);font-weight:600}
+.err:not(:empty){margin-top:6px;max-width:38ch;font-size:14px}.err:not(:empty)::before{content:"";display:inline-block;width:10px;height:10px;margin-right:7px;border-radius:2px;background:var(--bad)}
+#a-error:not(:empty){margin-top:10px;font-weight:600}
 #a-error+.ctl{margin-top:18px}
 #a-rule{margin-top:14px;min-height:3.2em}
-.counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:6px 0 0;padding:0;list-style:none;border-top:1px solid var(--rule)}
+.counts:empty{display:none}.counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:6px 0 0;padding:0;list-style:none;border-top:1px solid var(--rule)}
 .counts li{padding-top:14px}.counts li+li{padding-left:16px;border-left:1px solid var(--rule)}
 .counts b{display:block;font-size:32px;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .counts span{font-size:13px;color:var(--mut)}
-@media (max-width:640px){.dtab th,.dtab td{padding-left:8px}.dtab td:nth-child(n+3),.dtab thead th:nth-child(n+3){width:auto}.counts b{font-size:24px}.costs label{width:100%}#s-picks>div>span,.vsec .ctl>span{width:100%}}
+@media (max-width:640px){.dtab th,.dtab td{padding-left:8px}.counts b{font-size:24px}.costs>div{width:100%}#s-picks>div>span,.vsec .ctl>span{width:100%}}
+/* Phones: thumb-sized controls, 16px fields (iOS zooms in on smaller ones), links in reach */
+@media (max-width:640px){
+html{scroll-padding-top:56px}
+.top{top:-48px}.top:has(:focus-visible){top:0}
+.top .wrap{flex-wrap:wrap}.top b{min-height:48px}
+.top nav{display:flex;order:1;width:100%;margin:0 -8px;overflow-x:auto;scrollbar-width:none}.top nav a{padding:10px 8px;white-space:nowrap}
+.ctl button,.kinds button,.costs input,#d-go,#d-play,#d-copy,#d-stop,.fields select,.fields input{min-height:44px}
+.costs input,.fields select,.fields input{font-size:16px}
+#r-windows,#s-picks>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#r-windows>span,#s-picks>div>span{grid-column:1/-1}
+#r-windows button,#s-picks button{padding-inline:4px;font-size:13px}
+.dtab{table-layout:fixed}.dtab tr>*:first-child{width:32px}.dtab tr>:nth-child(3){width:56px}.dtab tr>:nth-child(4){width:62px}
+.dtab tbody th span{margin-right:-118px}
+.read:has(.stale) #d-status{inset:-24px auto auto 0}}
 </style>
 </head>
 <body>
@@ -261,13 +281,13 @@ summary{cursor:pointer;width:fit-content;min-height:24px}
 <p class="note" id="d-what"></p>
 <form id="d-form">
 <details id="d-more"><summary>Change <span id="d-setup">engine, sensor, start</span></summary>
-<div class="fields">
+<fieldset class="fields" id="d-fields" aria-label="Engine, sensor, start flight and size" disabled>
 <label>Engine<select id="d-engine"></select></label>
 <label>Sensor<select id="d-sensor"></select></label>
 <label><span>From flight (<span id="d-hint">2 or later</span>)</span><input id="d-from" type="number" min="2" step="1" required></label>
 <div><label>Size<select id="d-size" aria-describedby="d-spread"></select></label>
 <p class="note" id="d-spread" hidden>One spread is how much that sensor normally wobbles from flight to flight on a healthy engine.</p></div>
-</div></details>
+</fieldset></details>
 <div class="acts"><button id="d-play" type="submit" disabled>Play</button>
 <button id="d-copy" type="button" disabled>Copy link</button></div>
 </form>
@@ -322,6 +342,7 @@ summary{cursor:pointer;width:fit-content;min-height:24px}
 <p id="p-lead"></p>
 <div class="ctl spans" role="group" aria-labelledby="p-span"><span id="p-span">Window</span></div>
 <p id="p-state" aria-live="polite"></p>
+<div id="p-time" aria-hidden="true"><div class="tl"><i id="p-ahead"></i></div><p class="w-ax" id="p-dates"></p></div>
 <p id="p-claim"></p>
 <p class="note" id="p-expect"></p>
 <div class="tab"><table class="dtab" id="p-table">
@@ -346,8 +367,8 @@ summary{cursor:pointer;width:fit-content;min-height:24px}
 <p class="sub">Replace a drive when its chance of failing times the cost of a failure is above the cost of replacing it early; watch it when that is above half the replacement cost; otherwise leave it.</p>
 <div class="box">
 <div class="costs">
-<label>Cost of an unplanned failure, $ (assumption)<input id="a-fail" type="number" min="0" step="any" inputmode="decimal" value="600" aria-describedby="a-error"></label>
-<label>Cost of an early replacement, $ (assumption)<input id="a-swap" type="number" min="0" step="any" inputmode="decimal" value="200" aria-describedby="a-error"></label>
+<div><label>Cost of an unplanned failure, $ (assumption)<input id="a-fail" type="number" min="0" step="any" inputmode="decimal" value="600" aria-describedby="a-fail-e"></label><p class="err" id="a-fail-e" aria-live="polite"></p></div>
+<div><label>Cost of an early replacement, $ (assumption)<input id="a-swap" type="number" min="0" step="any" inputmode="decimal" value="200" aria-describedby="a-swap-e a-error"></label><p class="err" id="a-swap-e" aria-live="polite"></p></div>
 </div>
 <p class="note">Both costs are made-up starting values. Put in your own.</p>
 <p id="a-error" aria-live="polite"></p>
