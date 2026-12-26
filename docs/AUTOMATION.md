@@ -22,6 +22,11 @@ row). If the quarter after it is not public, nothing changes. If it is:
 Results are committed by `github-actions[bot]`, from the default branch only. A quarter is handled
 once. If several are waiting, each weekly run takes one.
 
+Then one issue, "Review the forecast, deploy the site", is opened unless one is already open. The
+workflow does not deploy, so until someone does, the live site shows the old results. Pushes made
+with the workflow's built-in token do not start CI: run `scripts/verify.sh` on that commit before
+deploying.
+
 ## Promotion rule
 
 For each window, every model is fitted on the forecast dates whose window had closed by the newest
