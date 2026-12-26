@@ -68,6 +68,11 @@ def test_live_states_and_repairs_are_the_evaluated_detectors(history):
     assert [s["predicted"] for s in trace] == repaired["predicted"].round(2).tolist()
 
 
+def test_the_live_limits_are_the_evaluated_ones():
+    evaluated = json.loads((Path(__file__).parents[1] / "results/trust.json").read_text())["tune"]["limits"]
+    assert DETECTOR.limits == evaluated
+
+
 def test_one_frozen_sensor_is_named_and_the_range_covers_both_answers(history):
     freeze(history, "s4")
     reply = ask(history, unprotected=True).json()

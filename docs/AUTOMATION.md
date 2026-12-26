@@ -43,8 +43,10 @@ public day.
 ## Publishing a forecast
 
 The workflow never publishes one. A published forecast is permanent, so a person or agent reviews the
-artifact and applies the gate in section C of `PREREGISTRATION.md`. To rebuild it, with the date it
-will be published:
+artifact and applies the gate in section C of `PREREGISTRATION.md`. Work on an up-to-date `main`: the
+workflow commits its results and promotions there, and the daily check reads the forecast from there. On an
+older checkout the rebuild uses the old settings without saying so. To rebuild it, with the date it will be
+published:
 
     python -m drives.extract Q4_2026          # and every earlier quarter that is not in data/drives
     python -m drives.quarterly forecast 2026-12-31 2027-02-15
