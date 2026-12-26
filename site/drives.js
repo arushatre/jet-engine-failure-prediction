@@ -46,11 +46,21 @@ export function costs(){
 }
 const action=(p,c)=>{const v=Math.round(p*UNIT);return above(v,c)?'Replace':above(v,c,2)?'Watch':'Leave'};
 
-export function reason([signal,value]){
+function reason([signal,value]){
   const m=signal.match(/^(.*), change over (\d+) days$/);
   if(value===null)return `${signal}: not reported`;
   if(!m)return `${signal}: ${num(value)}`;
   return value?`${m[1]} ${value>0?'up':'down'} ${num(Math.abs(value))} in ${m[2]} days`:`${m[1]} unchanged over ${m[2]} days`;
+}
+
+// A signal and its own change read as one: "uncorrectable errors 191, up 168 in 30 days".
+export function reasons(why){
+  const base=s=>s.replace(/, change over \d+ days$/,''), said=new Set();
+  return why.map(([signal])=>base(signal)).filter(name=>!said.has(name)&&said.add(name)).map(name=>{
+    const own=why.filter(([s])=>base(s)===name).sort(([a],[b])=>a.length-b.length).map(reason);
+    return own[0].startsWith(`${name}: `)
+      ?[own[0].replace(': ',' '),...own.slice(1).map(text=>text.slice(name.length+1).trim())].join(', '):own.join(', ');
+  }).join('; ');
 }
 
 function publicView(){
@@ -66,7 +76,7 @@ function publicView(){
   const shown=all?w.top:w.top.slice(0,10);
   $('p-rows').replaceChildren(...shown.map(([serial,p,why],i)=>el('tr',{},
     el('td',{},String(i+1)),
-    el('th',{scope:'row'},el('code',{},serial),el('span',{},why.map(reason).join('; '))),
+    el('th',{scope:'row'},el('code',{},serial),el('span',{},reasons(why))),
     el('td',{},`${(p*100).toFixed(1)}%`),
     el('td',{},c.error?'Not set':action(p,c)))));
   $('p-more').textContent=all?'Show first 10':`Show all ${w.top.length}`;
