@@ -82,6 +82,19 @@ def fetch(name):
         wanted = following(wanted)
 
 
+def check_day(day, path, folder):
+    if not pq.read_schema(path).equals(SCHEMA):
+        raise ValueError(f"{day} has different columns or types")
+    keys = pq.read_table(path, columns=list(KEYS)).to_pandas()
+    if keys.isna().any().any() or (keys["date"] != day).any():
+        raise ValueError(f"{day} has empty keys or another day's rows")
+    if keys["serial_number"].duplicated().any():
+        raise ValueError(f"{day} lists a drive twice")
+    if not (keys["model"] == MODEL).any():
+        raise ValueError(f"{day} has no rows for {MODEL}")
+    readings(day, folder)  # raises if a needed column has no values at all
+
+
 def validate(name, folder):
     """Check every daily file of the quarter. Returns the days that have none."""
     missing = []
@@ -90,16 +103,11 @@ def validate(name, folder):
         if not path.exists():
             missing.append(str(day))
             continue
-        if not pq.read_schema(path).equals(SCHEMA):
-            raise ValueError(f"{day} has different columns or types")
-        keys = pq.read_table(path, columns=list(KEYS)).to_pandas()
-        if keys.isna().any().any() or (keys["date"] != day).any():
-            raise ValueError(f"{day} has empty keys or another day's rows")
-        if keys["serial_number"].duplicated().any():
-            raise ValueError(f"{day} lists a drive twice")
-        if not (keys["model"] == MODEL).any():
-            raise ValueError(f"{day} has no rows for {MODEL}")
-        readings(day, folder)  # raises if a needed column has no values at all
+        try:
+            check_day(day, path, folder)
+        except ValueError:
+            path.unlink()  # so the next run downloads it again, in case Backblaze corrected it
+            raise
     return missing
 
 
