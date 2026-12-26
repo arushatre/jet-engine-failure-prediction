@@ -29,7 +29,7 @@ function countdown(closes){
 const UNIT=1e8;
 const above=(v,c,times=1)=>v*times*c.fail>c.swap*UNIT;
 // A threshold can round to nothing, which must not read as a zero chance.
-const line=t=>+(t*100).toFixed(2)?`a ${+(t*100).toFixed(2)}% chance`:'a threshold below 0.01%';
+const line=t=>+(t*100).toFixed(2)?`a chance of ${+(t*100).toFixed(2)}%`:'a threshold below 0.01%';
 export const about=n=>num(Math.round(n));
 
 export function costs(){

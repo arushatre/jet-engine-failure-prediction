@@ -1,5 +1,6 @@
 from datetime import date, timedelta
 from itertools import pairwise
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -68,3 +69,38 @@ def test_training_days_leave_room_for_history():
     days = ds.training_days(date(2025, 3, 30), START)
     assert days[-1] == date(2025, 3, 30) and days[0] >= START + timedelta(30)
     assert {(b - a).days for a, b in pairwise(days)} == {14}
+
+
+def test_a_real_sample(tmp_path):
+    """Ten real drives, 2025-04-09 to 05-23. Expectations were read off the raw rows by hand.
+
+    Data: Backblaze Drive Stats, https://www.backblaze.com/cloud-storage/resources/hard-drive-test-data
+    """
+    sample = pd.read_parquet(Path(__file__).with_name("drives_sample.parquet"))
+    for day, table in sample.groupby("date"):
+        table.to_parquet(tmp_path / f"{day}.parquet")
+    day, end = date(2025, 5, 9), date(2025, 5, 23)
+    x = ds.features(day, tmp_path)
+    # ZL004R4E failed on the date itself. ZL005JYY was silent on it and failed the day after.
+    assert ds.failing(day, tmp_path).tolist() == ["ZL004R4E"]
+    assert set(sample["serial_number"]) - set(x.index) == {"ZL004R4E", "ZL005JYY"}
+
+    known = ds.outcomes(end, tmp_path)
+    y = ds.labels(x.index, day, 14, known)
+    assert y.dropna().to_dict() == {
+        "ZHZ07RNQ": 0, "ZHZ62HZP": 0, "ZHZ3M9YZ": 0,
+        "ZHZ4XBEA": 0,  # failed on 05-25, after the window
+        "ZHZ3T6XX": 1, "ZL005DBY": 1,
+        "ZHZ4VTRV": 1}  # failed on the closing day
+    assert y.index[y.isna()].tolist() == ["ZHZ3HR98"]  # last seen on 05-14, never failed
+    early = ds.labels(x.index, day, 5, ds.outcomes(date(2025, 5, 14), tmp_path))
+    assert early.tolist() == [0] * 8  # nothing had failed or left yet
+
+    drive = x.loc["ZHZ3HR98"]
+    assert drive[["smart_9_raw", "smart_187_raw", "smart_187_raw_change_7",
+                  "smart_187_raw_change_30"]].tolist() == [48499, 71, 2, 8]
+    # Raw 188 was 12885295110 = 0x3_0006_0006, and 0x2_0005_0005 both 7 and 30 days earlier.
+    assert drive[["smart_188_raw", "smart_188_raw_change_7", "smart_188_raw_change_30"]
+                 ].tolist() == [6, 1, 1]
+    missing = x["smart_187_raw_change_30"].isna()
+    assert x.index[missing].tolist() == ["ZHZ3M9YZ"]  # it did not report 30 days earlier

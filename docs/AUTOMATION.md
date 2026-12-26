@@ -36,7 +36,8 @@ interval of its PR-AUC minus the current one (paired bootstrap over whole drives
 wholly above zero, on a window that was not public when the challenger list was fixed (it starts on
 or after 2026-10-01). Otherwise the current settings stay. Every comparison is logged.
 
-The list is in `drives/quarterly.py`. If it changes, `PUBLIC_WHEN_LISTED` must move to the newest
+The list, one per window, is in `drives/quarterly.py`. The 90-day entry comes from the search in
+[CHALLENGER_PLAN.md](CHALLENGER_PLAN.md). If it changes, `PUBLIC_WHEN_LISTED` must move to the newest
 public day.
 
 ## Publishing a forecast
@@ -99,8 +100,9 @@ and only reopens the review issue.
 - Quarters come about 90 days apart, so in a quiet repo the schedule will often be paused when one
   arrives. Then no issue is opened either, and the daily check stops too. Check, and run it by
   hand.
-- Three challengers over two windows, every quarter: at 95%, a lucky promotion will happen now and
+- One challenger for 90 days and three for 182, every quarter: at 95%, a lucky promotion will happen now and
   then.
 - After the first promotion for a window, its original settings leave the comparison. They can only
-  come back by hand.
+  come back by hand. The 90-day window has a single challenger, so after its promotion nothing is compared
+  there until someone lists a new one.
 - No forecast is written from a quarter if the quarter after it is already public.
