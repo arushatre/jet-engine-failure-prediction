@@ -119,11 +119,12 @@ tbody tr:last-child>*{border-bottom:0}.total>*{font-weight:650}
 .fields label{display:grid;gap:4px;font-size:14px;font-weight:600;min-width:0}
 .fields select,.fields input{width:100%;font:inherit;font-size:14px;font-weight:400;color:var(--ink);background:var(--card);border:1px solid var(--mut);border-radius:8px;min-height:40px;padding:4px 8px}
 .fields :disabled{color:var(--mut);border-style:dashed;cursor:default;opacity:1}
-#d-more summary{font-size:14px;width:auto}
+#d-more summary{font-size:13px;width:auto}
 #d-go,#d-play{font-size:14px;font-weight:600;min-height:40px;padding:6px 22px;border:1px solid var(--acc);border-radius:8px;background:var(--acc);color:var(--on-acc)}
+#d-play:not(.due){border-color:var(--edge);background:var(--card);color:var(--ink)}#d-play:not(.due):hover{border-color:var(--ink)} /* filled once a setting waits to be run */
 .acts{display:flex;gap:8px;margin-top:12px}#d-play{flex:1}
 #d-go:disabled,#demo-box button:disabled{cursor:default;color:var(--mut);background:var(--card);border:1px dashed var(--edge)}
-.read{position:relative}.read:has(.stale) #d-status{position:absolute;right:0;top:4px;margin:0;font-size:13px} /* so nothing jumps */
+.read{position:relative}.read:has(.stale) #d-status:not(.failed){position:absolute;right:0;top:4px;margin:0;font-size:13px} /* so nothing jumps */
 .stale #d-state,.stale #d-reason,.stale #d-now dd,.stale #d-end{color:var(--mut)}.stale :is(path,circle,rect,.d-cut){opacity:.35}
 .note{font-size:13px;color:var(--mut);max-width:64ch}.note:not(:empty){margin-top:10px}
 #d-guide{display:flex;align-items:start;justify-content:space-between;gap:16px}#d-stop{flex:none;padding-inline:14px}
@@ -163,9 +164,9 @@ footer nav{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:12px}
 .stats{margin-top:32px}.stats li{padding:16px 10px 0 0}.stats li+li{padding-left:10px}.stats b{font-size:24px}.stats span{font-size:12px}
 section{margin-top:56px}h2{font-size:21px}
 .box{padding:16px;border-radius:14px}.detail{margin:20px -15px -15px;padding:18px 15px;border-radius:0 0 13px 13px}
-.grid{gap:4px}.kinds button{padding-inline:4px}#d-caption:not(:empty){min-height:8em}#d-what{min-height:4.8em}#d-reason{min-height:4.8em}#d-now>div+div{padding-left:12px}#d-now dt{gap:6px}#d-now .k-safe,#d-now .k-raw{width:16px}#d-now dd{font-size:26px}#d-now .none{font-size:15px}#d-chart{height:260px}.tile{font-size:12px;border-radius:6px}.tile .m{top:3px;right:3px;width:7px;height:7px}
+.grid{gap:4px}.kinds button{padding-inline:4px}#d-caption:not(:empty){min-height:8em}#d-what{min-height:4.8em}#d-reason{min-height:4.8em}#d-state .long{display:none}#d-now>div+div{padding-left:12px}#d-now dt{gap:6px}#d-now .k-safe,#d-now .k-raw{width:16px}#d-now dd{font-size:26px}#d-now .none{font-size:15px}#d-chart{height:260px}.tile{font-size:12px;border-radius:6px}.tile .m{top:3px;right:3px;width:7px;height:7px}
 #sum{min-height:4.8em}#say{min-height:6.4em}th,td{padding-left:10px}}
-@media (max-width:360px){#d-caption:not(:empty){min-height:11.2em}.stats b{font-size:20px}.hits th,.hits td{padding-left:6px}.hits td>i{margin-left:4px;width:36px}.dtab th>i{display:none}}
+@media (max-width:360px){#d-caption:not(:empty){min-height:11.2em}#d-state span{display:none}#d-reason{min-height:6.4em}.stats b{font-size:20px}.hits th,.hits td{padding-left:6px}.hits td>i{margin-left:4px;width:36px}.dtab th>i{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}.tile:hover{transform:none}}
 /* Beat the model */
 .box>#g-step{margin:0}
@@ -258,7 +259,7 @@ html{scroll-padding-top:56px}
 #r-windows button,#s-picks button{padding-inline:4px;font-size:13px}
 .dtab{table-layout:fixed}.dtab tr>*:first-child{width:32px}.dtab tr>:nth-child(3){width:56px}.dtab tr>:nth-child(4){width:62px}
 .dtab tbody th span{margin-right:-118px}
-.read:has(.stale) #d-status{inset:-24px auto auto 0}}
+.read:has(.stale) #d-status:not(.failed){inset:-24px auto auto 0}}
 </style>
 </head>
 <body>

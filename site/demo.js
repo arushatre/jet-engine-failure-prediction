@@ -155,6 +155,8 @@ function stop() {
   cancelAnimationFrame(frame);
   guide(false);
   $('d-out').classList.toggle('stale', !!run); // the last answer stays, greyed, until the next one
+  $('d-play').classList.remove('due');
+  $('d-status').classList.remove('failed');
   say('d-copied', '');
   say('d-status', '');
   say('d-caption', '');
@@ -202,7 +204,11 @@ async function play(wait = false) {
   let answer;
   try { answer = await ask(scenario, signal); } catch { return; } // replaced by a newer run
   if (signal.aborted) return;
-  if (answer.error) { clear(); $('d-out').hidden = true; return say('d-status', answer.error); }
+  if (answer.error) {
+    $('d-out').hidden = !run;
+    $('d-status').classList.add('failed');
+    return say('d-status', answer.error + (run ? ' Below is your last run, before this one.' : ''));
+  }
   say('d-status', '');
   put(scenario, answer);
   if (wait && !still.matches) { show(1); await seen(signal); }
@@ -272,7 +278,10 @@ function show(at) {
   const stopped = step.state === 'DONT_TRUST';
   const named = [...new Set(step.reasons.filter(r => r.sensor).map(r => `sensor ${r.sensor.slice(1)}`))];
   const who = named.length > 3 ? `${named.length} sensors` : named.join(', ');
-  say('d-state', `Failcast says: ${STATES[step.state] ?? step.state}${who && ` (${who})`}`); // announced only when it changes
+  const verdict = `Failcast says: ${STATES[step.state] ?? step.state}`, note = document.createElement('span');
+  note.textContent = who && ` (${who})`;
+  if (stopped || named.length > 1) note.className = 'long'; // hidden on phones, where it would wrap; the reason names them
+  if ($('d-state').textContent !== verdict + note.textContent) $('d-state').replaceChildren(verdict, note); // announced only when it changes
   $('d-state').dataset.state = step.state;
   say('d-reason', explain(step.reasons));
   $('d-flight').textContent = `Flights left, as judged at flight ${step.cycle} of ${n}`;
@@ -375,21 +384,21 @@ function draw(at) {
   }
   for (const c of [1, Math.round(n / 2), n]) add('text', {x: x(c), y: H - 20, 'text-anchor': c === 1 ? 'start' : c === n ? 'end' : 'middle'}, c);
   add('text', {x: (L + W - R) / 2, y: H - 4, 'text-anchor': 'middle'}, 'Flight number');
-  add('text', {x: 0, y: T - (narrow ? 44 : 13)}, 'Predicted flights left');
+  add('text', {x: 0, y: T - (narrow ? 48 : 13)}, 'Predicted flights left');
   const halt = stoppedAt(trace.slice(0, at)), caught = noticed(trace.slice(0, at), run);
   const label = (up, text) => add('text', {x: W, y: T - up, 'text-anchor': 'end', class: 'd-ink'}, text);
   if (halt) {
     add('rect', {x: x(halt.cycle), y: y(top), width: Math.max(0, x(n) - x(halt.cycle)), height: y(0) - y(top), class: 'd-gap'});
-    label(10, `Failcast stopped at flight ${halt.cycle}: no number`);
+    label(16, `Failcast stopped at flight ${halt.cycle}: no number`);
   } else if (caught) {
-    label(10, `Failcast noticed at flight ${caught.cycle}`);
+    label(16, `Failcast noticed at flight ${caught.cycle}`);
   } else if (at === n) {
-    label(10, 'Failcast never noticed');
+    label(16, 'Failcast never noticed');
   }
-  if (swap) label(26, 'A different kind of engine from flight 1');
+  if (swap) label(32, 'A different kind of engine from flight 1');
   else if (at >= from) {
     add('line', {x1: x(from), x2: x(from), y1: y(top), y2: y(0), class: 'd-cut'});
-    label(26, `Sensor ${sensor.slice(1)} ${KINDS[sabotage].chart(run)} from flight ${from}${narrow ? '' : ' (dotted line)'}`);
+    label(32, `Sensor ${sensor.slice(1)} ${KINDS[sabotage].chart(run)} from flight ${from}${narrow ? '' : ' (dotted line)'}`);
   }
   // The gap the checks close, or leave.
   let gap = '';
@@ -446,6 +455,7 @@ try {
   $('d-form').addEventListener('invalid', () => { $('d-more').open = true; }, true); // or its message has nowhere to show
   $('d-form').addEventListener('change', () => {
     stop();
+    $('d-play').classList.add('due');
     if (run) say('d-status', 'Last run, before your change.');
     say('d-note', '');
     sync();
