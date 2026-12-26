@@ -1,0 +1,4057 @@
+{
+ "kind": "BACKTEST",
+ "statement": "Made after the outcomes were known. The publishing date is simulated.",
+ "drive_model": "ST12000NM0008",
+ "data_cutoff": "2026-06-30",
+ "simulated_publishing_date": "2026-09-25",
+ "scoring_rule": {
+  "file": "docs/PREREGISTRATION.md",
+  "section": "C",
+  "sha256": "4d8338b8a664f3229f163c3e3adcce21504b156b68eac6b3beaf6f75b1076082"
+ },
+ "drives": 18362,
+ "k": 100,
+ "all_drives_sha256": "e5467aeb4b120d304c7dab452c4fd6244ddaef2dde833598b9e3ec3e9cbe6133",
+ "windows": {
+  "90": {
+   "model": "lightgbm 15 leaves",
+   "training_dates": [
+    "2025-02-05",
+    "2026-04-01"
+   ],
+   "training_rows": 581753,
+   "training_failure_rows": 3725,
+   "training_failed_drives": 708,
+   "opens": "2026-07-01",
+   "closes": "2026-09-28",
+   "model_sha256": "6533ec484b5ca2a313efd3393756b05d4d94b6586ecf11b34c6d7537b0e56e40",
+   "expected_failures": 137.0,
+   "expected_in_top_k": 55.1,
+   "top_k": [
+    {
+     "rank": 1,
+     "serial_number": "ZHZ3TDAB",
+     "probability": 0.93352109,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 414.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 517.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 205.0
+      }
+     ]
+    },
+    {
+     "rank": 2,
+     "serial_number": "ZHZ46Q12",
+     "probability": 0.92056668,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 500.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 829.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 25.0
+      }
+     ]
+    },
+    {
+     "rank": 3,
+     "serial_number": "ZL0050XA",
+     "probability": 0.90501142,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 25.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 40.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 117.0
+      }
+     ]
+    },
+    {
+     "rank": 4,
+     "serial_number": "ZHZ42XAP",
+     "probability": 0.89748996,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 283.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 384.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 9.0
+      }
+     ]
+    },
+    {
+     "rank": 5,
+     "serial_number": "ZHZ4R0QR",
+     "probability": 0.88488304,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 114.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 110.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 292.0
+      }
+     ]
+    },
+    {
+     "rank": 6,
+     "serial_number": "ZHZ3PTHW",
+     "probability": 0.88291645,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 171.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 414.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 37.0
+      }
+     ]
+    },
+    {
+     "rank": 7,
+     "serial_number": "ZL005BMH",
+     "probability": 0.87988503,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 386.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 55.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 776.0
+      }
+     ]
+    },
+    {
+     "rank": 8,
+     "serial_number": "ZHZ4W2SR",
+     "probability": 0.87562745,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 309.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 552.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 40.0
+      }
+     ]
+    },
+    {
+     "rank": 9,
+     "serial_number": "ZL00526Q",
+     "probability": 0.86815371,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 16.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 16.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 85.0
+      }
+     ]
+    },
+    {
+     "rank": 10,
+     "serial_number": "ZHZ62M63",
+     "probability": 0.86596736,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 15.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 12.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 251.0
+      }
+     ]
+    },
+    {
+     "rank": 11,
+     "serial_number": "ZHZ3DZAB",
+     "probability": 0.85049464,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 32.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 47.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 66.0
+      }
+     ]
+    },
+    {
+     "rank": 12,
+     "serial_number": "ZHZ4TYM1",
+     "probability": 0.84986385,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 954.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 992.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 116.0
+      }
+     ]
+    },
+    {
+     "rank": 13,
+     "serial_number": "ZHZ63HA6",
+     "probability": 0.84429907,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 958.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 1127.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 17.0
+      }
+     ]
+    },
+    {
+     "rank": 14,
+     "serial_number": "ZHZ4Q6VF",
+     "probability": 0.83771036,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 511.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 999.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 12.0
+      }
+     ]
+    },
+    {
+     "rank": 15,
+     "serial_number": "ZHZ6B2ZP",
+     "probability": 0.83477388,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 90.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 90.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 68.0
+      }
+     ]
+    },
+    {
+     "rank": 16,
+     "serial_number": "ZHZ65CH2",
+     "probability": 0.83227734,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 616.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 621.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 430.0
+      }
+     ]
+    },
+    {
+     "rank": 17,
+     "serial_number": "ZL0055ZG",
+     "probability": 0.81199191,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 75.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 24.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 111.0
+      }
+     ]
+    },
+    {
+     "rank": 18,
+     "serial_number": "ZHZ50R2N",
+     "probability": 0.8045247,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 224.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 13.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 707.0
+      }
+     ]
+    },
+    {
+     "rank": 19,
+     "serial_number": "ZL005Q7Z",
+     "probability": 0.7983296,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 27.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 34.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 2.0
+      }
+     ]
+    },
+    {
+     "rank": 20,
+     "serial_number": "ZHZ3QZT9",
+     "probability": 0.7923224,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 100.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 251.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 19.0
+      }
+     ]
+    },
+    {
+     "rank": 21,
+     "serial_number": "ZHZ3MT7H",
+     "probability": 0.78739813,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 31.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 273.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 5.0
+      }
+     ]
+    },
+    {
+     "rank": 22,
+     "serial_number": "ZHZ62KM2",
+     "probability": 0.76665388,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 191.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 11.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 501.0
+      }
+     ]
+    },
+    {
+     "rank": 23,
+     "serial_number": "ZHZ615KR",
+     "probability": 0.76362525,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 65.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 66.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 287.0
+      }
+     ]
+    },
+    {
+     "rank": 24,
+     "serial_number": "ZHZ50RC2",
+     "probability": 0.75425191,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 38.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 15.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 88.0
+      }
+     ]
+    },
+    {
+     "rank": 25,
+     "serial_number": "ZL0051FS",
+     "probability": 0.74480649,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 617.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 578.0
+      },
+      {
+       "signal": "command timeouts",
+       "value": 582.0
+      }
+     ]
+    },
+    {
+     "rank": 26,
+     "serial_number": "ZHZ4XC02",
+     "probability": 0.72984013,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 56.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 175.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 13.0
+      }
+     ]
+    },
+    {
+     "rank": 27,
+     "serial_number": "ZL005DCM",
+     "probability": 0.7288749,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 12.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 14.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 12.0
+      }
+     ]
+    },
+    {
+     "rank": 28,
+     "serial_number": "ZHZ3NPB2",
+     "probability": 0.71838889,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 42.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 106.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 6.0
+      }
+     ]
+    },
+    {
+     "rank": 29,
+     "serial_number": "ZHZ3NT1M",
+     "probability": 0.69747697,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 38.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 103.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 10.0
+      }
+     ]
+    },
+    {
+     "rank": 30,
+     "serial_number": "ZHZ3QD97",
+     "probability": 0.69543598,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 19.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 42.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 8.0
+      }
+     ]
+    },
+    {
+     "rank": 31,
+     "serial_number": "ZHZ3R4LZ",
+     "probability": 0.68836127,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 212.0
+      },
+      {
+       "signal": "reallocated sectors",
+       "value": 1816.0
+      },
+      {
+       "signal": "reallocated sectors, change over 30 days",
+       "value": 1240.0
+      }
+     ]
+    },
+    {
+     "rank": 32,
+     "serial_number": "ZHZ4X8MP",
+     "probability": 0.67932804,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 231.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 613.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 32.0
+      }
+     ]
+    },
+    {
+     "rank": 33,
+     "serial_number": "ZHZ65BY0",
+     "probability": 0.67783146,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 4.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 3.0
+      },
+      {
+       "signal": "command timeouts",
+       "value": 7.0
+      }
+     ]
+    },
+    {
+     "rank": 34,
+     "serial_number": "ZHZ4PL4K",
+     "probability": 0.67702771,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 28.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 30.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 7.0
+      }
+     ]
+    },
+    {
+     "rank": 35,
+     "serial_number": "ZHZ3T6NM",
+     "probability": 0.675166,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 40.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 40.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 5.0
+      }
+     ]
+    },
+    {
+     "rank": 36,
+     "serial_number": "ZHZ4VRAA",
+     "probability": 0.66957955,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 303.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 33.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 1639.0
+      }
+     ]
+    },
+    {
+     "rank": 37,
+     "serial_number": "ZHZ3QFZ4",
+     "probability": 0.65471238,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 1787.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 2557.0
+      },
+      {
+       "signal": "reallocated sectors",
+       "value": 64.0
+      }
+     ]
+    },
+    {
+     "rank": 38,
+     "serial_number": "ZHZ4WKKT",
+     "probability": 0.63873081,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 5.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 245.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 5.0
+      }
+     ]
+    },
+    {
+     "rank": 39,
+     "serial_number": "ZHZ50MA3",
+     "probability": 0.63612849,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 970.0
+      },
+      {
+       "signal": "reallocated sectors, change over 30 days",
+       "value": 408.0
+      },
+      {
+       "signal": "reallocated sectors",
+       "value": 768.0
+      }
+     ]
+    },
+    {
+     "rank": 40,
+     "serial_number": "ZL0052M9",
+     "probability": 0.59613839,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 9.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 6.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 12.0
+      }
+     ]
+    },
+    {
+     "rank": 41,
+     "serial_number": "ZHZ5V81W",
+     "probability": 0.59321321,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 4.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 12.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 2.0
+      }
+     ]
+    },
+    {
+     "rank": 42,
+     "serial_number": "ZHZ4BPS3",
+     "probability": 0.5910813,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 26.0
+      },
+      {
+       "signal": "reallocated sectors, change over 30 days",
+       "value": 88.0
+      },
+      {
+       "signal": "reallocated sectors",
+       "value": 592.0
+      }
+     ]
+    },
+    {
+     "rank": 43,
+     "serial_number": "ZHZ63RYE",
+     "probability": 0.58269841,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 26.0
+      },
+      {
+       "signal": "reallocated sectors, change over 30 days",
+       "value": 920.0
+      },
+      {
+       "signal": "reallocated sectors",
+       "value": 1224.0
+      }
+     ]
+    },
+    {
+     "rank": 44,
+     "serial_number": "ZHZ64K0A",
+     "probability": 0.58253695,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 293.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 1048.0
+      },
+      {
+       "signal": "command timeouts",
+       "value": 26.0
+      }
+     ]
+    },
+    {
+     "rank": 45,
+     "serial_number": "ZHZ43ZFR",
+     "probability": 0.5740991,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 10.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 15.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 3.0
+      }
+     ]
+    },
+    {
+     "rank": 46,
+     "serial_number": "ZL0051YF",
+     "probability": 0.54923546,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 465.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 653.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 7.0
+      }
+     ]
+    },
+    {
+     "rank": 47,
+     "serial_number": "ZHZ50GAM",
+     "probability": 0.546435,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 107.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 112.0
+      },
+      {
+       "signal": "reallocated sectors, change over 30 days",
+       "value": 6240.0
+      }
+     ]
+    },
+    {
+     "rank": 48,
+     "serial_number": "ZHZ6E2YD",
+     "probability": 0.53126647,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 111.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 706.0
+      },
+      {
+       "signal": "command timeouts",
+       "value": 13.0
+      }
+     ]
+    },
+    {
+     "rank": 49,
+     "serial_number": "ZHZ4XGS6",
+     "probability": 0.52630162,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 74.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 137.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 2.0
+      }
+     ]
+    },
+    {
+     "rank": 50,
+     "serial_number": "ZHZ6E3L1",
+     "probability": 0.52318562,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 3.0
+      },
+      {
+       "signal": "reallocated sectors, change over 30 days",
+       "value": 16.0
+      },
+      {
+       "signal": "reallocated sectors",
+       "value": 24.0
+      }
+     ]
+    },
+    {
+     "rank": 51,
+     "serial_number": "ZHZ3VFZE",
+     "probability": 0.50816878,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 31.0
+      },
+      {
+       "signal": "reallocated sectors, change over 30 days",
+       "value": 848.0
+      },
+      {
+       "signal": "reallocated sectors",
+       "value": 8176.0
+      }
+     ]
+    },
+    {
+     "rank": 52,
+     "serial_number": "ZHZ4VTX6",
+     "probability": 0.5044162,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 2.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 4.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 2.0
+      }
+     ]
+    },
+    {
+     "rank": 53,
+     "serial_number": "ZL0051DE",
+     "probability": 0.49674201,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 2.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 3.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 7.0
+      }
+     ]
+    },
+    {
+     "rank": 54,
+     "serial_number": "ZHZ60Q73",
+     "probability": 0.49515183,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 37.0
+      },
+      {
+       "signal": "reallocated sectors, change over 30 days",
+       "value": 184.0
+      },
+      {
+       "signal": "reallocated sectors",
+       "value": 728.0
+      }
+     ]
+    },
+    {
+     "rank": 55,
+     "serial_number": "ZHZ4S9RA",
+     "probability": 0.49346275,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 113.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 231.0
+      },
+      {
+       "signal": "reallocated sectors, change over 30 days",
+       "value": 648.0
+      }
+     ]
+    },
+    {
+     "rank": 56,
+     "serial_number": "ZHZ62PFC",
+     "probability": 0.48215961,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 3.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 4.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 9.0
+      }
+     ]
+    },
+    {
+     "rank": 57,
+     "serial_number": "ZHZ3PWMA",
+     "probability": 0.43617374,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 3.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 5.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 4.0
+      }
+     ]
+    },
+    {
+     "rank": 58,
+     "serial_number": "ZHZ3T5G3",
+     "probability": 0.42836564,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 7.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 25.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 2.0
+      }
+     ]
+    },
+    {
+     "rank": 59,
+     "serial_number": "ZL005BFR",
+     "probability": 0.42479738,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 2.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 2.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 2.0
+      }
+     ]
+    },
+    {
+     "rank": 60,
+     "serial_number": "ZHZ5ZTXP",
+     "probability": 0.41286386,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 1.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 2.0
+      },
+      {
+       "signal": "command timeouts",
+       "value": 1.0
+      }
+     ]
+    },
+    {
+     "rank": 61,
+     "serial_number": "ZHZ65BJQ",
+     "probability": 0.41283187,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 4.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 4.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 3.0
+      }
+     ]
+    },
+    {
+     "rank": 62,
+     "serial_number": "ZHZ3XQH6",
+     "probability": 0.40946823,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 6.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 2.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 13.0
+      }
+     ]
+    },
+    {
+     "rank": 63,
+     "serial_number": "ZL0051Z0",
+     "probability": 0.40007801,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 1.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 3.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 1.0
+      }
+     ]
+    },
+    {
+     "rank": 64,
+     "serial_number": "ZHZ19TGW",
+     "probability": 0.39638288,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 117.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 157.0
+      },
+      {
+       "signal": "reallocated sectors",
+       "value": 24.0
+      }
+     ]
+    },
+    {
+     "rank": 65,
+     "serial_number": "ZHZ65CEA",
+     "probability": 0.39607524,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 3.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 289.0
+      },
+      {
+       "signal": "reallocated sectors, change over 30 days",
+       "value": 176.0
+      }
+     ]
+    },
+    {
+     "rank": 66,
+     "serial_number": "ZHZ40AWW",
+     "probability": 0.39047256,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 7.0
+      },
+      {
+       "signal": "reallocated sectors, change over 30 days",
+       "value": 24.0
+      },
+      {
+       "signal": "reallocated sectors",
+       "value": 40.0
+      }
+     ]
+    },
+    {
+     "rank": 67,
+     "serial_number": "ZHZ4ZJH7",
+     "probability": 0.39017091,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 304.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 315.0
+      },
+      {
+       "signal": "reallocated sectors",
+       "value": 9800.0
+      }
+     ]
+    },
+    {
+     "rank": 68,
+     "serial_number": "ZHZ4PTLG",
+     "probability": 0.38857389,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 14.0
+      },
+      {
+       "signal": "reallocated sectors",
+       "value": 1008.0
+      },
+      {
+       "signal": "reallocated sectors, change over 30 days",
+       "value": 1008.0
+      }
+     ]
+    },
+    {
+     "rank": 69,
+     "serial_number": "ZHZ50LWL",
+     "probability": 0.38633961,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 766.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 1084.0
+      },
+      {
+       "signal": "reallocated sectors",
+       "value": 11704.0
+      }
+     ]
+    },
+    {
+     "rank": 70,
+     "serial_number": "ZHZ6D3ME",
+     "probability": 0.3860402,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 4.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 6.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 2.0
+      }
+     ]
+    },
+    {
+     "rank": 71,
+     "serial_number": "ZHZ65D0M",
+     "probability": 0.37571578,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 3.0
+      },
+      {
+       "signal": "reallocated sectors, change over 30 days",
+       "value": 272.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 38.0
+      }
+     ]
+    },
+    {
+     "rank": 72,
+     "serial_number": "ZHZ62PZQ",
+     "probability": 0.37562303,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 7.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 332.0
+      },
+      {
+       "signal": "command timeouts",
+       "value": 9.0
+      }
+     ]
+    },
+    {
+     "rank": 73,
+     "serial_number": "ZHZ631AH",
+     "probability": 0.37341261,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 1.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 5.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 3.0
+      }
+     ]
+    },
+    {
+     "rank": 74,
+     "serial_number": "ZHZ4X2YX",
+     "probability": 0.37063867,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 17.0
+      },
+      {
+       "signal": "reallocated sectors, change over 30 days",
+       "value": 656.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 18.0
+      }
+     ]
+    },
+    {
+     "rank": 75,
+     "serial_number": "ZHZ42SZ7",
+     "probability": 0.36067705,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 36.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 133.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 1.0
+      }
+     ]
+    },
+    {
+     "rank": 76,
+     "serial_number": "ZHZ50M2H",
+     "probability": 0.35713227,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 2.0
+      },
+      {
+       "signal": "reallocated sectors, change over 30 days",
+       "value": 56.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 44.0
+      }
+     ]
+    },
+    {
+     "rank": 77,
+     "serial_number": "ZL005624",
+     "probability": 0.35274593,
+     "signals": [
+      {
+       "signal": "reallocated sectors, change over 30 days",
+       "value": 144.0
+      },
+      {
+       "signal": "reallocated sectors",
+       "value": 1912.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 1029.0
+      }
+     ]
+    },
+    {
+     "rank": 78,
+     "serial_number": "ZL005BM2",
+     "probability": 0.35023657,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 3.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 6.0
+      },
+      {
+       "signal": "reallocated sectors",
+       "value": 24.0
+      }
+     ]
+    },
+    {
+     "rank": 79,
+     "serial_number": "ZHZ669TK",
+     "probability": 0.34746145,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 60.0
+      },
+      {
+       "signal": "reallocated sectors, change over 30 days",
+       "value": 2480.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 60.0
+      }
+     ]
+    },
+    {
+     "rank": 80,
+     "serial_number": "ZL0056B0",
+     "probability": 0.34657151,
+     "signals": [
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 3.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 6.0
+      },
+      {
+       "signal": "reallocated sectors, change over 30 days",
+       "value": 192.0
+      }
+     ]
+    },
+    {
+     "rank": 81,
+     "serial_number": "ZHZ0R5XZ",
+     "probability": 0.34375548,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 28.0
+      },
+      {
+       "signal": "reallocated sectors",
+       "value": 1744.0
+      },
+      {
+       "signal": "reallocated sectors, change over 30 days",
+       "value": 1744.0
+      }
+     ]
+    },
+    {
+     "rank": 82,
+     "serial_number": "ZHZ3BS8G",
+     "probability": 0.33772296,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 38.0
+      },
+      {
+       "signal": "reallocated sectors, change over 30 days",
+       "value": 32.0
+      },
+      {
+       "signal": "reallocated sectors",
+       "value": 32.0
+      }
+     ]
+    },
+    {
+     "rank": 83,
+     "serial_number": "ZHZ4VFLT",
+     "probability": 0.33342337,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 3.0
+      },
+      {
+       "signal": "reallocated sectors, change over 30 days",
+       "value": 56.0
+      },
+      {
+       "signal": "reallocated sectors",
+       "value": 536.0
+      }
+     ]
+    },
+    {
+     "rank": 84,
+     "serial_number": "ZHZ3P4ET",
+     "probability": 0.32666649,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 2.0
+      },
+      {
+       "signal": "reallocated sectors",
+       "value": 48.0
+      },
+      {
+       "signal": "reallocated sectors, change over 30 days",
+       "value": 8.0
+      }
+     ]
+    },
+    {
+     "rank": 85,
+     "serial_number": "ZHZ4XS47",
+     "probability": 0.32452439,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 1.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 31.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 2.0
+      }
+     ]
+    },
+    {
+     "rank": 86,
+     "serial_number": "ZHZ4XGPA",
+     "probability": 0.32090059,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 89.0
+      },
+      {
+       "signal": "reallocated sectors, change over 30 days",
+       "value": 1200.0
+      },
+      {
+       "signal": "reallocated sectors",
+       "value": 1200.0
+      }
+     ]
+    },
+    {
+     "rank": 87,
+     "serial_number": "ZL0051FA",
+     "probability": 0.31692471,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 6.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 7.0
+      },
+      {
+       "signal": "command timeouts",
+       "value": 1.0
+      }
+     ]
+    },
+    {
+     "rank": 88,
+     "serial_number": "ZHZ4VRW1",
+     "probability": 0.3113774,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 3.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 20.0
+      },
+      {
+       "signal": "reallocated sectors",
+       "value": 4584.0
+      }
+     ]
+    },
+    {
+     "rank": 89,
+     "serial_number": "ZL005D7N",
+     "probability": 0.31131815,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 130.0
+      },
+      {
+       "signal": "reallocated sectors, change over 30 days",
+       "value": 11816.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 133.0
+      }
+     ]
+    },
+    {
+     "rank": 90,
+     "serial_number": "ZHZ4VJ33",
+     "probability": 0.29895664,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 112.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 193.0
+      },
+      {
+       "signal": "reallocated sectors, change over 30 days",
+       "value": 12800.0
+      }
+     ]
+    },
+    {
+     "rank": 91,
+     "serial_number": "ZHZ3W29G",
+     "probability": 0.29735227,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 1.0
+      },
+      {
+       "signal": "reallocated sectors, change over 30 days",
+       "value": 56.0
+      },
+      {
+       "signal": "reallocated sectors",
+       "value": 88.0
+      }
+     ]
+    },
+    {
+     "rank": 92,
+     "serial_number": "ZL005D6G",
+     "probability": 0.29574123,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 2.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 109.0
+      },
+      {
+       "signal": "reallocated sectors, change over 30 days",
+       "value": 8.0
+      }
+     ]
+    },
+    {
+     "rank": 93,
+     "serial_number": "ZL005DGQ",
+     "probability": 0.29541646,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 1.0
+      },
+      {
+       "signal": "reallocated sectors, change over 30 days",
+       "value": 200.0
+      },
+      {
+       "signal": "reallocated sectors",
+       "value": 200.0
+      }
+     ]
+    },
+    {
+     "rank": 94,
+     "serial_number": "ZHZ621N6",
+     "probability": 0.29434254,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 12.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 32.0
+      },
+      {
+       "signal": "reallocated sectors, change over 30 days",
+       "value": 2424.0
+      }
+     ]
+    },
+    {
+     "rank": 95,
+     "serial_number": "ZHZ6BK4W",
+     "probability": 0.29372213,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 167.0
+      },
+      {
+       "signal": "reallocated sectors, change over 30 days",
+       "value": 488.0
+      },
+      {
+       "signal": "reallocated sectors",
+       "value": 3280.0
+      }
+     ]
+    },
+    {
+     "rank": 96,
+     "serial_number": "ZJ0015S1",
+     "probability": 0.2913446,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 38.0
+      },
+      {
+       "signal": "reallocated sectors, change over 30 days",
+       "value": 3640.0
+      },
+      {
+       "signal": "reallocated sectors",
+       "value": 3704.0
+      }
+     ]
+    },
+    {
+     "rank": 97,
+     "serial_number": "ZHZ3QCQ1",
+     "probability": 0.29024574,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 12.0
+      },
+      {
+       "signal": "reallocated sectors, change over 30 days",
+       "value": 1384.0
+      },
+      {
+       "signal": "reallocated sectors",
+       "value": 3864.0
+      }
+     ]
+    },
+    {
+     "rank": 98,
+     "serial_number": "ZL0052ZZ",
+     "probability": 0.28182533,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 10.0
+      },
+      {
+       "signal": "reallocated sectors, change over 30 days",
+       "value": 440.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 63.0
+      }
+     ]
+    },
+    {
+     "rank": 99,
+     "serial_number": "ZL005BA3",
+     "probability": 0.27932213,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 13.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 269.0
+      },
+      {
+       "signal": "reallocated sectors, change over 30 days",
+       "value": 40.0
+      }
+     ]
+    },
+    {
+     "rank": 100,
+     "serial_number": "ZHZ3QCK4",
+     "probability": 0.27852823,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 5.0
+      },
+      {
+       "signal": "reallocated sectors",
+       "value": 3576.0
+      },
+      {
+       "signal": "reallocated sectors, change over 30 days",
+       "value": 552.0
+      }
+     ]
+    }
+   ]
+  },
+  "182": {
+   "model": "lightgbm 7 leaves",
+   "training_dates": [
+    "2025-02-11",
+    "2025-12-30"
+   ],
+   "training_rows": 451021,
+   "training_failure_rows": 6027,
+   "training_failed_drives": 711,
+   "opens": "2026-07-01",
+   "closes": "2026-12-29",
+   "model_sha256": "b284cd3e92cec71efd9ee71b00ef21a488374f9e862e3f811a9c5ac9f304b6d8",
+   "expected_failures": 260.6,
+   "expected_in_top_k": 69.2,
+   "top_k": [
+    {
+     "rank": 1,
+     "serial_number": "ZHZ3TDAB",
+     "probability": 0.93186661,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 414.0
+      },
+      {
+       "signal": "command timeouts",
+       "value": 209.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 517.0
+      }
+     ]
+    },
+    {
+     "rank": 2,
+     "serial_number": "ZL005Q7Z",
+     "probability": 0.91852881,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 27.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 34.0
+      },
+      {
+       "signal": "reallocated sectors",
+       "value": 2112.0
+      }
+     ]
+    },
+    {
+     "rank": 3,
+     "serial_number": "ZL005BMH",
+     "probability": 0.91621711,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 386.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 776.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 55.0
+      }
+     ]
+    },
+    {
+     "rank": 4,
+     "serial_number": "ZHZ42XAP",
+     "probability": 0.9139352,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 283.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 384.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 9.0
+      }
+     ]
+    },
+    {
+     "rank": 5,
+     "serial_number": "ZHZ615KR",
+     "probability": 0.90369222,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 65.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 66.0
+      },
+      {
+       "signal": "command timeouts",
+       "value": 291.0
+      }
+     ]
+    },
+    {
+     "rank": 6,
+     "serial_number": "ZHZ3QZT9",
+     "probability": 0.89189292,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 100.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 251.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 19.0
+      }
+     ]
+    },
+    {
+     "rank": 7,
+     "serial_number": "ZHZ46Q12",
+     "probability": 0.88995332,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 500.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 829.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 25.0
+      }
+     ]
+    },
+    {
+     "rank": 8,
+     "serial_number": "ZHZ3PTHW",
+     "probability": 0.88979631,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 171.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 414.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 37.0
+      }
+     ]
+    },
+    {
+     "rank": 9,
+     "serial_number": "ZL0050XA",
+     "probability": 0.88670424,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 25.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 40.0
+      },
+      {
+       "signal": "command timeouts",
+       "value": 162.0
+      }
+     ]
+    },
+    {
+     "rank": 10,
+     "serial_number": "ZHZ3MT7H",
+     "probability": 0.88471774,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 31.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 273.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 5.0
+      }
+     ]
+    },
+    {
+     "rank": 11,
+     "serial_number": "ZL00526Q",
+     "probability": 0.88466405,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 16.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 16.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 85.0
+      }
+     ]
+    },
+    {
+     "rank": 12,
+     "serial_number": "ZHZ63HA6",
+     "probability": 0.87915675,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 958.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 1127.0
+      },
+      {
+       "signal": "command timeouts",
+       "value": 23.0
+      }
+     ]
+    },
+    {
+     "rank": 13,
+     "serial_number": "ZHZ3NPB2",
+     "probability": 0.87847604,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 42.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 106.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 6.0
+      }
+     ]
+    },
+    {
+     "rank": 14,
+     "serial_number": "ZHZ3DZAB",
+     "probability": 0.87511856,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 32.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 47.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 66.0
+      }
+     ]
+    },
+    {
+     "rank": 15,
+     "serial_number": "ZHZ6B2ZP",
+     "probability": 0.86892589,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 90.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 90.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 68.0
+      }
+     ]
+    },
+    {
+     "rank": 16,
+     "serial_number": "ZHZ4Q6VF",
+     "probability": 0.86695746,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 511.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 999.0
+      },
+      {
+       "signal": "command timeouts",
+       "value": 24.0
+      }
+     ]
+    },
+    {
+     "rank": 17,
+     "serial_number": "ZHZ65CH2",
+     "probability": 0.86415407,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 616.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 621.0
+      },
+      {
+       "signal": "command timeouts",
+       "value": 432.0
+      }
+     ]
+    },
+    {
+     "rank": 18,
+     "serial_number": "ZHZ43ZFR",
+     "probability": 0.84576191,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 10.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 15.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 3.0
+      }
+     ]
+    },
+    {
+     "rank": 19,
+     "serial_number": "ZHZ3T6NM",
+     "probability": 0.84155331,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 40.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 40.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 5.0
+      }
+     ]
+    },
+    {
+     "rank": 20,
+     "serial_number": "ZHZ65BY0",
+     "probability": 0.83516314,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 4.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 3.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 10.0
+      }
+     ]
+    },
+    {
+     "rank": 21,
+     "serial_number": "ZHZ3T5G3",
+     "probability": 0.83406609,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 7.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 25.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 2.0
+      }
+     ]
+    },
+    {
+     "rank": 22,
+     "serial_number": "ZHZ62M63",
+     "probability": 0.83190855,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 15.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 251.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 12.0
+      }
+     ]
+    },
+    {
+     "rank": 23,
+     "serial_number": "ZHZ50R2N",
+     "probability": 0.83164911,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 224.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 707.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 13.0
+      }
+     ]
+    },
+    {
+     "rank": 24,
+     "serial_number": "ZHZ4R0QR",
+     "probability": 0.82803154,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 114.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 292.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 110.0
+      }
+     ]
+    },
+    {
+     "rank": 25,
+     "serial_number": "ZL0051FS",
+     "probability": 0.82357949,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 617.0
+      },
+      {
+       "signal": "command timeouts",
+       "value": 582.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 642.0
+      }
+     ]
+    },
+    {
+     "rank": 26,
+     "serial_number": "ZHZ4W2SR",
+     "probability": 0.82276127,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 309.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 552.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 40.0
+      }
+     ]
+    },
+    {
+     "rank": 27,
+     "serial_number": "ZHZ4XC02",
+     "probability": 0.8023373,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 56.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 175.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 13.0
+      }
+     ]
+    },
+    {
+     "rank": 28,
+     "serial_number": "ZHZ4WKKT",
+     "probability": 0.79464881,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 5.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 245.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 5.0
+      }
+     ]
+    },
+    {
+     "rank": 29,
+     "serial_number": "ZL0055ZG",
+     "probability": 0.78840572,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 75.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 111.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 24.0
+      }
+     ]
+    },
+    {
+     "rank": 30,
+     "serial_number": "ZHZ3QD97",
+     "probability": 0.78778743,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 19.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 42.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 8.0
+      }
+     ]
+    },
+    {
+     "rank": 31,
+     "serial_number": "ZHZ4PL4K",
+     "probability": 0.78757481,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 28.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 30.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 7.0
+      }
+     ]
+    },
+    {
+     "rank": 32,
+     "serial_number": "ZHZ50RC2",
+     "probability": 0.78470719,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 38.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 88.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 15.0
+      }
+     ]
+    },
+    {
+     "rank": 33,
+     "serial_number": "ZL0051YF",
+     "probability": 0.78319148,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 465.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 653.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 7.0
+      }
+     ]
+    },
+    {
+     "rank": 34,
+     "serial_number": "ZL005DCM",
+     "probability": 0.7822588,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 12.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 12.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 14.0
+      }
+     ]
+    },
+    {
+     "rank": 35,
+     "serial_number": "ZHZ3R4LZ",
+     "probability": 0.77581724,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 212.0
+      },
+      {
+       "signal": "reallocated sectors",
+       "value": 1816.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 226.0
+      }
+     ]
+    },
+    {
+     "rank": 36,
+     "serial_number": "ZHZ3XQH6",
+     "probability": 0.77396073,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 6.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 13.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 2.0
+      }
+     ]
+    },
+    {
+     "rank": 37,
+     "serial_number": "ZHZ3NT1M",
+     "probability": 0.76418155,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 38.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 103.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 10.0
+      }
+     ]
+    },
+    {
+     "rank": 38,
+     "serial_number": "ZHZ6D3ME",
+     "probability": 0.74901344,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 4.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 6.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 2.0
+      }
+     ]
+    },
+    {
+     "rank": 39,
+     "serial_number": "ZHZ3PWMA",
+     "probability": 0.74821961,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 3.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 5.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 4.0
+      }
+     ]
+    },
+    {
+     "rank": 40,
+     "serial_number": "ZL0051Z0",
+     "probability": 0.73835488,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 1.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 1.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 3.0
+      }
+     ]
+    },
+    {
+     "rank": 41,
+     "serial_number": "ZHZ62KM2",
+     "probability": 0.73068832,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 191.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 501.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 11.0
+      }
+     ]
+    },
+    {
+     "rank": 42,
+     "serial_number": "ZHZ4XGS6",
+     "probability": 0.71892729,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 74.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 137.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 2.0
+      }
+     ]
+    },
+    {
+     "rank": 43,
+     "serial_number": "ZL0051DE",
+     "probability": 0.71853361,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 2.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 3.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 7.0
+      }
+     ]
+    },
+    {
+     "rank": 44,
+     "serial_number": "ZHZ4TYM1",
+     "probability": 0.71844171,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 954.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 992.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 116.0
+      }
+     ]
+    },
+    {
+     "rank": 45,
+     "serial_number": "ZHZ65BJQ",
+     "probability": 0.71391588,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 4.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 4.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 3.0
+      }
+     ]
+    },
+    {
+     "rank": 46,
+     "serial_number": "ZL005BFR",
+     "probability": 0.7130881,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 2.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 2.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 2.0
+      }
+     ]
+    },
+    {
+     "rank": 47,
+     "serial_number": "ZHZ5V81W",
+     "probability": 0.71056856,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 4.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 12.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 2.0
+      }
+     ]
+    },
+    {
+     "rank": 48,
+     "serial_number": "ZHZ4VRAA",
+     "probability": 0.70547596,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 303.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 1639.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 33.0
+      }
+     ]
+    },
+    {
+     "rank": 49,
+     "serial_number": "ZHZ4X8MP",
+     "probability": 0.69984684,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 231.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 613.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 32.0
+      }
+     ]
+    },
+    {
+     "rank": 50,
+     "serial_number": "ZHZ62PFC",
+     "probability": 0.6982235,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 3.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 4.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 9.0
+      }
+     ]
+    },
+    {
+     "rank": 51,
+     "serial_number": "ZHZ50GAM",
+     "probability": 0.68687541,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 107.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 112.0
+      },
+      {
+       "signal": "reallocated sectors",
+       "value": 11680.0
+      }
+     ]
+    },
+    {
+     "rank": 52,
+     "serial_number": "ZHZ4BPS3",
+     "probability": 0.68597917,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 26.0
+      },
+      {
+       "signal": "reallocated sectors",
+       "value": 592.0
+      },
+      {
+       "signal": "reallocated sectors, change over 30 days",
+       "value": 88.0
+      }
+     ]
+    },
+    {
+     "rank": 53,
+     "serial_number": "ZHZ4S9RA",
+     "probability": 0.68204524,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 113.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 231.0
+      },
+      {
+       "signal": "reallocated sectors",
+       "value": 968.0
+      }
+     ]
+    },
+    {
+     "rank": 54,
+     "serial_number": "ZHZ63RYE",
+     "probability": 0.6756514,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 26.0
+      },
+      {
+       "signal": "reallocated sectors",
+       "value": 1224.0
+      },
+      {
+       "signal": "reallocated sectors, change over 30 days",
+       "value": 920.0
+      }
+     ]
+    },
+    {
+     "rank": 55,
+     "serial_number": "ZHZ3VFZE",
+     "probability": 0.66906996,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 31.0
+      },
+      {
+       "signal": "reallocated sectors",
+       "value": 8176.0
+      },
+      {
+       "signal": "reallocated sectors, change over 30 days",
+       "value": 848.0
+      }
+     ]
+    },
+    {
+     "rank": 56,
+     "serial_number": "ZHZ65D0M",
+     "probability": 0.6630083,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 3.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 38.0
+      },
+      {
+       "signal": "reallocated sectors",
+       "value": 1456.0
+      }
+     ]
+    },
+    {
+     "rank": 57,
+     "serial_number": "ZHZ50MA3",
+     "probability": 0.66012074,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 970.0
+      },
+      {
+       "signal": "reallocated sectors",
+       "value": 768.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 1015.0
+      }
+     ]
+    },
+    {
+     "rank": 58,
+     "serial_number": "ZHZ3QFZ4",
+     "probability": 0.65616553,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 2557.0
+      },
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 1787.0
+      },
+      {
+       "signal": "command timeouts",
+       "value": 19.0
+      }
+     ]
+    },
+    {
+     "rank": 59,
+     "serial_number": "ZHZ4PTLG",
+     "probability": 0.6521612,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 14.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 14.0
+      },
+      {
+       "signal": "reallocated sectors",
+       "value": 1008.0
+      }
+     ]
+    },
+    {
+     "rank": 60,
+     "serial_number": "ZL0052M9",
+     "probability": 0.65111585,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 9.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 6.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 12.0
+      }
+     ]
+    },
+    {
+     "rank": 61,
+     "serial_number": "ZHZ42SZ7",
+     "probability": 0.64644657,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 36.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 133.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 1.0
+      }
+     ]
+    },
+    {
+     "rank": 62,
+     "serial_number": "ZHZ50REE",
+     "probability": 0.64496532,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 2.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 6.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 1.0
+      }
+     ]
+    },
+    {
+     "rank": 63,
+     "serial_number": "ZL005BA3",
+     "probability": 0.64078957,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 13.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 269.0
+      },
+      {
+       "signal": "reallocated sectors",
+       "value": 2568.0
+      }
+     ]
+    },
+    {
+     "rank": 64,
+     "serial_number": "ZHZ6E3L1",
+     "probability": 0.63877319,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 3.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 8.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 1.0
+      }
+     ]
+    },
+    {
+     "rank": 65,
+     "serial_number": "ZHZ50LWL",
+     "probability": 0.6350966,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 766.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 1084.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 1.0
+      }
+     ]
+    },
+    {
+     "rank": 66,
+     "serial_number": "ZHZ6E2YD",
+     "probability": 0.63073378,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 111.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 706.0
+      },
+      {
+       "signal": "command timeouts",
+       "value": 13.0
+      }
+     ]
+    },
+    {
+     "rank": 67,
+     "serial_number": "ZL0052ZZ",
+     "probability": 0.62786755,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 10.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 63.0
+      },
+      {
+       "signal": "reallocated sectors",
+       "value": 5728.0
+      }
+     ]
+    },
+    {
+     "rank": 68,
+     "serial_number": "ZHZ631AH",
+     "probability": 0.6043219,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 1.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 5.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 3.0
+      }
+     ]
+    },
+    {
+     "rank": 69,
+     "serial_number": "ZHZ60Q73",
+     "probability": 0.60332697,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 37.0
+      },
+      {
+       "signal": "reallocated sectors",
+       "value": 728.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 98.0
+      }
+     ]
+    },
+    {
+     "rank": 70,
+     "serial_number": "ZHZ3P4ET",
+     "probability": 0.60159504,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 2.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 10.0
+      },
+      {
+       "signal": "reallocated sectors",
+       "value": 48.0
+      }
+     ]
+    },
+    {
+     "rank": 71,
+     "serial_number": "ZL005BM2",
+     "probability": 0.59944108,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 3.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 6.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 1.0
+      }
+     ]
+    },
+    {
+     "rank": 72,
+     "serial_number": "ZHZ64K0A",
+     "probability": 0.58853465,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 293.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 1048.0
+      },
+      {
+       "signal": "reallocated sectors, change over 30 days",
+       "value": 33976.0
+      }
+     ]
+    },
+    {
+     "rank": 73,
+     "serial_number": "ZHZ3BS8G",
+     "probability": 0.58783582,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 38.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 69.0
+      },
+      {
+       "signal": "reallocated sectors, change over 30 days",
+       "value": 32.0
+      }
+     ]
+    },
+    {
+     "rank": 74,
+     "serial_number": "ZHZ5ZTXP",
+     "probability": 0.58630218,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 1.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 2.0
+      },
+      {
+       "signal": "command timeouts",
+       "value": 1.0
+      }
+     ]
+    },
+    {
+     "rank": 75,
+     "serial_number": "ZHZ62PZQ",
+     "probability": 0.58435843,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 7.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 332.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 1.0
+      }
+     ]
+    },
+    {
+     "rank": 76,
+     "serial_number": "ZHZ65X52",
+     "probability": 0.58088658,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 1.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 1.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 1.0
+      }
+     ]
+    },
+    {
+     "rank": 77,
+     "serial_number": "ZHZ4VTX6",
+     "probability": 0.57825692,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 2.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 4.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 2.0
+      }
+     ]
+    },
+    {
+     "rank": 78,
+     "serial_number": "ZL005D6G",
+     "probability": 0.57297701,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 2.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 109.0
+      },
+      {
+       "signal": "reallocated sectors, change over 30 days",
+       "value": 8.0
+      }
+     ]
+    },
+    {
+     "rank": 79,
+     "serial_number": "ZHZ4ZJH7",
+     "probability": 0.56034638,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 304.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 315.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 1.0
+      }
+     ]
+    },
+    {
+     "rank": 80,
+     "serial_number": "ZHZ40AWW",
+     "probability": 0.56024505,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 7.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 26.0
+      },
+      {
+       "signal": "reallocated sectors, change over 30 days",
+       "value": 24.0
+      }
+     ]
+    },
+    {
+     "rank": 81,
+     "serial_number": "ZL0051C2",
+     "probability": 0.55845769,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 1.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 5.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 1.0
+      }
+     ]
+    },
+    {
+     "rank": 82,
+     "serial_number": "ZHZ3RB1B",
+     "probability": 0.52903103,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 3.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 55.0
+      },
+      {
+       "signal": "reallocated sectors",
+       "value": 40.0
+      }
+     ]
+    },
+    {
+     "rank": 83,
+     "serial_number": "ZL005BR6",
+     "probability": 0.52531498,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 207.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 207.0
+      },
+      {
+       "signal": "reallocated sectors",
+       "value": 3888.0
+      }
+     ]
+    },
+    {
+     "rank": 84,
+     "serial_number": "ZL0051FA",
+     "probability": 0.52329685,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 6.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 7.0
+      },
+      {
+       "signal": "command timeouts",
+       "value": 1.0
+      }
+     ]
+    },
+    {
+     "rank": 85,
+     "serial_number": "ZHZ64JRX",
+     "probability": 0.51925902,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 1.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 383.0
+      },
+      {
+       "signal": "reallocated sectors, change over 30 days",
+       "value": 88.0
+      }
+     ]
+    },
+    {
+     "rank": 86,
+     "serial_number": "ZHZ19TGW",
+     "probability": 0.51525196,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 117.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 157.0
+      },
+      {
+       "signal": "reallocated sectors",
+       "value": 24.0
+      }
+     ]
+    },
+    {
+     "rank": 87,
+     "serial_number": "ZHZ4X2YX",
+     "probability": 0.51152437,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 17.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 18.0
+      },
+      {
+       "signal": "reallocated sectors",
+       "value": 9432.0
+      }
+     ]
+    },
+    {
+     "rank": 88,
+     "serial_number": "ZHZ65CEA",
+     "probability": 0.50780806,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 3.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 289.0
+      },
+      {
+       "signal": "reallocated sectors",
+       "value": 624.0
+      }
+     ]
+    },
+    {
+     "rank": 89,
+     "serial_number": "ZHZ65Y4X",
+     "probability": 0.50574514,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 43.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 301.0
+      },
+      {
+       "signal": "reallocated sectors, change over 30 days",
+       "value": 9264.0
+      }
+     ]
+    },
+    {
+     "rank": 90,
+     "serial_number": "ZHZ4XS47",
+     "probability": 0.50354882,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 1.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 31.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 2.0
+      }
+     ]
+    },
+    {
+     "rank": 91,
+     "serial_number": "ZHZ4VRW1",
+     "probability": 0.47978982,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 3.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 20.0
+      },
+      {
+       "signal": "reallocated sectors",
+       "value": 4584.0
+      }
+     ]
+    },
+    {
+     "rank": 92,
+     "serial_number": "ZHZ3M2BB",
+     "probability": 0.4675075,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 3.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 23.0
+      },
+      {
+       "signal": "command timeouts",
+       "value": 5.0
+      }
+     ]
+    },
+    {
+     "rank": 93,
+     "serial_number": "ZHZ50M2H",
+     "probability": 0.46656652,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 2.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 44.0
+      },
+      {
+       "signal": "reallocated sectors",
+       "value": 2560.0
+      }
+     ]
+    },
+    {
+     "rank": 94,
+     "serial_number": "ZHZ4L5FR",
+     "probability": 0.46131587,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 10.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 10.0
+      },
+      {
+       "signal": "command timeouts",
+       "value": 1.0
+      }
+     ]
+    },
+    {
+     "rank": 95,
+     "serial_number": "ZHZ4XJV3",
+     "probability": 0.46103363,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 1.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 1.0
+      },
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 1.0
+      }
+     ]
+    },
+    {
+     "rank": 96,
+     "serial_number": "ZL005D7N",
+     "probability": 0.45717127,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 130.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 133.0
+      },
+      {
+       "signal": "reallocated sectors",
+       "value": 11864.0
+      }
+     ]
+    },
+    {
+     "rank": 97,
+     "serial_number": "ZL005624",
+     "probability": 0.45346828,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 1029.0
+      },
+      {
+       "signal": "reallocated sectors",
+       "value": 1912.0
+      },
+      {
+       "signal": "reallocated sectors, change over 30 days",
+       "value": 144.0
+      }
+     ]
+    },
+    {
+     "rank": 98,
+     "serial_number": "ZL0052F8",
+     "probability": 0.45324773,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 1.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 14.0
+      },
+      {
+       "signal": "reallocated sectors, change over 30 days",
+       "value": 8.0
+      }
+     ]
+    },
+    {
+     "rank": 99,
+     "serial_number": "ZL0051SB",
+     "probability": 0.44998326,
+     "signals": [
+      {
+       "signal": "command timeouts, change over 30 days",
+       "value": 2.0
+      },
+      {
+       "signal": "reallocated sectors, change over 30 days",
+       "value": 8.0
+      },
+      {
+       "signal": "reallocated sectors",
+       "value": 16.0
+      }
+     ]
+    },
+    {
+     "rank": 100,
+     "serial_number": "ZHZ3NRNT",
+     "probability": 0.43685879,
+     "signals": [
+      {
+       "signal": "reported uncorrectable errors, change over 30 days",
+       "value": 5.0
+      },
+      {
+       "signal": "reported uncorrectable errors",
+       "value": 16.0
+      },
+      {
+       "signal": "command timeouts",
+       "value": 4.0
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "baselines": {
+  "warning rule": [
+   "ZHZ42XAP",
+   "ZHZ6B2ZP",
+   "ZL005624",
+   "ZHZ65CEA",
+   "ZHZ3QFZ4",
+   "ZL005BMH",
+   "ZHZ3R4LZ",
+   "ZL005Q7Z",
+   "ZHZ3TDAB",
+   "ZHZ63HA6",
+   "ZL005BA3",
+   "ZHZ4Q8MM",
+   "ZHZ65D0M",
+   "ZHZ4Q6VF",
+   "ZHZ3MT7H",
+   "ZHZ3Z8BB",
+   "ZHZ64K0A",
+   "ZHZ62KM2",
+   "ZHZ4ER91",
+   "ZHZ63E81",
+   "ZHZ50M2H",
+   "ZHZ3RAD1",
+   "ZHZ50GAM",
+   "ZL0051FS",
+   "ZHZ3BS8G",
+   "ZHZ4VRAA",
+   "ZHZ661FK",
+   "ZHZ50LWL",
+   "ZHZ4X2YX",
+   "ZHZ0QQBK",
+   "ZL004QSK",
+   "ZHZ3QCA5",
+   "ZHZ4WE1H",
+   "ZHZ4TYM1",
+   "ZHZ4XC02",
+   "ZHZ50R2W",
+   "ZL005BR6",
+   "ZL004QT2",
+   "ZHZ62PZQ",
+   "ZHZ60Q73",
+   "ZHZ50RC2",
+   "ZHZ6E2YD",
+   "ZL005D6G",
+   "ZHZ62M63",
+   "ZL0051F0",
+   "ZHZ50R2N",
+   "ZHZ65CH2",
+   "ZL0052ZZ",
+   "ZL0055ZG",
+   "ZHZ4R0QR",
+   "ZHZ50XEQ",
+   "ZHZ65BY0",
+   "ZHZ4LMCS",
+   "ZL0051KA",
+   "ZL005D4Y",
+   "ZL0050XA",
+   "ZHZ63RYE",
+   "ZHZ4BPS3",
+   "ZHZ6BK4W",
+   "ZHZ50MA3",
+   "ZHZ52P8E",
+   "ZHZ3RB1B",
+   "ZHZ3VFZE",
+   "ZHZ3PT4H",
+   "ZHZ0MYJD",
+   "ZHZ19TGW",
+   "ZHZ4Y77R",
+   "ZHZ3PDVG",
+   "ZL005DCM",
+   "ZHZ615KR",
+   "ZL005K08",
+   "ZHZ3R274",
+   "ZHZ5A8X3",
+   "ZHZ50R2L",
+   "ZHZ68SWV",
+   "ZL0050WJ",
+   "ZHZ4WTHK",
+   "ZHZ3SJGZ",
+   "ZL00569P",
+   "ZL005D32",
+   "ZL005D1S",
+   "ZHZ3MNNK",
+   "ZL005BTW",
+   "ZL0051MQ",
+   "ZHZ3RGNT",
+   "ZHZ4XJW8",
+   "ZHZ50R9Z",
+   "ZHZ3YKK8",
+   "ZHZ6A7DL",
+   "ZHZ53K48",
+   "ZHZ40K0H",
+   "ZL005C7V",
+   "ZL005BP2",
+   "ZHZ4H32E",
+   "ZHZ6662K",
+   "ZHZ50G88",
+   "ZHZ418XK",
+   "ZHZ4SAHP",
+   "ZHZ4R4GZ",
+   "ZHZ3QCY0"
+  ],
+  "30-day change in SMART 187": [
+   "ZHZ3QFZ4",
+   "ZHZ50MA3",
+   "ZHZ63HA6",
+   "ZHZ4TYM1",
+   "ZHZ50LWL",
+   "ZHZ3R2AV",
+   "ZL0051FS",
+   "ZHZ65CH2",
+   "ZHZ4Q6VF",
+   "ZHZ46Q12",
+   "ZL0051YF",
+   "ZHZ3TDAB",
+   "ZL005BMH",
+   "ZHZ4W2SR",
+   "ZHZ4ZJH7",
+   "ZHZ4VRAA",
+   "ZHZ64K0A",
+   "ZHZ42XAP",
+   "ZHZ4X8MP",
+   "ZHZ50R2N",
+   "ZHZ3R4LZ",
+   "ZL005BR6",
+   "ZHZ62KM2",
+   "ZHZ0QQBK",
+   "ZHZ3PTHW",
+   "ZHZ6BK4W",
+   "ZL005D7N",
+   "ZHZ3SPY1",
+   "ZHZ19TGW",
+   "ZHZ4R0QR",
+   "ZHZ4S9RA",
+   "ZHZ4VJ33",
+   "ZHZ6E2YD",
+   "ZHZ50GAM",
+   "ZHZ61K0S",
+   "ZHZ3QZT9",
+   "ZHZ6B2ZP",
+   "ZHZ4XGPA",
+   "ZHZ48A60",
+   "ZL0055ZG",
+   "ZHZ4XGS6",
+   "ZHZ4A4WY",
+   "ZHZ615KR",
+   "ZHZ669TK",
+   "ZL005E09",
+   "ZHZ4XC02",
+   "ZHZ65Y4X",
+   "ZHZ3NPB2",
+   "ZHZ3T6NM",
+   "ZHZ3BS8G",
+   "ZHZ3NT1M",
+   "ZHZ50RC2",
+   "ZJ0015S1",
+   "ZHZ60Q73",
+   "ZL005376",
+   "ZHZ42SZ7",
+   "ZHZ3SQXM",
+   "ZHZ3DZAB",
+   "ZHZ3MT7H",
+   "ZHZ3VFZE",
+   "ZHZ63FRH",
+   "ZHZ0R5XZ",
+   "ZHZ4PL4K",
+   "ZL005Q7Z",
+   "ZHZ4BPS3",
+   "ZHZ63RYE",
+   "ZL0050XA",
+   "ZHZ632ME",
+   "ZHZ4XS3W",
+   "ZHZ3YKK8",
+   "ZHZ3SZ6B",
+   "ZHZ3QD97",
+   "ZHZ4X2YX",
+   "ZL00526Q",
+   "ZHZ62M63",
+   "ZHZ4PTLG",
+   "ZL005BA3",
+   "ZHZ3QCQ1",
+   "ZHZ401BC",
+   "ZHZ621N6",
+   "ZL005DCM",
+   "ZL005DL2",
+   "ZHZ3QV9R",
+   "ZHZ3RTZ1",
+   "ZHZ4AEBP",
+   "ZHZ43ZFR",
+   "ZHZ4L5FR",
+   "ZL0052ZZ",
+   "ZHZ3QF8T",
+   "ZHZ64PQK",
+   "ZL005252",
+   "ZL0052M9",
+   "ZL005693",
+   "ZHZ3T5G3",
+   "ZHZ40AWW",
+   "ZHZ62PZQ",
+   "ZHZ0STZB",
+   "ZHZ2BP8M",
+   "ZHZ3L5X1",
+   "ZHZ3R2KR"
+  ]
+ }
+}
