@@ -171,10 +171,13 @@ function put(scenario, {reply, live, ms}) {
 function replay(to, ms, signal) {
   return new Promise(done => {
     const start = run.at, began = performance.now();
+    // Hurry to the fault, then slow down for the part worth watching.
+    const fault = run.sabotage === 'swap' ? 0 : run.from - 1, lead = start < fault && fault < to ? .35 : 0, turn = lead ? fault : start;
     if (still.matches) { show(to); return done(); }
     const tick = now => {
       if (signal.aborted) return;
-      const at = Math.max(1, Math.min(to, start + Math.ceil((now - began) / ms * (to - start))));
+      const t = Math.max(0, Math.min(1, (now - began) / ms)); // the first frame can predate `began`
+      const at = Math.max(1, Math.ceil(t < lead ? start + t / lead * (turn - start) : turn + (t - lead) / (1 - lead) * (to - turn)));
       show(at);
       if (at < to) frame = requestAnimationFrame(tick); else done();
     };
@@ -182,7 +185,16 @@ function replay(to, ms, signal) {
   });
 }
 
-async function play() {
+// Resolves once enough of the chart is on screen to be worth playing.
+function seen(signal) {
+  return new Promise(done => {
+    const watch = new IntersectionObserver(([chart]) => { if (chart.isIntersecting) { watch.disconnect(); done(); } }, {threshold: .4});
+    watch.observe($('d-chart'));
+    signal.addEventListener('abort', () => watch.disconnect());
+  });
+}
+
+async function play(wait = false) {
   const scenario = fields(), signal = stop();
   say('d-status', 'Loading: asking the model…');
   let answer;
@@ -191,6 +203,7 @@ async function play() {
   if (answer.error) { clear(); $('d-out').hidden = true; return say('d-status', answer.error); }
   say('d-status', '');
   put(scenario, answer);
+  if (wait && !still.matches) { show(1); await seen(signal); }
   replay(run.reply.trace.length, 4800, signal); // under 5 s, so it needs no pause button
 }
 
@@ -213,7 +226,10 @@ async function tour() {
   if (signal.aborted) return;
   say('d-status', '');
   put(freeze, answers[0]);
-  if (!await step(`1 of 4. Engine ${freeze.engine}, untouched. Both answers are the same, so the lines overlap.`, freeze.from - 1, 5000)) return;
+  const first = `1 of 4. Engine ${freeze.engine}, untouched. Both answers are the same, so the lines overlap.`;
+  say('d-caption', first);
+  reveal('d-caption'); // the caption pushes the chart down
+  if (!await step(first, freeze.from - 1, 5000)) return;
   select(swap);
   put(swap, answers[1]);
   const other = run.reply.trace;
@@ -242,7 +258,7 @@ function cancel() {
 // On a small screen the answer is below the form: bring it into view, leaving focus where it is.
 function reveal(id) {
   const box = $('d-chart').getBoundingClientRect();
-  if (Math.min(box.bottom, innerHeight) - Math.max(box.top, 56) < box.height * .6) {
+  if (Math.min(box.bottom, innerHeight) - Math.max(box.top, 56) < box.height * .9) {
     $(id).scrollIntoView({behavior: still.matches ? 'auto' : 'smooth'});
   }
 }
@@ -461,7 +477,7 @@ try {
   $('d-fields').disabled = false;
   for (const b of document.querySelectorAll('#demo-box button, #d-go')) b.disabled = false;
   new ResizeObserver(() => run && draw(run.at)).observe($('d-chart'));
-  play();
+  play(true);
 } catch (error) {
   console.error(error);
   $('d-out').hidden = true;

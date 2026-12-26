@@ -86,6 +86,8 @@ try {
     {name: 'prefers-color-scheme', value: 'light'}, {name: 'prefers-reduced-motion', value: 'no-preference'}]});
   await size(1000, 640, 1); // wide enough for the controls to sit beside the chart
   await send('Page.navigate', {url: process.argv[2] ?? `http://127.0.0.1:${server.address().port}/`});
+  await until('the demo data', () => run("!document.getElementById('d-go').disabled"));
+  await run("document.getElementById('d-chart').scrollIntoView()"); // it plays once it is on screen
   await until('the first replay', () => run("!!document.getElementById('d-end')?.textContent"));
   await run("document.documentElement.style.scrollbarWidth = 'none'; document.querySelector('header.top').remove(); document.getElementById('d-go').click()");
   await wait(300);

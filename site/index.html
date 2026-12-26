@@ -44,7 +44,7 @@ h1{font-size:clamp(30px,4.2vw,48px);line-height:1.08;font-weight:650;letter-spac
 .lead{margin-top:14px;font-size:19px;line-height:1.5;color:var(--mut);max-width:62ch}
 .go{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-top:18px}
 .go a{display:inline-flex;align-items:center;min-height:40px}
-.go .note{margin:0 0 0 auto}.end{margin-top:40px}
+.go .note{margin:0 0 0 auto}.go .note a{display:inline}.end{margin-top:40px}
 #d-state{scroll-margin-top:72px}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:48px 0 0;padding:0;border-top:1px solid var(--rule);list-style:none}
 .stats li{padding:22px 28px 0 0}
@@ -113,7 +113,7 @@ tbody tr:last-child>*{border-bottom:0;font-weight:650}
 .kinds button,#d-copy,#d-stop{font-size:14px;font-weight:500;min-height:40px;padding:6px 10px;border:1px solid var(--edge);border-radius:8px;background:var(--card)}
 .kinds button:hover,#d-copy:hover,#d-stop:hover{border-color:var(--ink)}
 .kinds button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
-#d-what{margin-block:12px;min-height:4.8em}
+#d-what{margin-block:12px;min-height:3.2em}
 .fields{min-width:0;margin:0;padding:0;border:0;display:grid;gap:12px;padding-block:8px 4px}
 .fields label{display:grid;gap:4px;font-size:14px;font-weight:600;min-width:0}
 .fields select,.fields input{width:100%;font:inherit;font-size:14px;font-weight:400;color:var(--ink);background:var(--card);border:1px solid var(--mut);border-radius:8px;min-height:40px;padding:4px 8px}
@@ -141,7 +141,7 @@ tbody tr:last-child>*{border-bottom:0;font-weight:650}
 #d-now dt{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}
 #d-now dd{margin:0;min-height:1.2em;font-size:30px;line-height:1.2;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 #d-miss{margin-left:10px;font-size:13px;font-weight:600;letter-spacing:0;white-space:nowrap}#d-miss i{margin-right:5px}
-#d-now .none{font-size:18px;line-height:2;letter-spacing:0}
+#d-now .none{font-size:18px;line-height:1;letter-spacing:0}
 #d-chart{display:block;width:100%;height:272px;margin-top:8px;overflow:visible}
 #d-chart text{font-size:12px;fill:var(--mut)}#d-chart .d-ink{font-size:13px;fill:var(--ink);stroke:var(--card);stroke-width:4px;paint-order:stroke}
 .d-grid{stroke:var(--rule)}.d-cut{stroke:var(--ink);stroke-width:2;stroke-dasharray:2 4}
@@ -162,9 +162,9 @@ footer nav{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:12px}
 .stats{margin-top:32px}.stats li{padding:16px 10px 0 0}.stats li+li{padding-left:10px}.stats b{font-size:24px}.stats span{font-size:12px}
 section{margin-top:56px}h2{font-size:21px}
 .box{padding:16px;border-radius:14px}.detail{margin:20px -15px -15px;padding:18px 15px;border-radius:0 0 13px 13px}
-.grid{gap:4px}.kinds button{padding-inline:4px}#d-caption:not(:empty){min-height:6.4em}#d-what{min-height:4.8em}#d-reason{min-height:4.8em}#d-now>div+div{padding-left:12px}#d-now dt{gap:6px}#d-now .k-safe,#d-now .k-raw{width:16px}#d-now dd{font-size:26px}#d-now .none{font-size:15px;line-height:2.08}#d-chart{height:260px}.tile{font-size:12px;border-radius:6px}.tile .m{top:3px;right:3px;width:7px;height:7px}
+.grid{gap:4px}.kinds button{padding-inline:4px}#d-caption:not(:empty){min-height:8em}#d-what{min-height:4.8em}#d-reason{min-height:4.8em}#d-now>div+div{padding-left:12px}#d-now dt{gap:6px}#d-now .k-safe,#d-now .k-raw{width:16px}#d-now dd{font-size:26px}#d-now .none{font-size:15px}#d-chart{height:260px}.tile{font-size:12px;border-radius:6px}.tile .m{top:3px;right:3px;width:7px;height:7px}
 #sum{min-height:4.8em}#say{min-height:6.4em}th,td{padding-left:10px}}
-@media (max-width:360px){.stats b{font-size:20px}.hits th,.hits td{padding-left:6px}.hits td>i{margin-left:4px;width:36px}.dtab th>i{display:none}}
+@media (max-width:360px){#d-caption:not(:empty){min-height:11.2em}.stats b{font-size:20px}.hits th,.hits td{padding-left:6px}.hits td>i{margin-left:4px;width:36px}.dtab th>i{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}.tile:hover{transform:none}}
 /* Beat the model */
 .box>#g-step{margin:0}
