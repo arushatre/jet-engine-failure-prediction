@@ -1,5 +1,22 @@
 [
  {
+  "folder": "2026-09-30",
+  "kind": "LIVE",
+  "statement": "Published before the results were released.",
+  "data_cutoff": "2026-09-30",
+  "published": "2026-12-26",
+  "windows": {
+   "90": {
+    "closes": "2026-12-29",
+    "status": "PENDING"
+   },
+   "182": {
+    "closes": "2027-03-31",
+    "status": "PENDING"
+   }
+  }
+ },
+ {
   "folder": "backtest/2025-12-31",
   "kind": "BACKTEST",
   "statement": "Made after the outcomes were known. The publishing date is simulated.",
