@@ -302,7 +302,7 @@ summary{cursor:pointer;width:fit-content;min-height:24px}
 </table></div>
 <div class="ctl"><button type="button" id="p-more" aria-controls="p-table">Show all</button></div>
 <p class="note">Main signals are what raised the model’s number most. They are not proven causes. SMART 187 is the drive’s own count of read errors it could not fix. Action follows the costs you set under “Replace, watch or leave”.</p>
-<p class="note">Take the data: <a href="forecasts.json">every forecast as JSON</a>, or <a id="p-csv">every drive’s chance as CSV</a>.</p>
+<p class="note">Take the data: <a href="forecasts.json">every forecast’s status, scores and files as JSON</a>, or <a id="p-csv">every drive’s chance as CSV</a>.</p>
 <div class="detail">
 <h3>Check that nothing was changed</h3>
 <p class="sub">Download the files from the <a id="p-release">public release</a> into one folder and run this there. Every line should say OK.</p>
@@ -337,7 +337,7 @@ summary{cursor:pointer;width:fit-content;min-height:24px}
 <div id="w-strip" aria-hidden="true">
 <svg id="w-svg"></svg>
 <p class="w-ax"><span id="w-from"></span><span id="w-to"></span></p>
-<div class="key"><span><i class="k-dot"></i>One hit, on the day it failed</span><span><i class="k-c"></i>Simulated publishing day</span></div>
+<div class="key"><span><i class="k-dot"></i>One hit, near the day it failed (days are grouped)</span><span><i class="k-c"></i>Simulated publishing day</span></div>
 </div>
 </div>
 <details id="m-box" hidden><summary id="m-sum"></summary>
@@ -361,7 +361,7 @@ summary{cursor:pointer;width:fit-content;min-height:24px}
 
 <section aria-labelledby="yours" class="vsec" id="r-section" hidden>
 <h2 id="yours">Your rule against the model</h2>
-<p class="sub">Write a simple rule and see what it would have caught in a closed window, next to the model listing the same number of drives. This is one drive model in one company’s data centres, so don’t expect the same counts in your fleet.</p>
+<p class="sub">Pick a simple rule and see what it would have caught in a closed window, next to the model listing the same number of drives. This is one drive model in one company’s data centres, so don’t expect the same counts in your fleet.</p>
 <div class="box">
 <div class="ctl" id="r-windows" role="group" aria-labelledby="r-w"><span id="r-w">Window</span></div>
 <p class="note">Each date is the last day of data used.</p>
@@ -385,7 +385,7 @@ summary{cursor:pointer;width:fit-content;min-height:24px}
 <div class="pair" id="g-pair" role="group" aria-label="Choose the drive you think failed"></div>
 <div id="g-say" aria-live="polite"></div>
 <div class="ctl"><button type="button" id="g-next" hidden></button></div>
-<p class="note">Exploratory, made after the outcomes were known. The pairs were drawn at random with a fixed seed, including ones the model gets wrong.</p>
+<p class="note">Exploratory, made after the outcomes were known. The pairs were drawn at random with a fixed seed, including any the model gets wrong.</p>
 </div>
 </section>
 

@@ -35,7 +35,7 @@ export function costs(){
   const read=(id,name)=>{
     const text=$(id).value.trim(), v=Number(text);
     if(!text)return {error:`Enter the ${name} (a number above zero). The box is empty or not a number.`};
-    if(!(v>0)||!isFinite(v))return {error:`The ${name} must be above zero.`};
+    if(!(v>0&&v<1e12))return {error:`The ${name} must be above zero and below a trillion.`};
     return {v};
   };
   const fail=read('a-fail','cost of an unplanned failure'), swap=read('a-swap','cost of an early replacement');

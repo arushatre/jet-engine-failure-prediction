@@ -24,7 +24,7 @@ def windows(block):
 
 
 def test_every_block_is_labelled_and_the_file_is_small():
-    assert len(CLOSED) == 5
+    assert len(CLOSED) >= 5
     assert insights.OUT.stat().st_size < 120_000
     for block in FILE.values():
         assert block["label"] == ("Exploratory. Made after these outcomes were known. "

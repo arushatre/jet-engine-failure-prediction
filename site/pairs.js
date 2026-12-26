@@ -80,6 +80,7 @@ try{
   });
   start();
   $('pairs').hidden=false;
+  if(['#beat','#pairs'].includes(location.hash))$('pairs').scrollIntoView();
 }catch(error){
   console.error(error);  // the section stays hidden
 }
