@@ -1,4 +1,5 @@
-// Sabotage demo: freeze one sensor in the browser, ask the live API once, replay its answer.
+// Sabotage demo: break the readings in the browser, ask the live API once, replay its answer.
+import {SIZES, SPREAD, DEFAULTS, body, engineFor} from './sabotage.js';
 const $ = id => document.getElementById(id);
 const NAMES = {
   s2: 'low-pressure compressor outlet temperature (T24)',
@@ -19,24 +20,80 @@ const NAMES = {
 const sensorName = s => `sensor ${s.slice(1)}, ${NAMES[s] ?? s}`;
 const cap = t => t[0].toUpperCase() + t.slice(1);
 const flights = n => `${n} flight${n === 1 ? '' : 's'}`;
+const spreads = n => `${n} spread${n === 1 ? '' : 's'}`;
 const STATES = {TRUST:'Trust', CAUTION:'Caution', DONT_TRUST:'Do not trust'};
-const noticed = (trace, sensor, from) => trace.find(s => s.cycle >= from && s.reasons.some(r => r.sensor === sensor));
+const way = z => `${z < 0 ? 'down' : 'up'} ${spreads(Math.abs(z))}`;
+const KINDS = {
+  freeze: {noun: 'freeze', what: 'The sensor repeats one reading from the start flight on.',
+    chart: () => 'frozen'},
+  noise: {noun: 'noise', what: 'Random noise is added to every reading from the start flight on.',
+    size: n => spreads(n), chart: () => 'noisy'},
+  shift: {noun: 'shift', what: 'Every reading from the start flight on is offset by the same amount.',
+    size: way, chart: s => `shifted ${s.size < 0 ? 'down' : 'up'}`},
+  unplug: {noun: 'unplugged sensor', what: 'The sensor sends nothing from the start flight on.',
+    chart: () => 'unplugged'},
+  swap: {what: 'The readings are replaced by those of an engine the model was never built for: one of NASA’s FD002 test engines. FD002 engines fly in six operating conditions, and the model learned from one.'},
+  drift: {noun: 'drift', what: 'The readings creep further away each flight. The example this button loads beats the detector: Failcast never notices it. Part of that answer’s error is the model’s own, since it reads this engine low even untouched.',
+    size: n => `${way(n)} per 100 flights`, chart: s => `drifting ${s.size < 0 ? 'down' : 'up'}`},
+};
+const real = r => r.problem !== 'short history';
+// Plain words for one flight's reasons. More than three sensors are counted, not listed.
+function explain(reasons) {
+  const flagged = reasons.filter(r => r.sensor), many = flagged.length > 3;
+  const lines = reasons.filter(r => !many || !r.sensor).map(r => `${cap(r.sensor ? sensorName(r.sensor) : r.problem)}: `
+    + `${r.sensor ? `${r.problem}, ` : ''}${r.detail.replace(/cycle/g, 'flight')}.`);
+  if (!many) return lines.join(' ');
+  const counts = Object.entries(Object.groupBy(flagged, r => r.problem))
+    .map(([problem, list]) => `${list.length} ${problem} (${list[0].detail})`);
+  return [`${flagged.length} sensors look wrong at once: ${counts.join(', ')}.`, ...lines].join(' ');
+}
+// The first flight where the detector pointed at this sabotage.
+const noticed = (trace, s) => trace.find(step => s.sabotage === 'swap' ? step.reasons.some(real)
+  : step.cycle >= s.from && step.reasons.some(r => r.sensor === s.sensor));
 // Where the unbroken run of "do not trust" that lasts until now began.
 const stoppedAt = steps => steps[steps.findLastIndex(s => s.state !== 'DONT_TRUST') + 1];
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
-let engines, recording, run = null, frame = 0, request = null;
+let files, recordings, kind = 'freeze', run = null, frame = 0, request = null;
 
-const engine = unit => engines.find(e => e.unit === unit);
 const say = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; };
+const same = (a, b) => JSON.stringify(Object.entries(a).sort()) === JSON.stringify(Object.entries(b).sort());
 
-function body(e, {sensor, from}) {
-  const held = e.sensors[sensor][from - 1];
-  const frozen = e.sensors[sensor].map((v, i) => e.cycles[i] >= from ? held : v);
-  return {cycles: e.cycles, sensors: {...e.sensors, [sensor]: frozen}, trace: true, unprotected: true};
+function fields() {
+  if (kind === 'swap') return {sabotage: kind};
+  const s = {sabotage: kind, engine: +$('d-engine').value, sensor: $('d-sensor').value, from: +$('d-from').value};
+  if (SIZES[kind]) s.size = +$('d-size').value;
+  return s;
 }
 
-const isDefault = s => ['engine', 'sensor', 'from'].every(k => s[k] === recording.scenario[k]);
+const link = () => `?${new URLSearchParams(fields())}`;
+
+// The one place that sets what each control shows and whether it does anything.
+function sync() {
+  const swap = kind === 'swap', engine = $('d-engine'), size = $('d-size'), other = $('d-swap');
+  document.querySelectorAll('[data-kind]').forEach(b => b.setAttribute('aria-pressed', b.dataset.kind === kind));
+  other.hidden = !swap;
+  if (swap) engine.value = 'swap';
+  else if (engine.value === 'swap') engine.value = DEFAULTS.freeze.engine;
+  engine.disabled = $('d-sensor').disabled = $('d-from').disabled = swap;
+  size.disabled = !SIZES[kind];
+  if (size.dataset.kind !== kind) {
+    size.dataset.kind = kind;
+    size.replaceChildren(...(SIZES[kind] ?? [null]).map(n => new Option(n === null ? 'Not used' : KINDS[kind].size(n), n ?? '')));
+  }
+  say('d-what', KINDS[kind].what + (SIZES[kind] ? ' One spread is how much that sensor normally wobbles from flight to flight on a healthy engine.' : ''));
+  const last = engineFor(files, fields()).cycles.length - 1;
+  $('d-from').max = last;
+  say('d-hint', swap ? 'not used' : `2 to ${last}`);
+}
+
+// Put a whole scenario into the controls.
+function load(s) {
+  kind = s.sabotage;
+  if (kind !== 'swap') { $('d-engine').value = s.engine; $('d-sensor').value = s.sensor; $('d-from').value = s.from; }
+  sync();
+  if (s.size !== undefined) $('d-size').value = s.size;
+}
 
 function plainError(detail) {
   const list = Array.isArray(detail) ? detail.map(d => d.problem) : [detail];
@@ -48,7 +105,7 @@ async function ask(scenario, signal) {
   const began = performance.now();
   try {
     response = await fetch('/api/predict', {method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify(body(engine(scenario.engine), scenario)),
+      body: JSON.stringify(body(files, scenario)),
       signal: AbortSignal.any([signal, AbortSignal.timeout(4000)])});
     json = await response.json();
     if (response.status === 422) return {error: `The API did not accept this input: ${plainError(json.detail)}.`};
@@ -57,39 +114,36 @@ async function ask(scenario, signal) {
     if (signal.aborted) throw error;
     console.warn(error);
   }
-  if (isDefault(scenario)) return {reply: recording.reply, live: false};
-  return {error: 'The live API did not give a prediction. This scenario needs it; only the default one has a recording. Press Play to try again.'};
-}
-
-function fields() {
-  return {engine: +$('d-engine').value, sensor: $('d-sensor').value, from: +$('d-from').value};
-}
-
-function fit() {
-  const last = engine(+$('d-engine').value).cycles.length - 1;
-  $('d-from').max = last;
-  $('d-hint').textContent = `2 to ${last}`;
+  const recording = recordings[scenario.sabotage];
+  if (same(scenario, recording.scenario)) return {reply: recording.reply, live: false};
+  return {error: 'The live API did not give a prediction. Only the example each Sabotage button loads has a recording: press one of those buttons, or press Play to try again.'};
 }
 
 function clear() {
   cancelAnimationFrame(frame);
   run = null;
   $('d-chart').replaceChildren();
-  for (const id of ['d-state', 'd-reason', 'd-now', 'd-end', 'd-meta', 'd-record']) say(id, '');
+  for (const id of ['d-state', 'd-reason', 'd-now', 'd-end', 'd-meta', 'd-record', 'd-copied']) say(id, '');
+  delete $('d-state').dataset.state;
+}
+
+function stop() {
+  request?.abort();
+  clear();
+  say('d-status', '');
 }
 
 async function play() {
   const scenario = fields();
-  request?.abort();
+  stop();
   const {signal} = request = new AbortController();
-  clear();
   say('d-status', 'Loading: asking the model…');
   let answer;
   try { answer = await ask(scenario, signal); } catch { return; } // replaced by a newer run
   if (answer.error) return say('d-status', answer.error);
   say('d-status', '');
   const {reply, live, ms} = answer;
-  run = {...scenario, reply, e: engine(scenario.engine), at: 1};
+  run = {...scenario, reply, e: engineFor(files, scenario), at: 1};
   say('d-record', live ? '' : 'Recording: the live API did not give a prediction');
   say('d-meta', `Model ${reply.model}. ` + (live ? `Live reply in ${ms} ms, of which the model took ${Math.round(reply.latency_ms)} ms.` : 'Recorded reply, so no latency to show.'));
   const n = reply.trace.length;
@@ -106,38 +160,47 @@ async function play() {
 // Everything shown here comes from the reply, apart from the true flights left (NASA's answer file).
 function show(at) {
   run.at = at;
-  const {reply, sensor, from, e} = run, trace = reply.trace, step = trace[at - 1], n = trace.length;
-  const caught = noticed(trace, sensor, from);
+  const {reply} = run, trace = reply.trace, step = trace[at - 1], n = trace.length;
   const stopped = step.state === 'DONT_TRUST';
-  const who = [...new Set(step.reasons.filter(r => r.sensor).map(r => `sensor ${r.sensor.slice(1)}`))].join(', ');
+  const named = [...new Set(step.reasons.filter(r => r.sensor).map(r => `sensor ${r.sensor.slice(1)}`))];
+  const who = named.length > 3 ? `${named.length} sensors` : named.join(', ');
   say('d-state', `State: ${STATES[step.state] ?? step.state}${who && ` (${who})`}`); // announced only when it changes
   $('d-state').dataset.state = step.state;
-  say('d-reason', step.reasons.map(r => `${cap(r.sensor ? sensorName(r.sensor) : r.problem)}: `
-    + `${r.sensor ? `${r.problem}, ` : ''}${r.detail.replace(/cycle/g, 'flight')}.`).join(' '));
+  say('d-reason', explain(step.reasons));
   $('d-now').textContent = `Flight ${step.cycle} of ${n}. No checks: ${step.unprotected.toFixed(0)} flights left. `
     + `Failcast: ${stopped ? 'no number' : `${step.predicted.toFixed(0)} flights left`}.`;
   draw(at);
-  if (at < n) return;
-  const truth = e.true_left;
+  if (at === n) say('d-end', ending());
+}
+
+function ending() {
+  const {reply, sabotage, sensor, from, e} = run, trace = reply.trace, n = trace.length, end = trace[n - 1];
+  const truth = e.true_left, swap = sabotage === 'swap', caught = noticed(trace, run), noun = KINDS[sabotage].noun;
   const off = v => { const d = Math.round(v) - truth; return d ? `${flights(Math.abs(d))} too ${d > 0 ? 'high' : 'low'}` : 'the same as the truth'; };
-  let text = `It really had ${flights(truth)} left after flight ${n}. No checks said ${Math.round(step.unprotected)}: ${off(step.unprotected)}. `;
-  if (!stopped) {
-    text += `Failcast said ${Math.round(step.predicted)}: ${off(step.predicted)}. ` + (caught
-      ? `It noticed sensor ${sensor.slice(1)} at flight ${caught.cycle}. While a sensor looks wrong, Failcast estimates it from the others.`
-      : 'It did not notice this freeze.');
-  } else {
+  let text = `It really had ${flights(truth)} left after flight ${n}. No checks said ${Math.round(end.unprotected)}: ${off(end.unprotected)}. `;
+  if (end.state === 'DONT_TRUST') {
+    text += `Failcast gave no number: it said Do not trust from flight ${stoppedAt(trace).cycle}.`;
     const last = trace.findLast(s => s.predicted !== null);
-    text += 'Failcast gave no number.';
-    if (last) {
+    if (last && !swap) {
       const then = truth + n - last.cycle, d = Math.round(last.predicted) - then;
-      text += ` Its last one, at flight ${last.cycle}, was ${Math.round(last.predicted)} when ${then} were left`
+      text += ` Its last number, at flight ${last.cycle}, was ${Math.round(last.predicted)} when ${then} were left`
         + (d ? ` (${Math.abs(d)} too ${d > 0 ? 'high' : 'low'}).` : '.')
         + (then > 125 ? ' The model never counts above 125.' : '');
     }
+    return text;
   }
-  say('d-end', text);
+  text += `Failcast said ${Math.round(end.predicted)}: ${off(end.predicted)}. `;
+  if (caught) {
+    const late = caught.cycle - (swap ? 1 : from);
+    text += swap ? `It flagged the readings at flight ${caught.cycle} but still gave a number.`
+      : `It noticed sensor ${sensor.slice(1)} at flight ${caught.cycle}, ${late ? `${flights(late)} after the start` : 'the first flight of the sabotage'}.`
+        + (end.reasons.some(r => r.sensor === sensor) ? ' While a sensor looks wrong, Failcast estimates it from the others.' : ' By the last flight it trusted that sensor again.');
+  } else {
+    text += `It never noticed ${swap ? 'that this is a different engine' : `the ${noun}`} and ended on ${STATES[end.state]}.`;
+    if (end.state === 'TRUST' && Math.abs(Math.round(end.predicted) - truth) >= 10) text += ' This one beats the detector: the answer is wrong and nothing warned you.';
+  }
+  return text;
 }
-
 function node(tag, attrs, text) {
   const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
   for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
@@ -146,9 +209,12 @@ function node(tag, attrs, text) {
 }
 
 function draw(at) {
-  const svg = $('d-chart'), {reply, from, sensor, e} = run, trace = reply.trace, n = trace.length;
+  const svg = $('d-chart'), {reply, sabotage, from, sensor, e} = run, trace = reply.trace, n = trace.length;
+  const swap = sabotage === 'swap';
   const W = svg.clientWidth, H = svg.clientHeight, L = 30, R = 10, T = 40, B = 36;
-  const top = Math.ceil(Math.max(e.true_left, ...trace.map(s => s.unprotected)) / 25) * 25;
+  // The truth's label goes on the far side of its marker from the lines.
+  const above = e.true_left > trace[n - 1].unprotected;
+  const top = Math.ceil(Math.max(e.true_left + (above ? 15 : 0), ...trace.map(s => Math.max(s.unprotected, s.predicted ?? 0))) / 25) * 25;
   const x = c => L + (c - 1) / (n - 1) * (W - L - R), y = v => H - B - v / top * (H - T - B);
   const add = (...a) => svg.appendChild(node(...a));
   const path = (key, cls) => {
@@ -168,71 +234,95 @@ function draw(at) {
   }
   for (const c of [1, Math.round(n / 2), n]) add('text', {x: x(c), y: H - 20, 'text-anchor': c === 1 ? 'start' : c === n ? 'end' : 'middle'}, c);
   add('text', {x: (L + W - R) / 2, y: H - 4, 'text-anchor': 'middle'}, 'Flight number. Height: predicted flights left');
-  const stop = stoppedAt(trace.slice(0, at)), caught = noticed(trace.slice(0, at), sensor, from);
-  if (stop) {
-    add('rect', {x: x(stop.cycle), y: y(top), width: Math.max(0, x(n) - x(stop.cycle)), height: y(0) - y(top), class: 'd-gap'});
-    add('text', {x: W - R, y: T - 8, 'text-anchor': 'end', class: 'd-ink'}, `Failcast stopped at flight ${stop.cycle}: no number`);
+  const halt = stoppedAt(trace.slice(0, at)), caught = noticed(trace.slice(0, at), run);
+  const label = (up, text) => add('text', {x: W - R, y: T - up, 'text-anchor': 'end', class: 'd-ink'}, text);
+  if (halt) {
+    add('rect', {x: x(halt.cycle), y: y(top), width: Math.max(0, x(n) - x(halt.cycle)), height: y(0) - y(top), class: 'd-gap'});
+    label(8, `Failcast stopped at flight ${halt.cycle}: no number`);
   } else if (caught) {
-    add('text', {x: W - R, y: T - 8, 'text-anchor': 'end', class: 'd-ink'}, `Failcast noticed at flight ${caught.cycle}`);
+    label(8, `Failcast noticed at flight ${caught.cycle}`);
+  } else if (at === n) {
+    label(8, 'Failcast never noticed');
   }
-  if (at >= from) {
+  if (swap) label(24, 'A different kind of engine from flight 1');
+  else if (at >= from) {
     add('line', {x1: x(from), x2: x(from), y1: y(top), y2: y(0), class: 'd-cut'});
-    add('text', {x: W - R, y: T - 24, 'text-anchor': 'end', class: 'd-ink'}, `Sensor ${sensor.slice(1)} frozen from flight ${from} (dotted line)`);
+    label(24, `Sensor ${sensor.slice(1)} ${KINDS[sabotage].chart(run)} from flight ${from} (dotted line)`);
   }
   path('predicted', 'd-safe');
   path('unprotected', 'd-raw');
   if (at === n) {
     add('circle', {cx: x(n) - 1, cy: y(e.true_left), r: 6, class: 'd-truth'});
-    add('text', {x: x(n) - 12, y: y(e.true_left) + 18, 'text-anchor': 'end', class: 'd-ink'}, `Truly left: ${e.true_left}`);
+    add('text', {x: x(n) - 12, y: y(e.true_left) + (above ? -12 : 18), 'text-anchor': 'end', class: 'd-ink'}, `Truly left: ${e.true_left}`);
   }
 }
 
+// Old links have no `sabotage`: they were all freezes.
 function fromLink() {
-  const query = new URLSearchParams(location.search), chosen = {...recording.scenario}, bad = [];
+  const query = new URLSearchParams(location.search), bad = [];
+  let name = query.get('sabotage') ?? 'freeze';
+  if (!Object.hasOwn(DEFAULTS, name)) { bad.push('sabotage'); name = 'freeze'; }
+  const chosen = {...DEFAULTS[name]};
   const take = (key, value, ok) => {
     if (!query.has(key)) return;
-    if (ok(value)) chosen[key] = value; else bad.push(key);
+    if (key in chosen && ok(value)) chosen[key] = value; else bad.push(key);
   };
-  take('engine', Number(query.get('engine')), v => !!engine(v));
-  take('sensor', query.get('sensor'), v => Object.hasOwn(engines[0].sensors, v));
-  take('from', Number(query.get('from')), v => Number.isInteger(v) && v >= 2 && v < engine(chosen.engine).cycles.length);
-  chosen.from = Math.min(chosen.from, engine(chosen.engine).cycles.length - 1);
-  if (bad.length) say('d-note', `The link had an invalid ${bad.join(', ')}, so the default is used there.`);
+  take('engine', Number(query.get('engine')), v => !!engineFor(files, {engine: v}));
+  take('sensor', query.get('sensor'), v => Object.hasOwn(SPREAD, v));
+  if (name !== 'swap') {
+    const last = engineFor(files, chosen).cycles.length - 1;
+    take('from', Number(query.get('from')), v => Number.isInteger(v) && v >= 2 && v <= last);
+    chosen.from = Math.min(chosen.from, last);
+  } else take('from', 0, () => false);
+  take('size', Number(query.get('size')), v => SIZES[name]?.includes(v));
+  if (bad.length) say('d-note', `The link had an invalid or unused ${bad.join(', ')}, so the default is used there.`);
   return chosen;
 }
 
 try {
-  const [a, b] = await Promise.all(['demo/engines.json', 'demo/recording.json'].map(async url => {
+  [files, recordings] = await Promise.all(['demo/engines.json', 'demo/recordings.json'].map(async url => {
     const r = await fetch(url);
     if (!r.ok) throw new Error(`${url}: ${r.status}`);
     return r.json();
   }));
-  engines = a; recording = b;
-  for (const e of engines) $('d-engine').add(new Option(`Engine ${e.unit} (${flights(e.cycles.length)} recorded)`, e.unit));
-  for (const s of Object.keys(engines[0].sensors)) $('d-sensor').add(new Option(cap(sensorName(s)), s));
-  const start = fromLink();
-  $('d-engine').value = start.engine; $('d-sensor').value = start.sensor; $('d-from').value = start.from;
-  fit();
+  for (const e of files) {
+    if (!e.set) $('d-engine').add(new Option(`Engine ${e.unit} (${flights(e.cycles.length)} recorded)`, e.unit));
+    else {
+      const other = new Option(`${e.set} test engine ${e.unit}`, 'swap');
+      other.id = 'd-swap';
+      $('d-engine').add(other);
+    }
+  }
+  for (const s of Object.keys(SPREAD)) $('d-sensor').add(new Option(cap(sensorName(s)), s));
+  load(fromLink());
   $('d-form').addEventListener('change', () => {
-    request?.abort();
-    clear();
-    say('d-status', '');
+    stop();
     say('d-note', '');
-    fit();
+    sync();
     const max = +$('d-from').max;
-    if (+$('d-from').value > max) {
+    if (kind !== 'swap' && +$('d-from').value > max) {
       $('d-from').value = max;
       say('d-note', `This engine has fewer flights, so the start moved to flight ${max}.`);
     }
     say('d-note', $('d-note').textContent || 'Press Play to run these settings.');
   });
-  $('d-form').addEventListener('submit', event => {
-    event.preventDefault();
-    say('d-note', '');
-    history.replaceState(null, '', `?${new URLSearchParams(fields())}`);
-    play();
+  const runNow = () => { say('d-note', ''); history.replaceState(null, '', link()); play(); };
+  $('d-form').addEventListener('submit', event => { event.preventDefault(); runNow(); });
+  document.querySelectorAll('[data-kind]').forEach(b => b.addEventListener('click', () => {
+    load(DEFAULTS[b.dataset.kind]);
+    runNow();
+  }));
+  $('d-copy').addEventListener('click', async () => {
+    if (!$('d-form').reportValidity()) return;
+    history.replaceState(null, '', link());
+    try {
+      await navigator.clipboard.writeText(location.href);
+      say('d-copied', 'Link copied.');
+    } catch {
+      say('d-copied', 'Copying did not work. The address bar has the link.');
+    }
   });
-  $('d-play').disabled = false;
+  for (const b of document.querySelectorAll('#demo-box button')) b.disabled = false;
   new ResizeObserver(() => run && draw(run.at)).observe($('d-chart'));
   play();
 } catch (error) {

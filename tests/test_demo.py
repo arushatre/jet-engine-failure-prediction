@@ -1,23 +1,93 @@
 import json
+import shutil
+from functools import cache
 
 import pytest
 
 from rul import data
 from scripts import build_demo
 
+SABOTAGES = ["freeze", "noise", "shift", "unplug", "swap", "drift"]
+needs_node = pytest.mark.skipif(not shutil.which("node"), reason="no node")
 
+
+@cache
 def load(name):
     return json.loads((build_demo.OUT / name).read_text())
 
 
-def test_recording_is_what_the_api_says_now():
-    recording = load("recording.json")
-    assert recording["scenario"] == build_demo.SCENARIO
-    assert recording["reply"] == build_demo.reply(load("engines.json"), recording["scenario"])
+def recorded(kind):
+    return load("recordings.json")[kind]
 
 
-@pytest.mark.skipif(not all((data.RAW / f).exists() for f in data.FILES), reason="no NASA files")
-def test_demo_engines_match_the_nasa_files():
+def send(**scenario):
+    """One body from site/sabotage.js, on the committed demo data."""
+    return build_demo.requests(load("engines.json"), [scenario])[0]
+
+
+@needs_node
+def test_recordings_are_what_the_api_says_now():
+    assert load("recordings.json") == build_demo.recordings(load("engines.json"))
+    assert list(load("recordings.json")) == SABOTAGES
+
+
+@needs_node
+def test_noise_repeats_and_earlier_readings_are_untouched():
+    real = load("engines.json")[0]["sensors"]["s2"]
+    for kind, size in [("freeze", None), ("noise", 4), ("shift", -4), ("unplug", None),
+                       ("drift", 3)]:
+        scenario = {"sabotage": kind, "engine": 40, "sensor": "s2", "from": 100, "size": size}
+        first, again = send(**scenario), send(**scenario)
+        assert first == again
+        broken = first["sensors"]["s2"]
+        assert broken[:99] == real[:99] and broken[99:] != real[99:]
+        others = load("engines.json")[0]["sensors"]
+        assert all(first["sensors"][s] == others[s] for s in others if s != "s2")
+        if kind == "unplug":
+            assert set(broken[99:]) == {None}
+        if kind == "freeze":
+            assert set(broken[99:]) == {real[99]}
+
+
+@needs_node
+def test_sizes_are_in_healthy_spreads():
+    files = load("engines.json")
+    real, spread = files[0]["sensors"]["s2"], build_demo.node("m.SPREAD")["s2"]
+    scenario = {"engine": 40, "sensor": "s2", "from": 2}
+    shifted = send(sabotage="shift", size=2, **scenario)["sensors"]["s2"]
+    assert shifted[50] - real[50] == pytest.approx(2 * spread, abs=1e-4)
+    drifted = send(sabotage="drift", size=3, **scenario)["sensors"]["s2"]
+    assert drifted[100] - real[100] == pytest.approx(3 * spread, abs=1e-4)  # 100 flights of drift
+
+
+@needs_node
+@pytest.mark.skipif(not (data.RAW / data.FILES[0]).exists(), reason="no NASA files")
+def test_spread_is_the_training_data():
+    assert build_demo.node("m.SPREAD") == build_demo.spread()
+
+
+def test_the_drift_example_beats_the_detector():
+    """What the page claims: never noticed, still Trust, and more wrong than with no drift."""
+    drift, files = recorded("drift"), load("engines.json")
+    start = drift["scenario"]["from"]
+    e = next(e for e in files if e["unit"] == drift["scenario"]["engine"])
+    after = [step for step in drift["reply"]["trace"] if step["cycle"] >= start]
+    assert all(step["state"] == "TRUST" and not step["reasons"] for step in after)
+    clean = build_demo.reply({"cycles": e["cycles"], "sensors": e["sensors"]})
+    assert clean["state"] == "TRUST"
+    assert drift["reply"]["predicted"] < clean["predicted"] - 5 < e["true_left"] - 5
+
+
+def test_the_other_examples_are_noticed():
+    for kind in ["freeze", "noise", "shift", "unplug"]:
+        scenario, trace = recorded(kind)["scenario"], recorded(kind)["reply"]["trace"]
+        assert any(r["sensor"] == scenario["sensor"] for step in trace for r in step["reasons"])
+    assert recorded("swap")["reply"]["state"] == "DONT_TRUST"
+
+
+@pytest.mark.skipif(not all((data.RAW / f).exists() for f in [*data.FILES, "CMAPSSData.zip"]),
+                    reason="no NASA files")
+def test_demo_data_matches_the_nasa_files():
     assert load("engines.json") == build_demo.engines()
 
 
