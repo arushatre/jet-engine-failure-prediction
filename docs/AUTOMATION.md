@@ -46,9 +46,20 @@ The workflow never publishes one. A published forecast is permanent, so a person
 artifact and applies the gate in section C of `PREREGISTRATION.md`. To rebuild it, with the date it
 will be published:
 
+    python -m drives.extract Q4_2026          # and every earlier quarter that is not in data/drives
     python -m drives.quarterly forecast 2026-12-31 2027-02-15
 
-This uses any promoted settings. `python -m drives.ledger make` does not.
+This uses any promoted settings. `python -m drives.ledger make` does not. If it stops partway, delete its
+folder in `review/` before trying again.
+
+Once the gate has passed, publish in this order. The site links to the tag, so the deploy comes last:
+
+1. Move the folder from `review/` to `forecasts/`.
+2. Run `python -m drives.ledger score`, then `python scripts/build_drives.py`. Without them the front page keeps
+   showing the forecast before it.
+3. Run `scripts/verify.sh`, commit and push.
+4. Tag that commit `forecast-<cutoff>`, push the tag, and make a GitHub release from it with all 5 files.
+5. Deploy as below.
 
 ## Deploy and roll back
 

@@ -203,3 +203,10 @@ def test_the_guessing_game_is_fresh_and_does_not_give_the_answer_away():
         assert drives[0]["chance"] != drives[1]["chance"]  # the page has no tie wording
     sides = [pair["failed"] for pair in game["pairs"]]
     assert sum(sides) == len(sides) / 2 and sides != [i % 2 for i in range(len(sides))]
+
+
+def test_every_published_forecast_is_in_the_ledger():
+    """Without its entry the front page keeps showing the forecast before it."""
+    folders = {p.parent.relative_to(ROOT / "forecasts").as_posix()
+               for p in (ROOT / "forecasts").glob("**/forecast.json")}
+    assert folders == {e["folder"] for e in read("results/ledger.json")}
