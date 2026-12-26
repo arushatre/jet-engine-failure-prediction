@@ -16,7 +16,15 @@ from sklearn.metrics import average_precision_score
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import FunctionTransformer, StandardScaler
 
-from drives.dataset import FEATURES, features, labels, outcomes, rows, training_days
+from drives.dataset import (
+    FEATURES,
+    failing,
+    features,
+    labels,
+    outcomes,
+    rows,
+    training_days,
+)
 
 OUT = Path(__file__).parents[1] / "results" / "drives.json"
 FIRST_DATA = date(2025, 1, 1)
@@ -110,12 +118,47 @@ def candidates():
             "lightgbm 15 leaves, bigger groups": trees(num_leaves=15, min_child_samples=1000)}
 
 
-def bootstrap(y, scores, draws=300):
-    """PR-AUC of every model on the same resampled drives. Each drive is one row on one date."""
+def post_hoc():
+    """Added after validation (see the amendment to section B): compared, never chosen."""
+    change = FunctionTransformer(lambda x: squash(x[["smart_187_raw_change_30"]]))
+    return {"30-day change in SMART 187": Learned(make_pipeline(change, LogisticRegression()))}
+
+
+def ratio(a, b):
+    return a / b if b else None
+
+
+def metrics(y, score, probability):
+    """`y` is 1 failed, 0 survived, missing if the drive left without a failure (censored).
+
+    Every drive is ranked. A censored one in the top K stays there and is no hit. PR-AUC and Brier
+    leave censored drives out. A ratio with nothing to divide by is None.
+    """
+    known, failed = ~np.isnan(y), y == 1
+    if np.ptp(score):
+        top = np.argsort(-score, kind="stable")[:K]
+        hits, censored = float(failed[top].sum()), float((~known[top]).sum())
+    else:  # one score for everyone makes the top K a random pick, so give its expected counts
+        hits, censored = float(K * failed.mean()), float(K * (~known).mean())
+    any_failed = failed.any()
+    return {"pr_auc": float(average_precision_score(y[known], score[known])) if any_failed else None,
+            "hits_at_k": hits, "censored_at_k": censored, "precision_at_k": hits / K,
+            "precision_at_k_without_censored": ratio(hits, K - censored),
+            "lift_at_k": ratio(hits / K, float(failed.mean())),
+            "recall_at_k": ratio(hits, float(failed.sum())),
+            "brier": float(np.mean((probability[known] - y[known]) ** 2)) if known.any() else None,
+            "pr_auc_censored_as_0": (float(average_precision_score(failed, score))
+                                     if any_failed else None),
+            "brier_censored_as_0": float(np.mean((probability - failed) ** 2)),
+            "mean_probability": float(probability.mean())}
+
+
+def bootstrap(y, scores, probabilities, draws=300):
+    """Metrics of every model on the same resampled drives. Each drive is one row on one date."""
     rng = np.random.default_rng(SEED)
     picks = [rng.integers(0, len(y), len(y)) for _ in range(draws)]
-    return pd.DataFrame({name: [average_precision_score(y[p], s[p]) for p in picks]
-                         for name, s in scores.items()})
+    return {name: pd.DataFrame([metrics(y[p], scores[name][p], probabilities[name][p])
+                                for p in picks], dtype=float) for name in scores}
 
 
 def choose(auc, samples):
@@ -126,38 +169,51 @@ def choose(auc, samples):
             return name
 
 
-def metrics(y, score, probability):
-    top = np.argsort(-score, kind="stable")[:K]
-    # With one score for everyone the top K is a random pick, so give its expected hits.
-    hits = float(y[top].sum() if np.ptp(score) else K * y.mean())
-    return {"pr_auc": float(average_precision_score(y, score)), "hits_at_k": hits,
-            "precision_at_k": hits / K, "lift_at_k": hits / K / float(y.mean()),
-            "recall_at_k": hits / float(y.sum()),
-            "brier": float(np.mean((probability - y) ** 2)),
-            "mean_probability": float(probability.mean())}
+def fit(window, models):
+    """Fit on the training dates in DATES, reading no outcome after their last window closes.
+
+    Returns the models, what they were fitted on, and the drives seen in training.
+    """
+    last = DATES[window][0]
+    train = rows(training_days(last, FIRST_DATA), window, outcomes(last + timedelta(window)))
+    known = train["label"].notna()
+    x, y = train.loc[known, FEATURES], train.loc[known, "label"]
+    fitted = {name: model.fit(x, y) for name, model in models.items()}
+    info = {"last_training_date": str(last), "training_rows": int(known.sum()),
+            "training_failures": int(y.sum()), "training_censored": int((~known).sum())}
+    return fitted, info, train.index.unique()
+
+
+def evaluate(window, day, fitted, draws=300):
+    """Forecast from `day` and score it. Returns the report, the bootstrap and the raw forecast."""
+    x = features(day)
+    known = outcomes(day + timedelta(window))
+    y = labels(x.index, day, window, known).to_numpy()
+    silent = known[0].drop(x.index)["failed"]  # drives that did not report on the date
+    scores = {name: model.score(x) for name, model in fitted.items()}
+    probabilities = {name: model.probability(x) for name, model in fitted.items()}
+    samples = bootstrap(y, scores, probabilities, draws)
+    report = {}
+    for name in fitted:
+        limits = samples[name].quantile([0.025, 0.975])
+        report[name] = metrics(y, scores[name], probabilities[name]) | {
+            f"{metric}_95": limits[metric].tolist()
+            for metric in ("pr_auc", "precision_at_k", "recall_at_k", "lift_at_k", "brier")}
+    counts = {"drives": len(y), "failures": int((y == 1).sum()), "censored": int(np.isnan(y).sum()),
+              "failed_on_the_date": len(failing(day)),
+              "failures_of_drives_silent_on_the_date": int((silent > pd.Timestamp(day)).sum())}
+    forecast = pd.DataFrame({"label": y} | {name: scores[name] for name in fitted}, index=x.index)
+    return {**counts, "models": report}, samples, forecast
 
 
 def validate(window):
-    last, day = DATES[window]
-    train = rows(training_days(last, FIRST_DATA), window, outcomes(last + timedelta(window)))
-    held = features(day)
-    held_labels = labels(held.index, day, window, outcomes(day + timedelta(window)))
-    known = train["label"].notna()
-    x, y = train.loc[known, FEATURES], train.loc[known, "label"]
-    use = held_labels.notna().to_numpy()
-    truth, held = held_labels[use].to_numpy(), held[use]
-    fitted = {name: model.fit(x, y) for name, model in candidates().items()}
-    scores = {name: model.score(held) for name, model in fitted.items()}
-    report = {name: metrics(truth, scores[name], fitted[name].probability(held)) for name in fitted}
-    samples = bootstrap(truth, scores)
-    for name, scored in report.items():
-        scored["pr_auc_95"] = np.quantile(samples[name], [0.025, 0.975]).tolist()
-    auc = {name: r["pr_auc"] for name, r in report.items()}
-    return {"last_training_date": str(last), "validation_date": str(day), "k": K,
-            "training_rows": int(known.sum()), "training_failures": int(y.sum()),
-            "training_censored": int((~known).sum()), "drives": int(use.sum()),
-            "failures": int(truth.sum()), "censored": int((~use).sum()),
-            "chosen": choose(auc, samples), "models": report}
+    day = DATES[window][1]
+    models = candidates()
+    fitted, training, _ = fit(window, models | post_hoc())
+    report, samples, _ = evaluate(window, day, fitted)
+    chosen = choose({name: report["models"][name]["pr_auc"] for name in models},
+                    {name: samples[name]["pr_auc"] for name in models})
+    return {**training, "validation_date": str(day), "k": K, "chosen": chosen, **report}
 
 
 if __name__ == "__main__":
