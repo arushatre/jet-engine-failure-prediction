@@ -167,7 +167,7 @@ function stop() {
 function put(scenario, {reply, live, ms}) {
   clear();
   run = {...scenario, reply, e: engineFor(files, scenario), at: 0};
-  say('d-record', live ? '' : 'Recording of an earlier reply: the live API was too slow or did not answer');
+  say('d-record', live ? '' : 'Recording of an earlier reply: the live API gave no usable answer in time');
   say('d-meta', `Model ${reply.model}. ` + (live ? `Live reply in ${ms} ms, of which the model took ${Math.round(reply.latency_ms)} ms.` : 'Recorded reply, so no latency to show.'));
 }
 
