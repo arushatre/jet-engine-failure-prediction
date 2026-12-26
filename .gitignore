@@ -8,3 +8,4 @@ logs/
 .vercel
 .env*
 review/
+rebuild/

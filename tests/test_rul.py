@@ -222,3 +222,11 @@ def test_web_page_data_matches_the_published_results():
     assert rmse(true.clip(upper=125), engines["predicted"]) == pytest.approx(error, abs=0.01)
     for stat in (f"{error:.1f}", "22 of 25", "25 of 25"):
         assert f"<b>{stat}" in page.replace("&nbsp;", " ")
+
+
+def test_the_archive_is_downloaded_once_and_kept(monkeypatch, tmp_path):
+    downloads = [b"zip"]
+    monkeypatch.setattr(data, "_download", downloads.pop)
+    monkeypatch.setattr(data, "SHA256", data.hashlib.sha256(b"zip").hexdigest())
+    monkeypatch.setattr(data, "RAW", tmp_path / "raw")
+    assert data.archive() == data.archive() == b"zip"

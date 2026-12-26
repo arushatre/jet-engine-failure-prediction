@@ -82,6 +82,19 @@ def fetch(name):
         wanted = following(wanted)
 
 
+def check_day(day, path, folder):
+    if not pq.read_schema(path).equals(SCHEMA):
+        raise ValueError(f"{day} has different columns or types")
+    keys = pq.read_table(path, columns=list(KEYS)).to_pandas()
+    if keys.isna().any().any() or (keys["date"] != day).any():
+        raise ValueError(f"{day} has empty keys or another day's rows")
+    if keys["serial_number"].duplicated().any():
+        raise ValueError(f"{day} lists a drive twice")
+    if not (keys["model"] == MODEL).any():
+        raise ValueError(f"{day} has no rows for {MODEL}")
+    readings(day, folder)  # raises if a needed column has no values at all
+
+
 def validate(name, folder):
     """Check every daily file of the quarter. Returns the days that have none."""
     missing = []
@@ -90,16 +103,11 @@ def validate(name, folder):
         if not path.exists():
             missing.append(str(day))
             continue
-        if not pq.read_schema(path).equals(SCHEMA):
-            raise ValueError(f"{day} has different columns or types")
-        keys = pq.read_table(path, columns=list(KEYS)).to_pandas()
-        if keys.isna().any().any() or (keys["date"] != day).any():
-            raise ValueError(f"{day} has empty keys or another day's rows")
-        if keys["serial_number"].duplicated().any():
-            raise ValueError(f"{day} lists a drive twice")
-        if not (keys["model"] == MODEL).any():
-            raise ValueError(f"{day} has no rows for {MODEL}")
-        readings(day, folder)  # raises if a needed column has no values at all
+        try:
+            check_day(day, path, folder)
+        except ValueError:
+            path.unlink()  # so the next run downloads it again, in case Backblaze corrected it
+            raise
     return missing
 
 
@@ -195,22 +203,32 @@ def write_json(name, value):
 
 
 def run(today):
-    """Handle the next quarter if it is public. Returns whether anything was done."""
+    """Score with every public quarter, then train on the next one. Returns whether anything was done.
+
+    Scoring comes first and uses them all, so a quarter that training is stuck on cannot hold it up.
+    """
     log = read_json(RESULTS / "challengers.json", [])
     name = following(log[-1]["quarter"] if log else DONE_QUARTER)
-    if not source.is_public(name):
+    waiting = []
+    while source.is_public(name):
+        waiting.append(name)
+        name = following(name)
+    if not waiting:
         if today > days_of(name)[-1] + timedelta(LATE):
             raise ValueError(f"{name} is very late. Check whether its address has changed.")
         print(f"{name.replace('_', ' ')} is not public yet. Nothing changed.")
         return False
-    fetch(name)
-    missing = validate(name, DATA)
+    missing = {}
+    for name in waiting:
+        fetch(name)
+        missing[name] = validate(name, DATA)
     ledger.score_all()  # allows for a few missing days, by the rule in section C
-    if missing:  # training does not
-        raise ValueError(f"{name} has missing days: {', '.join(missing[:5])}")
+    name = waiting[0]
+    if missing[name]:  # training does not
+        raise ValueError(f"{name} has missing days: {', '.join(missing[name][:5])}")
     write_json("drift.json", drift(name))
     log += challenge(name, log)
-    if source.is_public(following(name)):
+    if len(waiting) > 1:
         print(f"No forecast from {name}: the quarter after it is already public.")
     else:
         forecast(days_of(name)[-1], today, log)

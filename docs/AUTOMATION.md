@@ -7,12 +7,13 @@
 The last quarter handled is the last row of `results/challengers.json` (Q3 2026 before the first
 row). If the quarter after it is not public, nothing changes. If it is:
 
-1. Download the daily files that are missing and check each one of the new quarter: the same columns,
-   no drive twice on a day, no needed column empty. A bad file stops the run before scoring.
+1. Download the missing daily files of every public quarter after the last one handled, and check
+   each new file: the same columns, no drive twice on a day, no needed column empty. A bad file in any
+   of these quarters stops the run before scoring.
 2. Score the published forecasts (`results/ledger.json`): hits and misses for the model and for each
    baseline list. A window that has not closed stays PENDING. A missing day does not stop scoring
    (section C of `PREREGISTRATION.md` allows 3 in a window), but it stops the steps below, because
-   training needs every day.
+   training needs every day. The steps below handle one quarter, the oldest one waiting.
 3. Compare every feature on the quarter's last day with the previous 90-day training data
    (`results/drift.json`). PSI above 0.2 is listed as drifted. It is a report, it triggers nothing.
    Power-on hours and other running totals always drift, because the drives get older.
@@ -20,7 +21,7 @@ row). If the quarter after it is not public, nothing changes. If it is:
 5. Write the next forecast as a workflow artifact, `next-forecast`, kept for 90 days.
 
 Results and the site's data files (`site/*.json`) are committed by `github-actions[bot]`, from the default branch only. A quarter is handled
-once. If several are waiting, each weekly run takes one.
+once. If several are waiting, all are used for scoring at once, and each weekly run trains on one.
 
 Then one issue, "Review the forecast, deploy the site", is opened unless one is already open. The
 workflow does not deploy, so until someone does, the live site shows the old results. Pushes made
@@ -93,7 +94,8 @@ and only reopens the review issue.
   activity in a public repo.
 - GitHub drops a cache after 7 days without use. The history is then downloaded again, which is slow
   but needs no action. The job has 3 hours.
-- A day that Backblaze never releases blocks training until someone decides what to do.
+- A day that Backblaze never releases blocks training until someone decides what to do. Later
+  quarters are still downloaded and scored, and every run fails until then, so an issue stays open.
 - Quarters come about 90 days apart, so in a quiet repo the schedule will often be paused when one
   arrives. Then no issue is opened either, and the daily check stops too. Check, and run it by
   hand.

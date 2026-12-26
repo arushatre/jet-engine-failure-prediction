@@ -28,14 +28,24 @@ def _download(attempts=12):
                 raise
 
 
+def archive():
+    """NASA's zip, saved on first use: FD002 and FD003 are read from it."""
+    path = RAW / "CMAPSSData.zip"
+    raw = path.read_bytes() if path.exists() else _download()
+    if hashlib.sha256(raw).hexdigest() != SHA256:
+        raise ValueError("CMAPSSData.zip does not match the expected checksum")
+    if not path.exists():
+        RAW.mkdir(parents=True, exist_ok=True)
+        partial = path.with_suffix(".partial")  # an interrupted write must not look finished
+        partial.write_bytes(raw)
+        partial.replace(path)
+    return raw
+
+
 def fetch():
     if all((RAW / name).exists() for name in FILES):
         return
-    archive = _download()
-    if hashlib.sha256(archive).hexdigest() != SHA256:
-        raise ValueError("CMAPSSData.zip does not match the expected checksum")
-    RAW.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(io.BytesIO(archive)) as zipped:
+    with zipfile.ZipFile(io.BytesIO(archive())) as zipped:
         for name in FILES:
             zipped.extract(name, RAW)
 

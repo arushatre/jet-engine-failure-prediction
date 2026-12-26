@@ -1,5 +1,6 @@
 import json
 from datetime import date
+from functools import partial
 
 import numpy as np
 import pyarrow as pa
@@ -128,6 +129,7 @@ def test_a_bad_quarter_is_refused(tmp_path, damage, message):
     write_day(tmp_path, day, **damage)
     with pytest.raises(ValueError, match=message):
         quarterly.validate(QUARTER, tmp_path)
+    assert not (tmp_path / f"{day}.parquet").exists()  # the next run downloads it again
 
 
 def test_a_good_quarter_is_accepted_and_a_refused_one_records_nothing(world, monkeypatch):
@@ -149,6 +151,62 @@ def test_a_missing_day_stops_training_but_not_scoring(world, monkeypatch):
     with pytest.raises(ValueError, match="missing days: 2026-11-01"):
         quarterly.run(date(2027, 2, 10))
     assert [p.name for p in (root / "results").iterdir()] == ["ledger.json"] and made == []
+
+
+def closed_later(root):
+    """A live forecast whose 182-day window needs both quarters after its cutoff."""
+    folder = root / "forecasts" / "2026-09-30"
+    folder.mkdir()
+    (folder / "forecast.json").write_text(json.dumps(
+        {"kind": "LIVE", "statement": "", "data_cutoff": "2026-09-30", "published": "2026-12-26",
+         "windows": {"182": {"closes": "2027-03-31"}}}))
+    (folder / "all_drives.csv").write_text("serial_number,p182\na,0.1\n")
+    ledger.write_sums(folder)
+
+
+def two_quarters(world, monkeypatch, **damage):
+    """Q4 2026 lacks a day and Q1 2027 is public too, with `damage` done to one of its days."""
+    root, public, made = world
+    public.add("Q1_2027")
+
+    def fetch(name):
+        write_quarter(root / "data", name)
+        (root / "data" / "2026-11-01.parquet").unlink(missing_ok=True)
+        if damage and name == "Q1_2027":
+            write_day(root / "data", date(2027, 2, 1), **damage)
+
+    monkeypatch.setattr(quarterly, "fetch", fetch)
+    monkeypatch.setattr(ledger, "outcomes", partial(ledger.outcomes, folder=root / "data"))
+    monkeypatch.setattr(ledger, "score_window", lambda *args: {"status": "SCORED"})
+    closed_later(root)
+    return root, made
+
+
+def test_a_gap_in_one_quarter_does_not_stop_scoring_with_the_next(world, monkeypatch):
+    root, made = two_quarters(world, monkeypatch)
+    for today in (date(2027, 5, 10), date(2027, 5, 17)):  # the second run changes nothing
+        with pytest.raises(ValueError, match="Q4_2026 has missing days: 2026-11-01"):
+            quarterly.run(today)
+        window = json.loads((root / "results" / "ledger.json").read_text())[0]["windows"]["182"]
+        assert (window["status"], window["missing_days"]) == ("SCORED", ["2026-11-01"])
+        assert [p.name for p in (root / "results").iterdir()] == ["ledger.json"] and made == []
+
+
+def test_a_bad_second_quarter_is_not_scored(world, monkeypatch):
+    root, made = two_quarters(world, monkeypatch, serials=("a", "a"))
+    with pytest.raises(ValueError, match="twice"):
+        quarterly.run(date(2027, 5, 10))
+    assert list((root / "results").iterdir()) == [] and made == []
+
+
+def test_waiting_quarters_are_trained_one_run_at_a_time_in_order(world):
+    root, public, _ = world
+    public.add("Q1_2027")
+    for expected in (["Q4_2026"], ["Q4_2026", "Q1_2027"]):
+        assert quarterly.run(date(2027, 5, 10)) is True
+        log = json.loads((root / "results" / "challengers.json").read_text())
+        assert [row["quarter"] for row in log] == expected
+    assert quarterly.run(date(2027, 5, 10)) is False
 
 
 def synthetic():

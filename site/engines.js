@@ -44,7 +44,7 @@ function detail(){
 function choose(e,focus){chosen=e;sync();if(focus)e.tile.focus()}
 
 try{
-  const reply=await fetch('engines.json');
+  const reply=await fetch('engines.json',{signal:AbortSignal.timeout(15000)});
   if(!reply.ok)throw new Error(reply.status);
   engines=(await reply.json()).sort((a,b)=>a.predicted-b.predicted);
   for(const e of engines){

@@ -1,4 +1,5 @@
 import json
+import zipfile
 from importlib.metadata import requires
 from pathlib import Path
 
@@ -8,8 +9,9 @@ from fastapi.testclient import TestClient
 from packaging.requirements import Requirement
 from packaging.utils import canonicalize_name
 
-from api.index import DETECTOR, MAX_BYTES, SENSORS, app
+from api.index import DETECTOR, LIMITS, MAX_BYTES, SENSORS, app
 from rul.artifact import Artifact
+from rul.data import COLUMNS, RAW
 
 client = TestClient(app)
 
@@ -83,9 +85,14 @@ def test_three_bad_sensors_get_no_number(history):
     assert reply["unprotected"] is not None and "contributions" not in reply
 
 
-def test_unfamiliar_engine_gets_no_number(history):
-    history["sensors"] = {s: [v * 0.7 for v in values] for s, values in history["sensors"].items()}
-    assert ask(history).json()["predicted"] is None
+@pytest.mark.parametrize("factor, status", [(0.97, 200), (0.7, 422)])  # 0.7 leaves the unit limits
+def test_unfamiliar_engine_gets_no_number(history, factor, status):
+    history["sensors"] = {
+        s: [v * factor for v in values] for s, values in history["sensors"].items()}
+    scaled = pd.DataFrame(history["sensors"]).assign(unit=1, cycle=history["cycles"])
+    assert DETECTOR.check(scaled).state[-1] == "DONT_TRUST"
+    reply = ask(history)
+    assert reply.status_code == status and reply.json().get("predicted") is None
 
 
 @pytest.mark.parametrize("spoil", [
@@ -106,6 +113,78 @@ def test_unfamiliar_engine_gets_no_number(history):
 def test_bad_input_is_refused(history, spoil):
     spoil(history)
     assert ask(history).status_code == 422
+
+
+CELSIUS, FAHRENHEIT, KELVIN = (
+    lambda r: r / 1.8 - 273.15, lambda r: r - 459.67, lambda r: r / 1.8)
+BAR, KPA = lambda p: p * 0.0689476, lambda p: p * 6.89476
+
+
+@pytest.mark.parametrize("cycles", [1, 5, 30, 60])
+@pytest.mark.parametrize("sensors, convert, unit", [
+    *[(s, f, "degrees Rankine") for f in (CELSIUS, FAHRENHEIT, KELVIN)
+      for s in (["s2"], ["s3"], ["s4"], ["s2", "s3", "s4"])],
+    *[(s, f, "psia") for f in (BAR, KPA) for s in (["s7"], ["s11"], ["s7", "s11"])]])
+def test_wrong_units_are_refused_by_name(history, sensors, convert, unit, cycles):
+    cut = {"cycles": history["cycles"][:cycles],
+           "sensors": {s: v[:cycles] for s, v in history["sensors"].items()}}
+    for s in sensors:
+        cut["sensors"][s] = [convert(v) for v in cut["sensors"][s]]
+    reply = ask(cut)
+    assert reply.status_code == 422
+    problem = reply.json()["detail"][0]["problem"]
+    assert f"every {sensors[0]} reading" in problem and unit in problem
+
+
+@pytest.mark.parametrize("sensor", SENSORS)
+@pytest.mark.parametrize("wrong", [
+    lambda values: [0.0] * 60,  # dead from the start
+    lambda values: values[:1] + [0.0] * 59,
+    lambda values: values[:30] + [9999.0] * 30,  # breaks later
+    lambda values: [9999.0] * 60,  # an error code from the start
+    lambda values: [-999.0] * 60,
+    lambda values: [65535.0] * 59 + [None],
+])
+def test_a_broken_sensor_gets_a_verdict_not_an_error(history, sensor, wrong):
+    history["sensors"][sensor] = wrong(history["sensors"][sensor])
+    reply = ask(history).json()
+    assert reply["state"] != "TRUST" and sensor in {r["sensor"] for r in reply["reasons"]}
+
+
+@pytest.mark.parametrize("sensor", LIMITS)
+@pytest.mark.parametrize("cycles", [1, 2, 7, 8])
+def test_a_stuck_impossible_value_is_refused_until_it_can_be_named(history, sensor, cycles):
+    cut = {"cycles": history["cycles"][:cycles],
+           "sensors": {s: v[:cycles] for s, v in history["sensors"].items()}}
+    cut["sensors"][sensor] = [9999.0 if LIMITS[sensor][1] < 9999 else 65535.0] * cycles
+    reply = ask(cut)
+    if cycles < 8:
+        assert reply.status_code == 422
+    else:
+        assert reply.json()["state"] == "CAUTION"
+        assert sensor in {r["sensor"] for r in reply.json()["reasons"]}
+
+
+@pytest.mark.parametrize("sensor", LIMITS)
+@pytest.mark.parametrize("gap", range(1, 9))
+def test_an_impossible_value_with_a_gap_never_gets_an_unnamed_number(history, sensor, gap):
+    """A missing reading restarts the count of repeats."""
+    cut = {"cycles": history["cycles"][:9],
+           "sensors": {s: v[:9] for s, v in history["sensors"].items()}}
+    cut["sensors"][sensor] = [9999.0 if LIMITS[sensor][1] < 9999 else 65535.0] * 9
+    cut["sensors"][sensor][gap] = None
+    reply = ask(cut)
+    assert reply.status_code == 422 or sensor in {r["sensor"] for r in reply.json()["reasons"]}
+
+
+@pytest.mark.skipif(not (RAW / "CMAPSSData.zip").exists(), reason="no NASA archive")
+def test_every_nasa_engine_is_well_inside_the_limits():
+    """All four data sets, so all six operating settings and both failure types."""
+    with zipfile.ZipFile(RAW / "CMAPSSData.zip") as zipped:
+        for name in (f"{part}_FD00{n}.txt" for part in ("train", "test") for n in range(1, 5)):
+            df = pd.read_csv(zipped.open(name), sep=r"\s+", header=None, names=COLUMNS)
+            for s, (low, high, _) in LIMITS.items():
+                assert low * 1.03 < df[s].min() and df[s].max() < high * 0.97, (name, s)
 
 
 def test_refuses_nan_and_oversized_bodies(history):
