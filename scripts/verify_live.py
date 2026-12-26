@@ -4,15 +4,18 @@ Exits non-zero on any failure. `--light` is for the daily check, when this check
 the site: it skips comparing the site's files with the local ones, and replays the site's own demo.
 """
 import hashlib
+import http.client
 import json
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).parents[1]
 SITE = "https://jet-engine-failure-prediction.vercel.app"
+WAITS = (10, 30, 60)  # seconds before each new try of a file link
 
 
 def fetch(url, body=None):
@@ -23,8 +26,25 @@ def fetch(url, body=None):
             return response.status, response.read(), response.headers
     except urllib.error.HTTPError as error:
         return error.code, error.read(), error.headers
-    except OSError as error:  # down, refused or timed out
-        return 0, str(error).encode(), {}
+    except (OSError, http.client.HTTPException) as error:  # down, refused, timed out or cut off
+        return 0, repr(error).encode(), {}
+
+
+def described(reply):
+    """The HTTP status of a reply, and the error text when there was no HTTP reply."""
+    status, raw = reply[:2]
+    return f"HTTP {status}" + ("" if status else f": {raw.decode(errors='replace')}")
+
+
+def fetch_file(url, digest):
+    """A feed file link, on another host that has failed for no known reason, so it is tried again."""
+    for wait in WAITS:
+        reply = fetch(url)
+        if reply[0] == 200 and hashlib.sha256(reply[1]).hexdigest() == digest:
+            return reply
+        print(f"     {described(reply)}, trying again in {wait} s: {url}")
+        time.sleep(wait)
+    return fetch(url)
 
 
 def parsed(raw):
@@ -42,44 +62,50 @@ def main(site, light=False):
     site = site.rstrip("/")
     failed = []
 
-    def check(name, passed):
+    def check(name, passed, *replies):
         print("ok  " if passed else "FAIL", name)
         if not passed:
             failed.append(name)
+            for reply in replies:
+                print("    ", described(reply))
 
     listed = subprocess.run(["git", "-C", str(ROOT), "ls-files", "site"], check=True,
                             capture_output=True, text=True).stdout.split()
     for path in (ROOT / name for name in listed if not light):
         name = path.relative_to(ROOT / "site").as_posix()
-        status, served, _ = fetch(f"{site}/{name}")
+        status, served, _ = reply = fetch(f"{site}/{name}")
         ok = status in ((200, 404) if name == "404.html" else (200,))
-        check(f"{name} is the local file", ok and served == path.read_bytes())
-    status, served, headers = fetch(f"{site}/forecasts.json")
+        check(f"{name} is the local file", ok and served == path.read_bytes(), reply)
+    status, served, headers = reply = fetch(f"{site}/forecasts.json")
     feed = parsed(served)
     check("feed is JSON and open to other sites",
           status == 200 and feed.get("schema") == 1
-          and headers.get("Access-Control-Allow-Origin") == "*")
+          and headers.get("Access-Control-Allow-Origin") == "*", reply)
     for entry in feed.get("forecasts", []):
         for name, file in entry["files"].items():
             local = hashlib.sha256((ROOT / "forecasts" / entry["folder"] / name).read_bytes())
-            status, served, _ = fetch(file["url"])
+            status, served, _ = reply = fetch_file(file["url"], file["sha256"])
             check(f"feed link to {entry['folder']}/{name} serves the published file",
                   status == 200 and hashlib.sha256(served).hexdigest()
-                  == file["sha256"] == local.hexdigest())
-    check("home page", fetch(site)[0] == 200)
-    check("health", parsed(fetch(f"{site}/api/health")[1]).get("status") == "ok")
-    recordings, files = (
-        parsed(fetch(f"{site}/{name}")[1] if light else (ROOT / "site" / name).read_bytes())
-        for name in ("demo/recordings.json", "demo/engines.json"))
-    check("demo data", recordings and files)
+                  == file["sha256"] == local.hexdigest(), reply)
+    reply = fetch(site)
+    check("home page", reply[0] == 200, reply)
+    reply = fetch(f"{site}/api/health")
+    check("health", parsed(reply[1]).get("status") == "ok", reply)
+    names = "demo/recordings.json", "demo/engines.json"
+    replies = [fetch(f"{site}/{name}") for name in names] if light else []
+    recordings, files = map(parsed, [r[1] for r in replies] if light else
+                            [(ROOT / "site" / name).read_bytes() for name in names])
+    check("demo data", recordings and files, *replies)
     bodies = requests(files, [r["scenario"] for r in recordings.values()]) if files else []
     for (name, recording), body in zip(recordings.items(), bodies):
-        status, reply, _ = fetch(f"{site}/api/predict", body)
-        reply = parsed(reply)
-        reply.pop("latency_ms", None)
+        status, served, _ = reply = fetch(f"{site}/api/predict", body)
+        answer = parsed(served)
+        answer.pop("latency_ms", None)
         check(f"live prediction equals the {name} recording",
-              (status, reply) == (200, recording["reply"]))
-    check("bad input is refused", fetch(f"{site}/api/predict", {"cycles": []})[0] == 422)
+              (status, answer) == (200, recording["reply"]), reply)
+    reply = fetch(f"{site}/api/predict", {"cycles": []})
+    check("bad input is refused", reply[0] == 422, reply)
     return len(failed)
 
 

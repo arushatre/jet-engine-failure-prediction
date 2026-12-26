@@ -79,6 +79,10 @@ the failure are committed, but the quarter is not marked as handled, so the next
 Downloaded days are kept. If Backblaze replaces a bad file, delete the `drives-` caches (Actions,
 Caches), or the old copy is used again.
 
+The exception is `python -m drives.insights`, which runs after the quarter is marked as handled: if only
+that step fails, the new scores are still committed with the old `results/insights.json` and the quarter
+is not redone, so run it and `python scripts/build_drives.py` by hand and commit.
+
 It also fails if a quarter is still not public 120 days after it ended, in case its address changed.
 Rerunning an old run cannot replace newer results: its commit conflicts and fails, or changes nothing
 and only reopens the review issue.
