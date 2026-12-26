@@ -67,10 +67,7 @@ def row(table, truth, unit, **extra):
 
 def unfamiliar_engine():
     """Read from the NASA archive in memory; data.fetch() only unpacks FD001."""
-    raw = ARCHIVE.read_bytes() if ARCHIVE.exists() else data._download()
-    if data.hashlib.sha256(raw).hexdigest() != data.SHA256:
-        raise ValueError("CMAPSSData.zip does not match the expected checksum")
-    with zipfile.ZipFile(io.BytesIO(raw)) as zipped:
+    with zipfile.ZipFile(io.BytesIO(data.archive())) as zipped:
         def read(member, columns):
             return pd.read_csv(zipped.open(member), sep=r"\s+", header=None, names=columns)
         test = read(f"test_{SWAP}.txt", data.COLUMNS)

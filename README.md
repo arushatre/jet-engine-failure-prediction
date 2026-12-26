@@ -45,6 +45,15 @@ A matching hash shows your files match the list beside them. It does not show wh
 For that, look at the date on the public release and tag, and keep your own copy of `SHA256SUMS`.
 A repository owner can still delete or replace a release.
 
+To rebuild it from the data instead (needs the drive data, see [Run it](#run-it)):
+
+```
+.venv/bin/python -c "from datetime import date; from pathlib import Path; from drives import ledger; ledger.make(date(2026, 9, 30), date(2026, 12, 26), Path('rebuild/2026-09-30'))"
+(cd rebuild/2026-09-30 && shasum -a 256 -c ../../forecasts/2026-09-30/SHA256SUMS)
+```
+
+It refuses to write over an existing folder, so delete `rebuild/` before a second run.
+
 ## Use the data
 
 - Feed of every forecast, with its status and scores, plus file hashes for live ones:
@@ -195,6 +204,8 @@ Besides the weak spots above:
 - One trust check ("jump") was removed because it added nothing on the tuning engines.
 - A trial backtest read one day of later outcomes before the drive tests were opened. Models were
   already frozen. It is [disclosed](docs/PREREGISTRATION.md) in section C.
+- The trust check's fault types were not fully unseen: a reviewer ran them on the tuning engines before
+  the evaluation. No limit, check or rule changed after that.
 - The 182-day drive test was not fully unseen: the 90-day validation had shown outcomes inside it.
 - The API worked on Vercel previews and failed in production, which lacked a library LightGBM needs.
   The repo now ships it.
@@ -222,19 +233,24 @@ python3.11 -m venv .venv && .venv/bin/pip install -r requirements.txt
 | Rebuild engine validation and test results | `.venv/bin/python run.py --test` |
 | Replay the six improvement rounds | `.venv/bin/python experiments.py` |
 | Run the tests | `.venv/bin/python -m pytest -q tests` |
+| Lint and test (needs uv, for `uvx`) | `scripts/verify.sh` |
 | Rebuild the saved model, then the detector (`git checkout artifacts/` brings the frozen ones back) | `.venv/bin/python -m rul.artifact && .venv/bin/python -m rul.trust` |
 | Rebuild the site's data files | `.venv/bin/python scripts/build_drives.py && .venv/bin/python scripts/build_demo.py` |
 | Repeat the trust evaluation | `mv results/trust.json trust.old.json && .venv/bin/python trust_eval.py && .venv/bin/python trust_eval.py --open` |
+| Rerun the post hoc trust checks (needs `results/trust.json`) | `.venv/bin/python trust_posthoc.py` |
 | Check the published forecast files | `(cd forecasts/2026-09-30 && shasum -a 256 -c SHA256SUMS)` |
 | Check the live site | `.venv/bin/python scripts/verify_live.py` |
 | Measure the live API's speed | `.venv/bin/python scripts/latency.py https://jet-engine-failure-prediction.vercel.app` |
 | Redraw the share image and this page's GIF (needs ffmpeg and Chrome) | `node scripts/share_image.mjs https://jet-engine-failure-prediction.vercel.app/` |
-| Download the drive data (hours) | `for q in Q1_2025 Q2_2025 Q3_2025 Q4_2025 Q1_2026 Q2_2026 Q3_2026; do .venv/bin/python -m drives.extract $q; done` |
+| Download the drive data (about 25 minutes on the author's Mac) | `for q in Q1_2025 Q2_2025 Q3_2025 Q4_2025 Q1_2026 Q2_2026 Q3_2026; do .venv/bin/python -m drives.extract $q; done` |
 | Repeat the drive model choice (needs the drive data; move `results/drives.json` away first) | `.venv/bin/python -m drives.model 182 && .venv/bin/python -m drives.model 90` |
 | Score the forecasts (needs the drive data) | `.venv/bin/python -m drives.ledger score` |
 | Rebuild a backtest (needs the drive data; delete its folder first) | `.venv/bin/python -m drives.ledger backtest 2026-06-30` |
 | Rebuild the exploratory analysis (needs the drive data) | `.venv/bin/python -m drives.insights` |
 | Handle a new quarter, if one is public | `.venv/bin/python -m drives.quarterly` |
+
+A rebuild of the engine results can change the random forest's numbers in their last one to three
+digits (about 1e-14, relative).
 
 If NASA's server drops the download, see Rebuild in the [model card](MODEL_CARD.md).
 

@@ -1,4 +1,5 @@
 """Numbers typed into the hero and the engine sections must match the files they come from."""
+import html
 import json
 import re
 from pathlib import Path
@@ -33,6 +34,29 @@ def test_the_check_numbers_are_the_evaluation():
         f"{ev['false_alarms']['detector']['engines']:.0%}"]
     assert f"against {ev['headline']['baseline']['detected']:.1%} for fixed limits" in block
     assert f"to {ev['engines']} simulated engines" in block
+
+
+def test_the_engine_model_numbers_are_the_results():
+    test, val = read("results/test.json"), read("results/validation.json")
+    seen = " ".join(html.unescape(re.sub(r"<[^>]*>", " ", PAGE)).split())  # words, not markup
+    best, mean = (test["models"][k]["rmse_capped"] for k in ("lightgbm", "mean"))
+    low, high = test["intervals_95"]["rmse_capped"]
+    cv = val["models"]["lightgbm"]["rmse_capped_fold_mean"]
+    expected = [
+        f"{best:.1f} flights",
+        f"{1 - best / mean:.0%} lower than always guessing",
+        f"interval on the error is {low:.1f} to {high:.1f} flights. Expect about {cv:.0f} on",
+    ]
+    for saved, label in ((test["alerts"][0], "engines close to failure caught by the standard"),
+                         (test["early_warning"], "caught by the early warning")):
+        expected.append(f"{saved['caught']} of {test['at_risk_engines']} {label}")
+        expected.append(f"with {saved['false_alarms']} false alarm")
+    names = {"mean": "Always guess the average", "linear": "Linear regression",
+             "random_forest": "Random forest", "lightgbm": "LightGBM (used here)"}
+    expected += [f"{label} {test['models'][k]['rmse_capped']:.1f} "
+                 f"{val['models'][k]['rmse_capped_fold_mean']:.1f}" for k, label in names.items()]
+    missing = [part for part in expected if part not in seen]
+    assert not missing, f"the page disagrees with the results files: {missing}"
 
 
 def test_the_freeze_sentence_is_what_was_measured():
