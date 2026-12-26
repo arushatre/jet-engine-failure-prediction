@@ -21,7 +21,7 @@ const tally=(n,name)=>el('li',{},el('b',{},`${n} of ${data.pairs.length}`),el('s
 
 function show(){
   const {drives}=data.pairs[round];
-  $('g-step').textContent=`Pair ${round+1} of ${data.pairs.length}. Changes are over the 30\u00a0days before that date.`
+  $('g-step').textContent=`Pair ${round+1} of ${data.pairs.length}. All five counters count problems the drive has noticed, so higher is worse. Changes are over the 30\u00a0days before that date.`
     +(drives.every(quiet)?' Both drives reported zero on all five counters, so there is little to go on.':' Counters that differ are in bold.');
   $('g-say').replaceChildren();
   $('g-next').hidden=true;

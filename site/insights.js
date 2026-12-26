@@ -26,10 +26,10 @@ function rule(){
   const more=mine[0]-model[0];
   put('r-say',more===0?`A tie: each list caught ${num(mine[0])} of the failures.`
     :`${more>0?'Your rule':'The model'} caught ${num(Math.abs(more))} more: your rule ${num(mine[0])}, the model ${num(model[0])}.`);
-  const row=(name,a,b)=>el('tr',{},el('th',{scope:'row'},name),el('td',{},a),el('td',{},b));
+  const row=(name,a,b,attrs={})=>el('tr',attrs,el('th',{scope:'row'},name),el('td',{},a),el('td',{},b));
   const counts=['Failed (hit)','Survived (a wasted replacement)','Left with no failure']
     .map((name,i)=>row(name,num(mine[i]),num(model[i])));
-  const spend=c.error?[]:[row('Cost of replacing survivors',money(mine[1]*c.swap),money(model[1]*c.swap))];
+  const spend=c.error?[]:[row('Cost of replacing survivors',money(mine[1]*c.swap),money(model[1]*c.swap),{class:'total'})];
   $('r-rows').replaceChildren(row('Drives listed',num(listed),num(listed)),...counts,...spend);
   const link=el('a',{href:'#action'},'Replace, watch or leave');
   $('r-cost').replaceChildren(...c.error?[`No cost shown. ${c.error} Fix it under `,link,'.']
@@ -71,6 +71,7 @@ function warning(s,w){
   strip(w.warning);
 }
 
+const counters=()=>`${data.counters.slice(0,-1).join(', ')} and ${data.counters.at(-1)}`;
 const item=(serial,rank,rest)=>el('li',{},`Rank ${num(rank)}, `,el('code',{},serial),rest);
 const percent=share=>`${Math.round(share*100)}%`;
 
@@ -82,11 +83,10 @@ function misses(s,w){
   const m=w.misses, listed=s.lists.model.listed, {seen,none,unknown}=m.warning_sign;
   const {later}=m.sign_before_failing;
   const share=m.share_with_no_warning_sign, all=m.share_of_all_drives_with_no_warning_sign;
-  const [most,...others]=[...data.counters].reverse(), counters=`SMART ${others.reverse().join(', ')} and ${most}`;
   $('m-sum').textContent=`Miss report: ${num(m.failures)} failures the top ${num(listed)} never held, ${num(m.survived.length)} listed drives that survived`;
   $('m-never').textContent=`The top ${num(listed)} never held ${num(m.failures)} of the drives that failed. The model’s median rank for them was ${num(m.median_rank)}.`;
   $('m-ranks').replaceChildren(...m.ranks.map(([from,to,n])=>el('tr',{},el('th',{scope:'row'},`${num(from)} to ${num(to)}`),el('td',{},num(n)))));
-  $('m-sign').textContent=`${num(none)} of these ${num(m.failures)} failures (${percent(share)}) showed no warning sign on the cutoff day: ${counters} all read zero and none had changed in ${days(data.rise_days)}. Among all active drives the share with no sign was ${percent(all)}. ${num(later)} of those ${num(none)} showed one later, before the day they failed. `
+  $('m-sign').textContent=`${num(none)} of these ${num(m.failures)} failures (${percent(share)}) showed no warning sign on the cutoff day: SMART ${counters()} all read zero and none had changed in ${days(data.rise_days)}. Among all active drives the share with no sign was ${percent(all)}. ${num(later)} of those ${num(none)} showed one later, before the day they failed. `
     +`${num(seen)} of the ${num(m.failures)} showed a sign on the cutoff day${unknown?` and ${num(unknown)} had a value missing`:''}.`;
   $('m-low').replaceChildren(...m.lowest.map(([rank,serial,p])=>item(serial,rank,`, chance ${(p*100).toFixed(2)}%`)));
   $('m-survived').replaceChildren(...m.survived.map(([rank,serial,why])=>item(serial,rank,`: ${reasons(why)}`)));
@@ -109,6 +109,7 @@ function setUp(){
   win=data.windows.reduce((best,w,i)=>w.days===short&&(best<0||w.cutoff>data.windows[best].cutoff)?i:best,-1);
   $('r-tally').textContent=`Exploratory: made after these outcomes were known. Across all ${num(wins+ties+losses)} comparisons (${num(windows)} windows, ${num(rises.length)} values), the simple rule caught more than the model in ${num(wins)}, tied in ${num(ties)} and caught fewer in ${num(losses)}. The locked test found no clear lead for the model over ranking by this same rise. The lists are nested, and the windows overlap each other and the dates used to choose or test the settings. Most gaps are small enough to be chance, so these are not separate results.`;
   for(const id of ['a-fail','a-swap'])$(id).addEventListener('input',rule);
+  put('s-counters',` (${counters()})`);
   rule();
   $('r-section').hidden=false;
   onScore.push(scored); scored(picked());

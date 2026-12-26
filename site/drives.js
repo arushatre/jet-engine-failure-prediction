@@ -82,8 +82,12 @@ function publicView(){
     ?`Most of this window had already happened by then: only ${days(after)} of ${num(total)} came after publishing. Only those were still in the future then.`
     :`Part of this window had already happened by then. ${days(after)} of ${num(total)} came after publishing. Only those were still in the future then.`}`;
   const cutoff=utc(live.data_cutoff);
-  $('p-ahead').style.width=(utc(w.closes)-utc(live.published))/(utc(w.closes)-cutoff)*100+'%';
-  $('p-dates').replaceChildren(...[['Data ends',live.data_cutoff],['Published',live.published],['Window closes',w.closes]]
+  const mark=(utc(live.published)-cutoff)/(utc(w.closes)-cutoff)*100;
+  $('p-ahead').style.width=100-mark+'%';
+  // Moved back by the same share of its own width, the label touches the mark and never leaves the bar.
+  $('p-when').textContent=`Published ${date(live.published)}`;
+  $('p-when').style.cssText=`left:${mark}%;transform:translateX(-${mark}%)`;
+  $('p-dates').replaceChildren(...[['Data ends',live.data_cutoff],['Window closes',w.closes]]
     .map(([name,day])=>el('span',{},name,el('br'),date(day))));
   $('p-expect').textContent=`The model expects about ${num(w.expected_failures)} failures among all ${num(live.drives)} drives, about ${num(w.expected_in_top_k)} of them among the ${w.top.length} listed. Expected totals have tended to run low.`;
   const shown=all?w.top:w.top.slice(0,10);
@@ -181,7 +185,7 @@ function low(){
 }
 
 export async function load(url){
-  const reply=await fetch(url);
+  const reply=await fetch(url,{signal:AbortSignal.timeout(15000)});
   if(!reply.ok)throw new Error(reply.status);
   return reply.json();
 }
@@ -193,6 +197,7 @@ try{
   chances=Object.fromEntries(Object.entries(gaps).map(([days,list])=>{let v=0;return [days,list.map(step=>v+=step)]}));
   const live=data.live;
   $('a-low').textContent=low();
+  $('a-start').textContent=`, ${['a-fail','a-swap'].map(id=>`$${num(+$(id).defaultValue)}`).join(' and ')}`;
   if(data.scored.some(s=>s.kind==='LIVE'))$('p-unscored').textContent='Part of it has been scored: see the scoreboard.';
   $('p-lead').textContent=`Published ${date(live.published)} from data up to ${date(live.data_cutoff)}. It ranks ${num(live.drives)} hard drives of one model (${live.drive_model}) by the chance that each fails, and lists the highest.`;
   for(const group of document.querySelectorAll('.spans'))

@@ -23,6 +23,7 @@ const sensorName = s => `${NAMES[s][0]} (sensor ${s.slice(1)}, ${NAMES[s][1]})`;
 const SEVERAL = {missing: 'have no reading now, or too many missing lately',
   frozen: 'have repeated one value for longer than sensors normally do',
   noisy: 'are jumping around more than normal',
+  jump: 'have moved away from what the other sensors imply',
   drift: 'have been sitting away from what the other sensors imply'};
 const cap = t => t[0].toUpperCase() + t.slice(1);
 const flights = n => `${n} flight${n === 1 ? '' : 's'}`;
@@ -48,10 +49,11 @@ function explain(reasons) {
   if (!reasons.length) return 'No sensor looks wrong.';
   const flagged = reasons.filter(r => r.sensor), many = flagged.length > 3;
   const lines = reasons.filter(r => !many || !r.sensor).map(r => `${cap(r.sensor ? sensorName(r.sensor) : r.problem)}: `
-    + `${r.sensor ? `${r.problem}, ` : ''}${r.detail.replace(/cycle/g, 'flight')}.`);
+    + `${r.detail.replace(/cycle/g, 'flight')}.`);
   if (!many) return lines.join(' ');
-  const counts = Object.entries(Object.groupBy(flagged, r => r.problem))
-    .map(([problem, list]) => `${list.length} ${list.length > 1 ? SEVERAL[problem] ?? problem : list[0].detail}`);
+  const groups = Object.entries(Object.groupBy(flagged, r => r.problem)), [[only]] = groups;
+  if (groups.length === 1) return [`${flagged.length} sensors at once ${SEVERAL[only]}.`, ...lines].join(' ');
+  const counts = groups.map(([problem, list]) => `${list.length} ${list.length > 1 ? SEVERAL[problem] ?? problem : list[0].detail}`);
   return [`${flagged.length} sensors look wrong at once: ${counts.join(', ')}.`, ...lines].join(' ');
 }
 // The first flight where the detector pointed at this sabotage.
@@ -153,6 +155,8 @@ function stop() {
   cancelAnimationFrame(frame);
   guide(false);
   $('d-out').classList.toggle('stale', !!run); // the last answer stays, greyed, until the next one
+  $('d-play').classList.remove('due');
+  $('d-status').classList.remove('failed');
   say('d-copied', '');
   say('d-status', '');
   say('d-caption', '');
@@ -200,7 +204,11 @@ async function play(wait = false) {
   let answer;
   try { answer = await ask(scenario, signal); } catch { return; } // replaced by a newer run
   if (signal.aborted) return;
-  if (answer.error) { clear(); $('d-out').hidden = true; return say('d-status', answer.error); }
+  if (answer.error) {
+    $('d-out').hidden = !run;
+    $('d-status').classList.add('failed');
+    return say('d-status', answer.error + (run ? ' Below is your last run, before this one.' : ''));
+  }
   say('d-status', '');
   put(scenario, answer);
   if (wait && !still.matches) { show(1); await seen(signal); }
@@ -226,7 +234,7 @@ async function tour() {
   if (signal.aborted) return;
   say('d-status', '');
   put(freeze, answers[0]);
-  const first = `1 of 4. Engine ${freeze.engine}, untouched. Both answers are the same, so the lines overlap.`;
+  const first = `1 of 4. Engine ${freeze.engine}, before the freeze. Both answers are the same, so the lines overlap.`;
   say('d-caption', first);
   reveal('d-caption'); // the caption pushes the chart down
   if (!await step(first, freeze.from - 1, 5000)) return;
@@ -270,7 +278,10 @@ function show(at) {
   const stopped = step.state === 'DONT_TRUST';
   const named = [...new Set(step.reasons.filter(r => r.sensor).map(r => `sensor ${r.sensor.slice(1)}`))];
   const who = named.length > 3 ? `${named.length} sensors` : named.join(', ');
-  say('d-state', `Failcast says: ${STATES[step.state] ?? step.state}${who && ` (${who})`}`); // announced only when it changes
+  const verdict = `Failcast says: ${STATES[step.state] ?? step.state}`, note = document.createElement('span');
+  note.textContent = who && ` (${who})`;
+  if (stopped || named.length > 1) note.className = 'long'; // hidden on phones, where it would wrap; the reason names them
+  if ($('d-state').textContent !== verdict + note.textContent) $('d-state').replaceChildren(verdict, note); // announced only when it changes
   $('d-state').dataset.state = step.state;
   say('d-reason', explain(step.reasons));
   $('d-flight').textContent = `Flights left, as judged at flight ${step.cycle} of ${n}`;
@@ -373,21 +384,21 @@ function draw(at) {
   }
   for (const c of [1, Math.round(n / 2), n]) add('text', {x: x(c), y: H - 20, 'text-anchor': c === 1 ? 'start' : c === n ? 'end' : 'middle'}, c);
   add('text', {x: (L + W - R) / 2, y: H - 4, 'text-anchor': 'middle'}, 'Flight number');
-  add('text', {x: 0, y: T - (narrow ? 44 : 13)}, 'Predicted flights left');
+  add('text', {x: 0, y: T - (narrow ? 48 : 13)}, 'Predicted flights left');
   const halt = stoppedAt(trace.slice(0, at)), caught = noticed(trace.slice(0, at), run);
   const label = (up, text) => add('text', {x: W, y: T - up, 'text-anchor': 'end', class: 'd-ink'}, text);
   if (halt) {
     add('rect', {x: x(halt.cycle), y: y(top), width: Math.max(0, x(n) - x(halt.cycle)), height: y(0) - y(top), class: 'd-gap'});
-    label(10, `Failcast stopped at flight ${halt.cycle}: no number`);
+    label(16, `Failcast stopped at flight ${halt.cycle}: no number`);
   } else if (caught) {
-    label(10, `Failcast noticed at flight ${caught.cycle}`);
+    label(16, `Failcast noticed at flight ${caught.cycle}`);
   } else if (at === n) {
-    label(10, 'Failcast never noticed');
+    label(16, 'Failcast never noticed');
   }
-  if (swap) label(26, 'A different kind of engine from flight 1');
+  if (swap) label(32, 'A different kind of engine from flight 1');
   else if (at >= from) {
     add('line', {x1: x(from), x2: x(from), y1: y(top), y2: y(0), class: 'd-cut'});
-    label(26, `Sensor ${sensor.slice(1)} ${KINDS[sabotage].chart(run)} from flight ${from}${narrow ? '' : ' (dotted line)'}`);
+    label(32, `Sensor ${sensor.slice(1)} ${KINDS[sabotage].chart(run)} from flight ${from}${narrow ? '' : ' (dotted line)'}`);
   }
   // The gap the checks close, or leave.
   let gap = '';
@@ -427,7 +438,7 @@ function fromLink() {
 
 try {
   [files, recordings] = await Promise.all(['demo/engines.json', 'demo/recordings.json'].map(async url => {
-    const r = await fetch(url);
+    const r = await fetch(url, {signal: AbortSignal.timeout(15000)});
     if (!r.ok) throw new Error(`${url}: ${r.status}`);
     return r.json();
   }));
@@ -444,6 +455,7 @@ try {
   $('d-form').addEventListener('invalid', () => { $('d-more').open = true; }, true); // or its message has nowhere to show
   $('d-form').addEventListener('change', () => {
     stop();
+    $('d-play').classList.add('due');
     if (run) say('d-status', 'Last run, before your change.');
     say('d-note', '');
     sync();
