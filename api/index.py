@@ -27,6 +27,15 @@ SENSORS = MODEL.meta["sensors"]
 DETECTOR = Detector.from_json(SERVING.read_text())
 MAX_CYCLES = 600
 MAX_BYTES = 200_000
+# Lowest and highest believable reading, and the unit NASA's C-MAPSS paper gives (s15 and s17 have
+# none). Wide enough for all four NASA data sets, but too narrow for a temperature in Celsius,
+# Fahrenheit or Kelvin, or a pressure in bar or kPa.
+LIMITS = {
+    "s2": (400, 800, "degrees Rankine"), "s3": (1200, 2000, "degrees Rankine"),
+    "s4": (990, 1800, "degrees Rankine"), "s7": (100, 700, "psia"), "s11": (25, 75, "psia"),
+    "s8": (1500, 3000, "rpm"), "s13": (1500, 3000, "rpm"),
+    "s9": (6000, 12000, "rpm"), "s14": (6000, 12000, "rpm"),
+    "s12": (100, 700, "pps/psi"), "s20": (5, 60, "lbm/s"), "s21": (3, 36, "lbm/s")}
 
 app = FastAPI(title="Failcast engine API", docs_url="/api/docs", openapi_url="/api/openapi.json",
               redoc_url=None)
@@ -37,6 +46,13 @@ class History(BaseModel):
 
     Send the whole history when you have it. The last 30 cycles are enough, but rounding inside
     the rolling features can then move the answer by a fraction of a cycle.
+
+    A sensor is refused as sent in the wrong unit when every reading is outside its wide physical
+    limits. One believable reading, a zero, or at least 8 identical readings (an error code such as
+    9999) make it a broken sensor, which the trust check judges instead. That check compares levels
+    only from 20 cycles, so in a shorter history these can still get a number with only a "short
+    history" CAUTION: a sensor that reads zero, a unit that changes partway, and a wrong unit whose
+    values stay inside the limits (s20 or s21 in kg/s, or pressures in psi above ambient).
     """
     model_config = ConfigDict(extra="forbid")
     cycles: list[Annotated[int, Field(ge=1, le=100_000)]] = Field(
@@ -56,6 +72,13 @@ class History(BaseModel):
                 raise ValueError(f"{name} needs one reading per cycle, or null if missing")
             if any(v is not None and not (math.isfinite(v) and abs(v) < 1e6) for v in values):
                 raise ValueError(f"{name} has an impossible reading")
+            low, high, unit = LIMITS.get(name, (-math.inf, math.inf, ""))
+            seen = [v for v in values if v is not None]
+            # From 8 repeats the trust check always names a stuck sensor. Before that, refusing is safer.
+            stuck = len(seen) >= 8 and len(set(seen)) == 1
+            if seen and not stuck and all(v != 0 and not low <= v <= high for v in seen):
+                raise ValueError(f"every {name} reading is outside {low} to {high}: "
+                                 f"send {unit}, as in the NASA files")
         return self
 
 
