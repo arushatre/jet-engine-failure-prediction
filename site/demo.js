@@ -1,23 +1,29 @@
 // Sabotage demo: break the readings in the browser, ask the live API once, replay its answer.
 import {SIZES, SPREAD, DEFAULTS, DRIFT_CLEAN, body, engineFor, linkFor, parseLink} from './sabotage.js';
 const $ = id => document.getElementById(id);
+// Plain name, then NASA’s code.
 const NAMES = {
-  s2: 'low-pressure compressor outlet temperature (T24)',
-  s3: 'high-pressure compressor outlet temperature (T30)',
-  s4: 'low-pressure turbine outlet temperature (T50)',
-  s7: 'high-pressure compressor outlet pressure (P30)',
-  s8: 'fan speed (Nf)',
-  s9: 'core speed (Nc)',
-  s11: 'high-pressure compressor static pressure (Ps30)',
-  s12: 'fuel flow to pressure ratio (phi)',
-  s13: 'corrected fan speed (NRf)',
-  s14: 'corrected core speed (NRc)',
-  s15: 'bypass ratio (BPR)',
-  s17: 'bleed enthalpy (htBleed)',
-  s20: 'high-pressure turbine coolant bleed (W31)',
-  s21: 'low-pressure turbine coolant bleed (W32)',
+  s2: ['low-pressure compressor outlet temperature', 'T24'],
+  s3: ['high-pressure compressor outlet temperature', 'T30'],
+  s4: ['low-pressure turbine outlet temperature', 'T50'],
+  s7: ['high-pressure compressor outlet pressure', 'P30'],
+  s8: ['fan speed', 'Nf'],
+  s9: ['core speed', 'Nc'],
+  s11: ['high-pressure compressor static pressure', 'Ps30'],
+  s12: ['fuel flow to pressure ratio', 'phi'],
+  s13: ['corrected fan speed', 'NRf'],
+  s14: ['corrected core speed', 'NRc'],
+  s15: ['bypass ratio', 'BPR'],
+  s17: ['bleed enthalpy', 'htBleed'],
+  s20: ['high-pressure turbine coolant bleed', 'W31'],
+  s21: ['low-pressure turbine coolant bleed', 'W32'],
 };
-const sensorName = s => `sensor ${s.slice(1)}, ${NAMES[s] ?? s}`;
+const sensorName = s => `${NAMES[s][0]} (sensor ${s.slice(1)}, ${NAMES[s][1]})`;
+// How each problem reads after a count of sensors.
+const SEVERAL = {missing: 'have no reading now, or too many missing lately',
+  frozen: 'have repeated one value for longer than sensors normally do',
+  noisy: 'are jumping around more than normal',
+  drift: 'have been sitting away from what the other sensors imply'};
 const cap = t => t[0].toUpperCase() + t.slice(1);
 const flights = n => `${n} flight${n === 1 ? '' : 's'}`;
 const spreads = n => `${n} spread${n === 1 ? '' : 's'}`;
@@ -45,7 +51,7 @@ function explain(reasons) {
     + `${r.sensor ? `${r.problem}, ` : ''}${r.detail.replace(/cycle/g, 'flight')}.`);
   if (!many) return lines.join(' ');
   const counts = Object.entries(Object.groupBy(flagged, r => r.problem))
-    .map(([problem, list]) => `${list.length} ${problem} (${list[0].detail})`);
+    .map(([problem, list]) => `${list.length} ${list.length > 1 ? SEVERAL[problem] ?? problem : list[0].detail}`);
   return [`${flagged.length} sensors look wrong at once: ${counts.join(', ')}.`, ...lines].join(' ');
 }
 // The first flight where the detector pointed at this sabotage.
@@ -191,14 +197,17 @@ async function tour() {
   if (signal.aborted) return;
   say('d-status', '');
   put(freeze, answers[0]);
-  const trace = run.reply.trace, n = trace.length, end = trace[n - 1], sensor = freeze.sensor.slice(1);
   if (!await step(`1 of 4. Engine ${freeze.engine}, untouched. Both answers are the same, so the lines overlap.`, freeze.from - 1, 5000)) return;
-  if (!await step(`2 of 4. Sensor ${sensor} freezes at flight ${freeze.from}. Watch the two lines split.`, n - 1, 5000)) return;
-  if (!await step(`3 of 4. The truth: ${run.e.true_left} flights were left. No checks said ${Math.round(end.unprotected)}, Failcast said ${Math.round(end.predicted)}.`, n, 5000)) return;
   select(swap);
   put(swap, answers[1]);
   const other = run.reply.trace;
-  if (!await step(`4 of 4. An unfamiliar engine. Failcast refuses to give a number; with no checks the model still says ${Math.round(other.at(-1).unprotected)}.`, other.length, 5000)) return;
+  if (!await step(`2 of 4. An unfamiliar engine. Failcast refuses to give a number; with no checks the model still says ${Math.round(other.at(-1).unprotected)}.`, other.length, 5000)) return;
+  select(freeze);
+  put(freeze, answers[0]);
+  show(freeze.from - 1);
+  const trace = run.reply.trace, n = trace.length, end = trace[n - 1];
+  if (!await step(`3 of 4. Engine ${freeze.engine} again. Its ${NAMES[freeze.sensor][0]} sensor freezes at flight ${freeze.from}. Watch the two lines split.`, n - 1, 5000)) return;
+  if (!await step(`4 of 4. The truth: ${run.e.true_left} flights were left. No checks said ${Math.round(end.unprotected)}, Failcast said ${Math.round(end.predicted)}.`, n, 5000)) return;
   touring = false;
 }
 
@@ -212,6 +221,14 @@ function cancel() {
   say('d-caption', '');
   if (run) show(run.reply.trace.length);
   else say('d-note', 'Stopped. Press Play to run these settings.');
+}
+
+// On a small screen the answer is below the form: bring it into view, leaving focus where it is.
+function reveal() {
+  const box = $('d-chart').getBoundingClientRect();
+  if (Math.min(box.bottom, innerHeight) - Math.max(box.top, 56) < box.height * .6) {
+    $('d-state').scrollIntoView({behavior: still.matches ? 'auto' : 'smooth'});
+  }
 }
 
 // Everything shown here comes from the reply, apart from the true flights left (NASA's answer file).
@@ -250,7 +267,7 @@ function ending() {
   if (caught) {
     const late = caught.cycle - (swap ? 1 : from);
     text += swap ? `It flagged the readings at flight ${caught.cycle} but still gave a number.`
-      : `It noticed sensor ${sensor.slice(1)} at flight ${caught.cycle}, ${late ? `${flights(late)} after the start` : 'the first flight of the sabotage'}.`
+      : `It noticed the ${NAMES[sensor][0]} sensor at flight ${caught.cycle}, ${late ? `${flights(late)} after the start` : 'the first flight of the sabotage'}.`
         + (end.reasons.some(r => r.sensor === sensor) ? ' While a sensor looks wrong, Failcast estimates it from the others.' : ' By the last flight it trusted that sensor again.');
   } else {
     text += `It never noticed ${swap ? 'that this is a different engine' : `the ${noun}`} and ended on ${STATES[end.state]}.`;
@@ -354,6 +371,7 @@ try {
     event.preventDefault();
     const note = $('d-note').textContent;
     runNow(note.endsWith('moved there.') ? note : '');
+    reveal();
   });
   document.querySelectorAll('[data-kind]').forEach(b => b.addEventListener('click', () => {
     load(DEFAULTS[b.dataset.kind]);
@@ -369,13 +387,13 @@ try {
       say('d-copied', 'Copying did not work. The address bar has the link.');
     }
   });
-  $('d-tour').addEventListener('click', tour);
+  for (const id of ['d-go', 'd-tour']) $(id).addEventListener('click', tour);
   for (const type of ['pointerdown', 'click', 'input']) $('demo-box').addEventListener(type, event => {
     const control = event.target.closest('button, select, input');
     if (control && control.id !== 'd-tour') cancel();
   }, true);
   document.addEventListener('keydown', event => { if (event.key === 'Escape') cancel(); });
-  for (const b of document.querySelectorAll('#demo-box button')) b.disabled = false;
+  for (const b of document.querySelectorAll('#demo-box button, #d-go')) b.disabled = false;
   new ResizeObserver(() => run && draw(run.at)).observe($('d-chart'));
   play();
 } catch (error) {

@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Failcast: machine failure prediction</title>
-<meta name="description" content="Predicts which jet engines and hard drives will fail next, and says when not to trust it. Break a sensor on a simulated engine, or read the public drive forecast.">
+<meta name="description" content="Predicts which jet engines and hard drives will fail next, and for simulated engines says when not to trust the answer. Break a sensor, or read the public drive forecast.">
 <link rel="canonical" href="https://jet-engine-failure-prediction.vercel.app/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://jet-engine-failure-prediction.vercel.app/">
 <meta property="og:title" content="Failcast: machine failure prediction">
-<meta property="og:description" content="Predicts which jet engines and hard drives will fail next, and says when not to trust it. Break a sensor on a simulated engine, or read the public drive forecast.">
+<meta property="og:description" content="Predicts which jet engines and hard drives will fail next, and for simulated engines says when not to trust the answer. Break a sensor, or read the public drive forecast.">
 <meta property="og:image" content="https://jet-engine-failure-prediction.vercel.app/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Failcast chart: after a sensor freezes, the answer with checks stays near the truth and the answer without checks drifts away.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Failcast: machine failure prediction">
-<meta name="twitter:description" content="Predicts which jet engines and hard drives will fail next, and says when not to trust it. Break a sensor on a simulated engine, or read the public drive forecast.">
+<meta name="twitter:description" content="Predicts which jet engines and hard drives will fail next, and for simulated engines says when not to trust the answer. Break a sensor, or read the public drive forecast.">
 <meta name="twitter:image" content="https://jet-engine-failure-prediction.vercel.app/share.png">
 <meta name="twitter:image:alt" content="Failcast chart: after a sensor freezes, the answer with checks stays near the truth and the answer without checks drifts away.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -39,9 +39,13 @@ p,li{text-wrap:pretty}
 .skip{position:absolute;left:16px;top:-60px;z-index:6;padding:8px 14px;border-radius:8px;background:var(--card);box-shadow:inset 0 0 0 1px var(--rule)}
 .skip:focus{top:8px}
 h2,main{scroll-margin-top:72px}
-.hero{padding-block:72px 0}
+.hero{padding-block:40px 0}
 h1{font-size:clamp(30px,4.2vw,48px);line-height:1.08;font-weight:650;letter-spacing:-.025em;max-width:21ch;text-wrap:balance}
-.lead{margin-top:20px;font-size:19px;line-height:1.5;color:var(--mut);max-width:56ch}
+.lead{margin-top:14px;font-size:19px;line-height:1.5;color:var(--mut);max-width:66ch}
+.go{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-top:18px}
+.go a{display:inline-flex;align-items:center;min-height:40px}
+.go .note{margin:0 0 0 auto}.go .note a{min-height:24px;margin-left:4px}
+#d-state{scroll-margin-top:72px}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:48px 0 0;padding:0;border-top:1px solid var(--rule);list-style:none}
 .stats li{padding:22px 28px 0 0}
 .stats li+li{padding-left:28px;border-left:1px solid var(--rule)}
@@ -101,16 +105,16 @@ tbody tr:last-child>*{border-bottom:0;font-weight:650}
 .how b,.limits b{font-weight:600}
 .limits{margin:16px 0 0;padding-left:20px;max-width:70ch}
 .limits li+li{margin-top:8px}
-.demo{margin-top:32px}
+.demo{margin-top:28px}#checks .stats{margin-top:24px}
 #d-form{display:flex;flex-wrap:wrap;align-items:end;gap:12px}
 #d-form label{display:grid;gap:4px;font-size:14px;font-weight:600;min-width:0}
 #d-form select,#d-form input{font:inherit;font-size:14px;font-weight:400;color:var(--ink);background:var(--card);border:1px solid var(--mut);border-radius:8px;min-height:36px;padding:4px 8px;max-width:100%}
 #d-form input{width:8em}
-#d-play{font-size:14px;font-weight:600;min-height:36px;padding:6px 22px;border:1px solid var(--acc);border-radius:8px;background:var(--acc);color:var(--on-acc)}
+#d-go,#d-play{font-size:14px;font-weight:600;min-height:36px;padding:6px 22px;border:1px solid var(--acc);border-radius:8px;background:var(--acc);color:var(--on-acc)}
 .acts{display:flex;flex-wrap:wrap;gap:12px;width:100%}
 #d-caption{scroll-margin-top:72px}#d-caption:not(:empty){margin-top:16px;max-width:70ch;font-weight:600}
 #d-tour,#d-copy{font-size:14px;font-weight:500;min-height:36px;padding:6px 14px;border:1px solid var(--rule);border-radius:8px;background:var(--card)}
-#d-play:disabled{opacity:.5;cursor:default}
+#d-go{min-height:40px}#d-go:disabled,#d-play:disabled{opacity:.5;cursor:default}
 #demo-box button:disabled{cursor:default}
 #d-what{margin:12px 0 16px;max-width:60ch;min-height:3.2em}
 #d-form select:disabled,#d-form input:disabled{color:var(--mut);border-style:dashed;cursor:default;opacity:1}
@@ -135,7 +139,7 @@ footer p+p{margin-top:8px}footer p{max-width:90ch}
 footer nav{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:12px}
 @media (max-width:900px){.grid{grid-template-columns:repeat(10,minmax(0,1fr))}.tile{aspect-ratio:auto;min-height:40px}.how{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:640px){
-.top nav{display:none}.wrap{padding-inline:16px}.hero{padding-top:40px}.lead{font-size:16px;margin-top:14px}
+.top nav{display:none}.wrap{padding-inline:16px}.hero{padding-top:24px}.lead{font-size:16px;margin-top:12px}.go{margin-top:14px;gap:4px 16px}.go .note{margin:0;flex-basis:100%}
 .stats{margin-top:32px}.stats li{padding:16px 10px 0 0}.stats li+li{padding-left:10px}.stats b{font-size:24px}.stats span{font-size:12px}
 section{margin-top:56px}h2{font-size:21px}
 .box{padding:16px;border-radius:14px}.detail{margin:20px -15px -15px;padding:18px 15px;border-radius:0 0 13px 13px}
@@ -198,10 +202,12 @@ summary{cursor:pointer;width:fit-content;min-height:24px}
 <main class="wrap" id="main" tabindex="-1">
 <div class="hero">
 <h1>It predicts which machines will die, and tells you when not to trust it.</h1>
-<p class="lead">A model estimates how many flights a simulated jet engine has left. Break a sensor in several ways and compare the answer with and without a check.</p>
+<p class="lead">Break a sensor on a simulated jet engine and see whether Failcast catches it, or refuses to answer. For real hard drives, where it has no such check, it published a forecast of 17,914 drives before the results were released. <span id="p-unscored">None of it is scored yet.</span></p>
+<div class="go"><button id="d-go" type="button" disabled>Show me in 20 seconds</button><a href="#public">See the live drive forecast</a>
+<p class="note">Built by Arush Atre ·<a href="https://github.com/arushatre/jet-engine-failure-prediction">code on GitHub</a></p></div>
 <section class="demo" aria-labelledby="demo">
 <h2 id="demo">Break a sensor</h2>
-<p class="sub">Six ways to sabotage a jet engine’s readings. Failcast is the same model with checks: it replaces one or two sensors that look wrong, and gives no number when three or more do, or the engine looks unfamiliar.</p>
+<p class="sub">Six ways to sabotage a jet engine’s readings. Failcast is the same model with checks: it replaces one or two sensors that look wrong, and gives no number when three or more do, or the engine looks unfamiliar. Time is counted in flights (engine cycles).</p>
 <div class="box" id="demo-box">
 <div class="ctl" role="group" aria-labelledby="d-kind"><span id="d-kind">Sabotage</span>
 <button type="button" data-kind="freeze" aria-pressed="true" disabled>Freeze</button>
@@ -233,18 +239,29 @@ summary{cursor:pointer;width:fit-content;min-height:24px}
 <div class="key"><span><i class="k-safe"></i>Failcast (solid)</span><span><i class="k-raw"></i>No checks (dashed)</span><span><i class="k-t"></i>What really happened</span></div>
 <p id="d-end" aria-live="polite"></p>
 <p class="note" id="d-meta"></p>
+<p class="note" id="d-typical">The freeze example was picked because it hurts most on engine 40: a typical freeze there moves the unchecked answer about 3 flights, the worst one 10. The check does not always help. It ends closer to the truth in 88% of freezes on engine 40, but further from it in 56% on engine 77 and 87% on engine 12.</p>
 </div>
 </section>
 <ul class="stats">
-<li><b>11.3</b><span>flights of typical error (RMSE), 73% lower than always guessing the average</span></li>
+<li><b>11.3</b><span>RMSE in flights (typical miss: 11 flights), 73% lower than always guessing the average</span></li>
 <li><b>22&nbsp;of&nbsp;25</b><span>engines close to failure caught by the standard alert, with 1 false alarm</span></li>
 <li><b>25&nbsp;of&nbsp;25</b><span>caught by the early warning, with 2 false alarms</span></li>
 </ul>
 </div>
 
+<section aria-labelledby="checks">
+<h2 id="checks">How well the checks work</h2>
+<p class="sub">Faults added on purpose to 30 simulated engines held back from tuning. These checks are for the engine model only.</p>
+<ul class="stats">
+<li><b>84.3%</b><span>of unseen single-sensor faults noticed within 20 flights, against 49.2% for fixed limits</span></li>
+<li><b>21.7%</b><span>of drifts that copy normal wear noticed within 20 flights</span></li>
+<li><b>20%</b><span>of healthy engines got a false alarm at some point</span></li>
+</ul>
+</section>
+
 <section aria-labelledby="public">
 <h2 id="public">The public forecast</h2>
-<p class="sub">The same idea on real hardware: which hard drives will fail next, written down before the answers came out.</p>
+<p class="sub">The same idea on real hardware: which hard drives will fail next, written down before the results were released.</p>
 <div class="box">
 <p id="p-load" role="status">Loading the drive forecast…</p>
 <noscript><p>The forecast, scores and calculator need JavaScript. <a href="https://github.com/arushatre/jet-engine-failure-prediction/blob/forecast-2026-09-30/forecasts/2026-09-30/forecast.json">Read the forecast file on GitHub</a>.</p><style>#p-load{display:none}</style></noscript>
@@ -260,7 +277,7 @@ summary{cursor:pointer;width:fit-content;min-height:24px}
 <tbody id="p-rows"></tbody>
 </table></div>
 <div class="ctl"><button type="button" id="p-more" aria-controls="p-table">Show all</button></div>
-<p class="note">Main signals are what raised the model’s number most. They are not proven causes. Action follows the costs you set under “Replace, watch or leave”.</p>
+<p class="note">Main signals are what raised the model’s number most. They are not proven causes. SMART 187 is the drive’s own count of read errors it could not fix. Action follows the costs you set under “Replace, watch or leave”.</p>
 <div class="detail">
 <h3>Check that nothing was changed</h3>
 <p class="sub">Download the files from the <a id="p-release">public release</a> into one folder and run this there. Every line should say OK.</p>
@@ -274,7 +291,7 @@ summary{cursor:pointer;width:fit-content;min-height:24px}
 
 <section aria-labelledby="score" class="drv" hidden>
 <h2 id="score">The scoreboard</h2>
-<p class="sub">Windows that have closed and been scored. A hit is a listed drive that failed in the window. The model has no clear lead over watching SMART 187 (reported uncorrectable errors) alone.</p>
+<p class="sub">Windows that have closed and been scored. A hit is a listed drive that failed in the window. The model has no clear lead over watching SMART 187 alone, which is the drive’s own count of read errors it could not fix.</p>
 <div class="box">
 <div class="ctl" id="s-picks"></div>
 <p class="note">A locked test had its settings fixed first and was opened once. A backtest reruns the method on a past date whose outcomes were already known. Neither was published in advance. Each date is the last day of data the model used.</p>
@@ -305,7 +322,8 @@ summary{cursor:pointer;width:fit-content;min-height:24px}
 <div class="ctl spans" role="group" aria-labelledby="a-span"><span id="a-span">Window</span></div>
 <p id="a-rule" aria-live="polite"></p>
 <ul class="counts" id="a-counts" aria-live="polite"></ul>
-<p class="note">Counts cover every drive in the live forecast. Its windows start at the data cutoff, not today. The rule assumes an early swap avoids the whole failure cost, and the chances are estimates that have tended to add up low.</p>
+<p class="note">Counts cover every drive in the live forecast. Its windows start at the data cutoff, not today. The rule assumes an early swap avoids the whole failure cost.</p>
+<p class="note"><span id="a-low"></span> <a href="https://github.com/arushatre/jet-engine-failure-prediction/blob/main/docs/MODEL_CARD_DRIVES.md">Read the drive model card</a>.</p>
 </div>
 </section>
 
@@ -343,7 +361,7 @@ summary{cursor:pointer;width:fit-content;min-height:24px}
 
 <section aria-labelledby="models">
 <h2 id="models">Compared with simpler models</h2>
-<p class="sub">Typical error in flights, so lower is better. Validation uses held-out training engines; test uses the 100 engines above.</p>
+<p class="sub">Typical miss in flights (RMSE), so lower is better. Validation uses held-out training engines; test uses the 100 engines above.</p>
 <div class="box tab"><table>
 <thead><tr><th scope="col">Model</th><th scope="col">Test error</th><th scope="col">Validation error</th></tr></thead>
 <tbody>

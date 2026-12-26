@@ -1,15 +1,17 @@
-"""Write site/drives.json from forecasts/ and results/. `--check` fails if the file is out of date."""
+"""Write site/drives.json and site/chances.json from forecasts/ and results/.
+
+`--check` fails if either file is out of date.
+"""
 import csv
 import json
 import sys
-from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).parents[1]
 OUT = ROOT / "site" / "drives.json"
+CHANCES = ROOT / "site" / "chances.json"
 REPO = "https://github.com/arushatre/jet-engine-failure-prediction"
 RULE_NAME, SIGNAL = "warning rule", "30-day change in SMART 187"
-BINS = 10_000  # the action view's resolution: 0.01%
 CODES = {"failed": "f", "survived": "s", "left without a failure": "l"}
 
 
@@ -22,13 +24,11 @@ def total(csv_path, column):
         return sum(float(r[column]) for r in csv.DictReader(f))
 
 
-def bins(csv_path, column):
-    """[bin, drives] pairs. Bin b holds chances in ((b-1)/BINS, b/BINS], so "above b/BINS" is exact."""
+def gaps(csv_path, column):
+    """Every drive's chance in whole 1e-8 (as published, so exact), sorted, as steps."""
     with csv_path.open() as f:
-        # Published chances have 8 decimals, so this is exact integer arithmetic.
-        counts = Counter(-(-round(float(r[column]) * 1e8) // (10**8 // BINS))
-                         for r in csv.DictReader(f))
-    return sorted(counts.items())
+        values = sorted(round(float(r[column]) * 1e8) for r in csv.DictReader(f))
+    return [b - a for a, b in zip([0, *values], values)]
 
 
 def whole(x):
@@ -42,10 +42,14 @@ def marks(entries, failed_on):
     return [[e["serial_number"], CODES[e["outcome"]], failed_on(e)] for e in entries]
 
 
-def live():
+def newest():
+    """The newest live forecast: the ledger is in folder order. A failed entry has no windows."""
     ledger = read("results/ledger.json")
-    # The newest one: the ledger is in folder order. An entry that failed has no windows.
-    entry = [e for e in ledger if e.get("kind") == "LIVE" and "windows" in e][-1]
+    return [e for e in ledger if e.get("kind") == "LIVE" and "windows" in e][-1]
+
+
+def live():
+    entry = newest()
     folder = ROOT / "forecasts" / entry["folder"]
     forecast = read(f"forecasts/{entry['folder']}/forecast.json")
     sums = [line.split() for line in (folder / "SHA256SUMS").read_text().splitlines()]
@@ -57,8 +61,7 @@ def live():
             "expected_failures": round(total(folder / "all_drives.csv", f"p{days}")),
             "expected_in_top_k": round(sum(d["probability"] for d in w["top_k"])),
             "top": [[d["serial_number"], d["probability"],
-                     [[s["signal"], s["value"]] for s in d["signals"]]] for d in w["top_k"]],
-            "bins": bins(folder / "all_drives.csv", f"p{days}")}
+                     [[s["signal"], s["value"]] for s in d["signals"]]] for d in w["top_k"]]}
     tag = f"forecast-{entry['folder']}"
     return {"statement": forecast["statement"], "published": forecast["published"],
             "data_cutoff": forecast["data_cutoff"], "drive_model": forecast["drive_model"],
@@ -105,13 +108,20 @@ def locked():
 
 def build():
     scored = sorted([*forecasts(), *locked()], key=lambda s: (s["cutoff"], s["kind"], -s["days"]))
-    data = {"live": live(), "scored": scored[::-1], "bins_per_one": BINS}
+    data = {"live": live(), "scored": scored[::-1]}
+    return json.dumps(data, separators=(",", ":")) + "\n"
+
+
+def build_chances():
+    folder = ROOT / "forecasts" / newest()["folder"]
+    data = {days: gaps(folder / "all_drives.csv", f"p{days}") for days in newest()["windows"]}
     return json.dumps(data, separators=(",", ":")) + "\n"
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["--check"]:
-        if OUT.read_text() != build():
-            raise SystemExit("site/drives.json is out of date: run scripts/build_drives.py")
-    else:
-        OUT.write_text(build())
+    files = {OUT: build(), CHANCES: build_chances()}
+    for path, text in files.items():
+        if sys.argv[1:] != ["--check"]:
+            path.write_text(text)
+        elif path.read_text() != text:
+            raise SystemExit(f"site/{path.name} is out of date: run scripts/build_drives.py")
