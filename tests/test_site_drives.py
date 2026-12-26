@@ -140,6 +140,14 @@ def test_the_insights_equal_a_fresh_build_and_stay_small():
     assert INSIGHTS.stat().st_size < 60_000
 
 
+def test_the_page_gets_the_later_warning_signs():
+    saved = read("results/insights.json")["misses"]["windows"]
+    for window, source in zip(json.loads(INSIGHTS.read_text())["windows"], saved, strict=True):
+        misses = window["misses"]
+        assert misses["sign_before_failing"] == source["never_listed"]["sign_before_failing"]
+        assert misses["sign_before_failing"]["checked"] == misses["warning_sign"]["none"]
+
+
 def test_the_rule_tally_is_recounted_from_the_results():
     rows = [r for w in read("results/insights.json")["your_rule"]["windows"] for r in w["rises"]]
     diff = [r["rule"]["caught"] - r["model"]["caught"] for r in rows]

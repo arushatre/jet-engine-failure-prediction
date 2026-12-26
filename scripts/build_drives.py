@@ -152,7 +152,8 @@ def insight(rule, warn, miss):
         "misses": {
             **{k: never[k] for k in ("failures", "median_rank", "warning_sign",
                                      "share_with_no_warning_sign",
-                                     "share_of_all_drives_with_no_warning_sign")},
+                                     "share_of_all_drives_with_no_warning_sign",
+                                     "sign_before_failing")},
             "ranks": [[r["from"], r["to"], r["failures"]] for r in never["ranks"]],
             "lowest": [[d["rank"], d["serial_number"], d["probability"]]
                        for d in never["ranked_lowest"][:5]],
