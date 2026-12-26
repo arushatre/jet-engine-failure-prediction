@@ -21,7 +21,7 @@ def fetch(url, body=None):
 
 def main(site):
     sys.path.insert(0, str(ROOT))
-    from scripts.build_demo import OUT, request
+    from scripts.build_demo import OUT, requests
 
     failed = []
 
@@ -35,12 +35,15 @@ def main(site):
         check(f"{name} is the local file", fetch(f"{site}/{name}") == (200, path.read_bytes()))
     check("home page", fetch(site)[0] == 200)
     check("health", json.loads(fetch(f"{site}/api/health")[1]).get("status") == "ok")
-    recording = json.loads((OUT / "recording.json").read_text())
-    engines = json.loads((OUT / "engines.json").read_text())
-    status, reply = fetch(f"{site}/api/predict", request(engines, recording["scenario"]))
-    reply = json.loads(reply)
-    reply.pop("latency_ms", None)
-    check("live prediction equals the recording", (status, reply) == (200, recording["reply"]))
+    recordings = json.loads((OUT / "recordings.json").read_text())
+    files = json.loads((OUT / "engines.json").read_text())
+    bodies = requests(files, [r["scenario"] for r in recordings.values()])
+    for (name, recording), body in zip(recordings.items(), bodies):
+        status, reply = fetch(f"{site}/api/predict", body)
+        reply = json.loads(reply)
+        reply.pop("latency_ms", None)
+        check(f"live prediction equals the {name} recording",
+              (status, reply) == (200, recording["reply"]))
     check("bad input is refused", fetch(f"{site}/api/predict", {"cycles": []})[0] == 422)
     return len(failed)
 

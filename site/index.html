@@ -87,13 +87,20 @@ tbody tr:last-child>*{border-bottom:0;font-weight:650}
 #d-form select,#d-form input{font:inherit;font-size:14px;font-weight:400;color:var(--ink);background:var(--card);border:1px solid var(--mut);border-radius:8px;min-height:36px;padding:4px 8px;max-width:100%}
 #d-form input{width:8em}
 #d-play{font-size:14px;font-weight:600;min-height:36px;padding:6px 22px;border:1px solid var(--acc);border-radius:8px;background:var(--acc);color:var(--on-acc)}
+.acts{display:flex;flex-wrap:wrap;gap:12px;width:100%}
+#d-caption{scroll-margin-top:72px}#d-caption:not(:empty){margin-top:16px;max-width:70ch;font-weight:600}
+#d-tour,#d-copy{font-size:14px;font-weight:500;min-height:36px;padding:6px 14px;border:1px solid var(--rule);border-radius:8px;background:var(--card)}
 #d-play:disabled{opacity:.5;cursor:default}
+#demo-box button:disabled{cursor:default}
+#d-what{margin:12px 0 16px;max-width:60ch;min-height:3.2em}
+#d-form select:disabled,#d-form input:disabled{color:var(--mut);border-style:dashed;cursor:default;opacity:1}
 .note{font-size:13px;color:var(--mut)}.note:not(:empty){margin-top:10px}
 #d-status:not(:empty),#d-record:not(:empty){margin-top:14px;font-weight:600}
 #d-record:not(:empty){border:1px dashed var(--warn);border-radius:8px;padding:6px 12px}
 #d-state{margin-top:16px;min-height:1.3em}
 #d-state[data-state=DONT_TRUST]::before,#d-state[data-state=CAUTION]::before{content:"";display:inline-block;width:12px;height:12px;margin-right:8px;background:var(--bad);border-radius:2px}
 #d-state[data-state=CAUTION]::before{background:var(--warn);border-radius:50%}
+#d-state[data-state=TRUST]::before{content:"";display:inline-block;width:12px;height:12px;margin-right:8px;box-shadow:inset 0 0 0 2px var(--ink);border-radius:50%}
 #d-reason{min-height:3.2em;max-width:70ch}
 #d-now{font-variant-numeric:tabular-nums;color:var(--mut);min-height:3.2em}
 #d-chart{display:block;width:100%;height:340px;margin-top:8px;overflow:visible}
@@ -110,7 +117,7 @@ footer{margin-top:88px;border-top:1px solid var(--rule);padding-block:24px 40px;
 .stats{margin-top:32px}.stats li{padding:16px 10px 0 0}.stats li+li{padding-left:10px}.stats b{font-size:24px}.stats span{font-size:12px}
 section{margin-top:56px}h2{font-size:21px}
 .box{padding:16px;border-radius:14px}.detail{margin:20px -15px -15px;padding:18px 15px;border-radius:0 0 13px 13px}
-.grid{gap:4px}#d-form label,#d-form select{width:100%}#d-now{min-height:4.8em}#d-reason{min-height:4.8em}.tile{font-size:12px;border-radius:6px}.tile .m{top:3px;right:3px;width:7px;height:7px}
+.grid{gap:4px}#d-form label,#d-form select{width:100%}#demo-box .ctl button,.acts button{min-height:40px}#d-caption:not(:empty){min-height:4.8em}#d-what{min-height:6.4em}#d-now{min-height:4.8em}#d-reason{min-height:4.8em}.tile{font-size:12px;border-radius:6px}.tile .m{top:3px;right:3px;width:7px;height:7px}
 #sum{min-height:4.8em}#say{min-height:6.4em}th,td{padding-left:10px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}.tile:hover{transform:none}}
 </style>
@@ -120,19 +127,32 @@ section{margin-top:56px}h2{font-size:21px}
 <main class="wrap">
 <div class="hero">
 <h1>It predicts which machines will die, and tells you when not to trust it.</h1>
-<p class="lead">A model estimates how many flights a simulated jet engine has left. Freeze one of its sensors and compare the answer with and without a check.</p>
+<p class="lead">A model estimates how many flights a simulated jet engine has left. Break a sensor in several ways and compare the answer with and without a check.</p>
 <section class="demo" aria-labelledby="demo">
-<h2 id="demo">Freeze a sensor</h2>
-<p class="sub">From the flight you pick, the sensor repeats one reading. Failcast is the same model, but it checks each sensor against the others, replaces one or two that look wrong, and gives no number when three or more do. The demo opens on the freeze that moves engine 40’s answer most.</p>
-<div class="box">
+<h2 id="demo">Break a sensor</h2>
+<p class="sub">Six ways to sabotage a jet engine’s readings. Failcast is the same model with checks: it replaces one or two sensors that look wrong, and gives no number when three or more do, or the engine looks unfamiliar.</p>
+<div class="box" id="demo-box">
+<div class="ctl" role="group" aria-labelledby="d-kind"><span id="d-kind">Sabotage</span>
+<button type="button" data-kind="freeze" aria-pressed="true" disabled>Freeze</button>
+<button type="button" data-kind="noise" aria-pressed="false" disabled>Add noise</button>
+<button type="button" data-kind="shift" aria-pressed="false" disabled>Shift</button>
+<button type="button" data-kind="unplug" aria-pressed="false" disabled>Unplug</button>
+<button type="button" data-kind="swap" aria-pressed="false" disabled>Swap engine</button>
+<button type="button" data-kind="drift" aria-pressed="false" disabled>Slow drift</button></div>
+<p class="note" id="d-what"></p>
 <form id="d-form">
 <label>Engine<select id="d-engine"></select></label>
 <label>Sensor<select id="d-sensor"></select></label>
 <label><span>From flight (<span id="d-hint">2 or later</span>)</span><input id="d-from" type="number" min="2" step="1" required></label>
-<button id="d-play" type="submit" disabled>Play</button>
+<label>Size<select id="d-size"></select></label>
+<div class="acts"><button id="d-play" type="submit" disabled>Play</button>
+<button id="d-tour" type="button" disabled>Show me in 20 seconds</button>
+<button id="d-copy" type="button" disabled>Copy link</button></div>
 </form>
+<p class="note" id="d-copied" aria-live="polite"></p>
 <p class="note" id="d-note" aria-live="polite"></p>
 <noscript>This demo needs JavaScript.</noscript>
+<p id="d-caption" aria-live="polite"></p>
 <p id="d-status" aria-live="polite">Loading the demo…</p>
 <p id="d-record" aria-live="polite"></p>
 <h3 id="d-state" aria-live="polite"></h3><p id="d-reason"></p>
