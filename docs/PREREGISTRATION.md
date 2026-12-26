@@ -148,3 +148,35 @@ A top-K drive that is censored is neither hit nor miss and is listed; precision 
 
 **After the test.** Whatever the result, it is published. Then the same frozen settings are retrained on all closed windows,
 and that model makes the live forecast from 2026-09-30.
+
+### Amendment to section B (2026-12-26, after validation, before any Q3 2026 data was downloaded)
+
+A review of the validation code found three gaps between it and the plan. No feature or setting changed, and both
+validations were rerun: the same models are chosen (182 days: LightGBM with 7 leaves; 90 days: LightGBM with 15 leaves).
+
+1. **Failures on the forecast date.** A drive recorded as failed on the forecast date itself is no longer forecast. It is
+   counted separately. There was one such drive on 2026-03-31 and none on 2025-09-29.
+2. **Censored drives in the top 100.** The code removed censored drives before ranking, which a real forecast cannot do.
+   Now every drive is ranked and censored ones keep their place. **The headline is hits / 100, so a censored drive counts as
+   no hit.** This is the stricter of the two versions in the plan, and it lowers the validation result for 182 days from 60 to
+   55 hits (7 censored). The version that leaves them out is reported beside it. Recall uses the same hits. PR-AUC and the Brier
+   score still leave censored drives out, with the censored-as-0 version beside them.
+3. **One more baseline, not eligible to be chosen.** The 30-day change in SMART 187 alone, as a one-variable logistic
+   regression. It was thought of after validation, where it got 47 and 40 hits, so it is labelled post hoc.
+
+Clarified: the test uses the models as validated, fitted on training dates up to the one in the table, with no refit in between.
+"Drives that never appeared in training" are only counted: there are none on either test date. SMART 3 is left out because it
+never changes. One drive in the data reports again after its recorded failure; its first failure is the one used. The test
+compares the chosen model with every baseline, not with the LightGBM settings that lost.
+
+**What had been seen by then.** Outcomes up to 2026-06-29, through the 90-day validation. Those days are inside the 182-day
+test window (2026-04-01 to 2026-09-29), so that test is not fully unseen. The 182-day model was chosen and committed
+(e7225c8) before the 90-day validation was run, and nothing about it has changed since. The 90-day test window lies wholly
+in data that has not been downloaded.
+
+**Drives that were silent on the forecast date.** Only drives that reported on the date are forecast, so recall is measured
+among those. Some drives stop reporting shortly before their failure is recorded and are missed by design. They are counted:
+5 failures beside 239 forecastable ones for the 182-day validation, 22 beside 122 for the 90-day one.
+
+**Margin over the best simple signal.** In validation the lead over SMART 187 alone in the top 100 was not clear (95%
+intervals: -1 to +17 hits for 182 days, -1 to +14 for 90 days).

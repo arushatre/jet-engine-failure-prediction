@@ -23,3 +23,11 @@ def test_metrics_at_k():
     assert (m["precision_at_k"], m["recall_at_k"], m["lift_at_k"], m["brier"]) == (0.5, 1, 10, 0)
     same = metrics(y, np.zeros(1000), np.full(1000, 0.05))
     assert (same["precision_at_k"], same["lift_at_k"]) == (0.05, 1)
+
+
+def test_a_drive_that_left_keeps_its_place_in_the_top_k():
+    y = np.array([np.nan] * 10 + [1.0] * 60 + [0.0] * 930)
+    m = metrics(y, -np.arange(1000.0), np.zeros(1000))
+    assert (m["hits_at_k"], m["censored_at_k"], m["precision_at_k"]) == (60, 10, 0.6)
+    assert m["precision_at_k_without_censored"] == 60 / 90
+    assert m["pr_auc"] == 1 and m["pr_auc_censored_as_0"] < 1

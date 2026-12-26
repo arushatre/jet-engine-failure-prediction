@@ -24,16 +24,27 @@ def _day(day, columns, folder):
     return table.set_index("serial_number")
 
 
+def failing(day, folder=DATA):
+    """Drives whose failure is recorded on `day` itself: too late to forecast."""
+    return _day(day, ["failure"], folder).query("failure == 1").index
+
+
 def readings(day, folder=DATA):
     table = _day(day, LEVELS + COUNTERS, folder).astype(float)
     for column, bits in LOW_BITS.items():
         table[column] %= 2 ** bits
+    empty = table.columns[table.isna().all()].tolist()
+    if empty:
+        raise ValueError(f"{day} has no values at all in {empty}")
     return table
 
 
 def features(day, folder=DATA):
-    """Every drive that reported on `day`. A change is missing if the drive skipped the older day."""
-    now = readings(day, folder)
+    """Every drive that reported on `day` and did not fail that day.
+
+    A change is missing if the drive skipped the older day.
+    """
+    now = readings(day, folder).drop(failing(day, folder))
     parts = [now]
     for lag in LAGS:
         then = readings(day - timedelta(lag), folder)[COUNTERS].reindex(now.index)

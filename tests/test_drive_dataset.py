@@ -32,7 +32,8 @@ def test_labels(folder):
     y = ds.labels(x.index, T, 10, known)
     assert y[["ok", "gap", "late", "edge", "dies"]].tolist() == [0, 0, 0, 0, 1]
     assert np.isnan(y["leaves"])  # last seen on day 33; the 7 days before the close start on day 34
-    assert np.isnan(y["today"])  # failed on the forecast date itself, so there is nothing to predict
+    assert "today" not in x.index  # failed on the forecast date itself, so nothing to predict
+    assert ds.failing(T, folder).tolist() == ["today"]
 
 
 def test_features_use_only_the_past_and_unpack_seagate(folder):
@@ -44,6 +45,13 @@ def test_features_use_only_the_past_and_unpack_seagate(folder):
     assert "other" not in before.index
     assert before.loc["ok", ["smart_188_raw", "smart_5_raw_change_7", "smart_5_raw_change_30"]
                       ].tolist() == [30, 7, 30]
+
+
+def test_a_column_that_disappears_stops_the_run(folder):
+    path = folder / f"{T}.parquet"
+    pd.read_parquet(path).assign(smart_187_raw=np.nan).to_parquet(path)
+    with pytest.raises(ValueError, match="smart_187_raw"):
+        ds.features(T, folder)
 
 
 def test_outcomes_after_the_cutoff_cannot_leak(folder):
