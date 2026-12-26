@@ -90,6 +90,10 @@ function sync() {
   const last = engineFor(files, fields()).cycles.length - 1;
   $('d-from').max = last;
   say('d-hint', swap ? 'not used' : `2 to ${last}`);
+  const f = fields();
+  if (!swap) say('d-setup', `engine ${f.engine}, sensor ${f.sensor.slice(1)}, flight ${f.from}`);
+  $('d-more').hidden = swap; // a swapped engine has no settings
+  $('d-typical').hidden = kind !== 'freeze'; // it is about the freeze example
 }
 
 // Put a whole scenario into the controls.
@@ -112,25 +116,26 @@ async function ask(scenario, signal) {
   try {
     response = await fetch('/api/predict', {method: 'POST', headers: {'Content-Type': 'application/json'},
       body: JSON.stringify(body(files, scenario)),
-      signal: AbortSignal.any([signal, AbortSignal.timeout(recorded ? 4000 : 15000)])});
+      signal: AbortSignal.any([signal, AbortSignal.timeout(recorded ? 2000 : 15000)])});
     if (response.status === 429 && !recorded) return {error: 'Too many requests just now. Wait a minute, then press Play.'};
     json = await response.json();
     if (response.status === 422) return {error: `The API did not accept this input: ${plainError(json.detail)}.`};
-    if (response.ok && json.trace?.length) return {reply: json, live: true, ms: Math.round(performance.now() - began)};
+    if (response.ok && Number.isFinite(json.trace?.at(-1)?.unprotected)) return {reply: json, live: true, ms: Math.round(performance.now() - began)};
   } catch (error) {
     if (signal.aborted) throw error;
     console.warn(error);
   }
   if (recorded) return {reply: recording.reply, live: false};
-  return {error: 'The live API did not give a prediction. Only the example each Sabotage button loads has a recording: press one of those buttons, or press Play to try again.'};
+  return {error: 'The live API did not give a prediction. Only the example each sabotage button loads has a recording: press one, or press Play to try again.'};
 }
 
 function clear() {
   cancelAnimationFrame(frame);
   run = null;
   $('d-chart').replaceChildren();
-  for (const id of ['d-state', 'd-reason', 'd-now', 'd-end', 'd-meta', 'd-record', 'd-copied']) say(id, '');
+  for (const id of ['d-state', 'd-reason', 'd-flight', 'd-with', 'd-without', 'd-true', 'd-end', 'd-meta', 'd-record', 'd-copied']) say(id, '');
   delete $('d-state').dataset.state;
+  $('d-out').hidden = false;
 }
 
 // Drop whatever is running and return the signal of the run that replaces it.
@@ -147,7 +152,7 @@ function stop() {
 function put(scenario, {reply, live, ms}) {
   clear();
   run = {...scenario, reply, e: engineFor(files, scenario), at: 0};
-  say('d-record', live ? '' : 'Recording: the live API did not give a prediction');
+  say('d-record', live ? '' : 'Recording of an earlier reply: the live API was too slow or did not answer');
   say('d-meta', `Model ${reply.model}. ` + (live ? `Live reply in ${ms} ms, of which the model took ${Math.round(reply.latency_ms)} ms.` : 'Recorded reply, so no latency to show.'));
 }
 
@@ -172,7 +177,7 @@ async function play() {
   let answer;
   try { answer = await ask(scenario, signal); } catch { return; } // replaced by a newer run
   if (signal.aborted) return;
-  if (answer.error) return say('d-status', answer.error);
+  if (answer.error) { $('d-out').hidden = true; return say('d-status', answer.error); }
   say('d-status', '');
   put(scenario, answer);
   replay(run.reply.trace.length, 8000, signal);
@@ -191,7 +196,7 @@ async function tour() {
   select(freeze);
   say('d-note', '');
   say('d-status', 'Loading: asking the model…');
-  $('d-caption').scrollIntoView({behavior: still.matches ? 'auto' : 'smooth'});
+  reveal('d-caption');
   let answers;
   try { answers = await Promise.all([freeze, swap].map(s => ask(s, signal))); } catch { return; }
   if (signal.aborted) return;
@@ -207,7 +212,7 @@ async function tour() {
   show(freeze.from - 1);
   const trace = run.reply.trace, n = trace.length, end = trace[n - 1];
   if (!await step(`3 of 4. Engine ${freeze.engine} again. Its ${NAMES[freeze.sensor][0]} sensor freezes at flight ${freeze.from}. Watch the two lines split.`, n - 1, 5000)) return;
-  if (!await step(`4 of 4. The truth: ${run.e.true_left} flights were left. No checks said ${Math.round(end.unprotected)}, Failcast said ${Math.round(end.predicted)}.`, n, 5000)) return;
+  if (!await step(`4 of 4. The truth: ${run.e.true_left} flights were left. No checks said ${Math.round(end.unprotected)}, Failcast said ${Math.round(end.predicted)}. Your turn: break one.`, n, 5000)) return;
   touring = false;
 }
 
@@ -224,10 +229,10 @@ function cancel() {
 }
 
 // On a small screen the answer is below the form: bring it into view, leaving focus where it is.
-function reveal() {
+function reveal(id) {
   const box = $('d-chart').getBoundingClientRect();
   if (Math.min(box.bottom, innerHeight) - Math.max(box.top, 56) < box.height * .6) {
-    $('d-state').scrollIntoView({behavior: still.matches ? 'auto' : 'smooth'});
+    $(id).scrollIntoView({behavior: still.matches ? 'auto' : 'smooth'});
   }
 }
 
@@ -241,8 +246,11 @@ function show(at) {
   say('d-state', `State: ${STATES[step.state] ?? step.state}${who && ` (${who})`}`); // announced only when it changes
   $('d-state').dataset.state = step.state;
   say('d-reason', explain(step.reasons));
-  $('d-now').textContent = `Flight ${step.cycle} of ${n}. No checks: ${step.unprotected.toFixed(0)} flights left. `
-    + `Failcast: ${stopped ? 'no number' : `${step.predicted.toFixed(0)} flights left`}.`;
+  $('d-flight').textContent = `Flights left, as judged at flight ${step.cycle} of ${n}`;
+  $('d-with').textContent = stopped ? 'No number' : step.predicted.toFixed(0);
+  $('d-with').classList.toggle('none', stopped);
+  $('d-without').textContent = step.unprotected.toFixed(0);
+  $('d-true').textContent = at === n ? run.e.true_left : '?';
   draw(at);
   if (at === n) say('d-end', ending());
 }
@@ -286,7 +294,7 @@ function node(tag, attrs, text) {
 function draw(at) {
   const svg = $('d-chart'), {reply, sabotage, from, sensor, e} = run, trace = reply.trace, n = trace.length;
   const swap = sabotage === 'swap';
-  const W = svg.clientWidth, H = svg.clientHeight, L = 30, R = 10, T = 40, B = 36;
+  const W = svg.clientWidth, H = svg.clientHeight, L = 30, R = 10, T = 42, B = 38;
   // The truth's label goes on the far side of its marker from the lines.
   const above = e.true_left > trace[n - 1].unprotected;
   const top = Math.ceil(Math.max(e.true_left + (above ? 15 : 0), ...trace.map(s => Math.max(s.unprotected, s.predicted ?? 0))) / 25) * 25;
@@ -308,7 +316,7 @@ function draw(at) {
     add('text', {x: L - 6, y: y(v) + 4, 'text-anchor': 'end'}, v);
   }
   for (const c of [1, Math.round(n / 2), n]) add('text', {x: x(c), y: H - 20, 'text-anchor': c === 1 ? 'start' : c === n ? 'end' : 'middle'}, c);
-  add('text', {x: (L + W - R) / 2, y: H - 4, 'text-anchor': 'middle'}, 'Flight number. Height: predicted flights left');
+  add('text', {x: (L + W - R) / 2, y: H - 4, 'text-anchor': 'middle'}, 'Flight number (height: flights left)');
   const halt = stoppedAt(trace.slice(0, at)), caught = noticed(trace.slice(0, at), run);
   const label = (up, text) => add('text', {x: W - R, y: T - up, 'text-anchor': 'end', class: 'd-ink'}, text);
   if (halt) {
@@ -354,6 +362,7 @@ try {
   }
   for (const s of Object.keys(SPREAD)) $('d-sensor').add(new Option(cap(sensorName(s)), s));
   load(fromLink());
+  $('d-form').addEventListener('invalid', () => { $('d-more').open = true; }, true); // or its message has nowhere to show
   $('d-form').addEventListener('change', () => {
     stop();
     say('d-note', '');
@@ -371,7 +380,7 @@ try {
     event.preventDefault();
     const note = $('d-note').textContent;
     runNow(note.endsWith('moved there.') ? note : '');
-    reveal();
+    reveal('d-caption');
   });
   document.querySelectorAll('[data-kind]').forEach(b => b.addEventListener('click', () => {
     load(DEFAULTS[b.dataset.kind]);
@@ -387,10 +396,9 @@ try {
       say('d-copied', 'Copying did not work. The address bar has the link.');
     }
   });
-  for (const id of ['d-go', 'd-tour']) $(id).addEventListener('click', tour);
+  $('d-go').addEventListener('click', tour);
   for (const type of ['pointerdown', 'click', 'input']) $('demo-box').addEventListener(type, event => {
-    const control = event.target.closest('button, select, input');
-    if (control && control.id !== 'd-tour') cancel();
+    if (event.target.closest('button, select, input')) cancel();
   }, true);
   document.addEventListener('keydown', event => { if (event.key === 'Escape') cancel(); });
   for (const b of document.querySelectorAll('#demo-box button, #d-go')) b.disabled = false;
