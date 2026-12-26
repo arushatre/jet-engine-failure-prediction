@@ -1,0 +1,3146 @@
+{
+  "tune": {
+    "limits": {
+      "missing": 0.5,
+      "unfamiliar": 5.575731434738556,
+      "frozen": 1.5,
+      "noisy": 2.5728648410815365,
+      "drift": 4.263890641141761
+    },
+    "baseline_margin": -0.460176371789987,
+    "ablation": [
+      {
+        "detection": 0.9984693877551021,
+        "cost_of_leaving_out": {
+          "missing": 0.12857142857142856,
+          "frozen": 0.05765306122448988,
+          "noisy": 0.00612244897959191,
+          "jump": 0.0,
+          "drift": 0.0
+        },
+        "removed": "jump"
+      },
+      {
+        "detection": 0.9984693877551021,
+        "cost_of_leaving_out": {
+          "missing": 0.12908163265306127,
+          "frozen": 0.05765306122448988,
+          "noisy": 0.07806122448979591,
+          "drift": 0.15204081632653066
+        },
+        "removed": null
+      }
+    ],
+    "detection_on_tuning_faults": {
+      "detector": {
+        "detected": 0.9984693877551021,
+        "interval_95": [
+          0.996938775510204,
+          1.0
+        ]
+      },
+      "baseline": {
+        "detected": 0.45357142857142857,
+        "interval_95": [
+          0.42806122448979594,
+          0.4846938775510202
+        ]
+      },
+      "gain": {
+        "detected": 0.5448979591836735,
+        "interval_95": [
+          0.5137755102040817,
+          0.5709183673469387
+        ]
+      }
+    },
+    "engines": 20,
+    "false_alarms": {
+      "detector": {
+        "cycles": 0.0036445192038127277,
+        "interval_95": [
+          0.0,
+          0.009524948735475056
+        ],
+        "engines": 0.15,
+        "by_third_of_life": {
+          "first": 0.0,
+          "last": 0.00937950937950938,
+          "middle": 0.0
+        },
+        "by_cycles_left": {
+          "20 to 39": 0.0,
+          "40 to 79": 0.0,
+          "80 or more": 0.0,
+          "under 20": 0.0325
+        }
+      },
+      "baseline": {
+        "cycles": 0.004765909728062798,
+        "interval_95": [
+          0.0013671942379644346,
+          0.009592469995209591
+        ],
+        "engines": 0.4,
+        "by_third_of_life": {
+          "first": 0.012547051442910916,
+          "last": 0.0036075036075036075,
+          "middle": 0.001445086705202312
+        },
+        "by_cycles_left": {
+          "20 to 39": 0.0,
+          "40 to 79": 0.0,
+          "80 or more": 0.006100660904931368,
+          "under 20": 0.0125
+        }
+      }
+    },
+    "clean_answers": {
+      "TRUST": {
+        "cycles": 3554,
+        "share": 0.9963554807961873,
+        "without_trust_layer": {
+          "rmse": 15.454122956586849,
+          "interval_95": [
+            12.179185591636337,
+            18.274142553361703
+          ]
+        },
+        "with_trust_layer": {
+          "rmse": 15.454122956586849,
+          "interval_95": [
+            12.179185591636337,
+            18.274142553361703
+          ]
+        }
+      },
+      "CAUTION": {
+        "cycles": 13,
+        "share": 0.0036445192038127277,
+        "without_trust_layer": {
+          "rmse": 3.7677569886048397,
+          "interval_95": [
+            1.457453273176841,
+            7.166121212352355
+          ]
+        },
+        "with_trust_layer": {
+          "rmse": 3.2440524909044575,
+          "interval_95": [
+            2.674085149189231,
+            4.512328206041426
+          ]
+        }
+      },
+      "DONT_TRUST": {
+        "cycles": 0,
+        "share": 0.0,
+        "without_trust_layer": null,
+        "with_trust_layer": null
+      },
+      "caution_range": {
+        "nominal": 0.8,
+        "coverage": 1.0,
+        "interval_95": [
+          1.0,
+          1.0
+        ],
+        "mean_width": 15.320096707480625
+      }
+    },
+    "clean_range": {
+      "nominal": 0.8,
+      "coverage": 0.7841323240818615,
+      "by_cycles_left": {
+        "20 to 39": 0.9475,
+        "40 to 79": 0.76875,
+        "80 or more": 0.7142857142857143,
+        "under 20": 0.995
+      }
+    },
+    "faults": {
+      "frozen": {
+        "detector": {
+          "detected": 1.0,
+          "interval_95": [
+            1.0,
+            1.0
+          ],
+          "median_delay": 3.0,
+          "named_first": 1.0,
+          "named_first_interval_95": [
+            1.0,
+            1.0
+          ]
+        },
+        "baseline": {
+          "detected": 0.039285714285714285,
+          "interval_95": [
+            0.0035714285714285713,
+            0.08214285714285714
+          ],
+          "median_delay": null,
+          "named_first": 0.0,
+          "named_first_interval_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "answers": {
+          "TRUST": {
+            "cycles": 1072,
+            "share": 0.12898568162675972,
+            "without_trust_layer": {
+              "rmse": 6.035741340754508,
+              "interval_95": [
+                4.661031521939989,
+                7.4135421991530555
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 6.035741340754508,
+              "interval_95": [
+                4.661031521939989,
+                7.4135421991530555
+              ]
+            }
+          },
+          "CAUTION": {
+            "cycles": 7146,
+            "share": 0.859824329202262,
+            "without_trust_layer": {
+              "rmse": 6.428553075012581,
+              "interval_95": [
+                5.61580996490311,
+                7.289356185786724
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 4.300334299699794,
+              "interval_95": [
+                3.4083640713063676,
+                5.294528376452145
+              ]
+            }
+          },
+          "DONT_TRUST": {
+            "cycles": 93,
+            "share": 0.011189989170978222,
+            "without_trust_layer": {
+              "rmse": 7.034884569679352,
+              "interval_95": [
+                7.0348845696793525,
+                7.0348845696793525
+              ]
+            },
+            "with_trust_layer": null
+          },
+          "caution_range": {
+            "nominal": 0.8,
+            "coverage": 0.9892247411139099,
+            "interval_95": [
+              0.9813122845695464,
+              0.9954483976121201
+            ],
+            "mean_width": 21.23191716135033
+          }
+        }
+      },
+      "noise 3 SD": {
+        "detector": {
+          "detected": 0.9928571428571429,
+          "interval_95": [
+            0.9821428571428571,
+            1.0
+          ],
+          "median_delay": 5.0,
+          "named_first": 1.0,
+          "named_first_interval_95": [
+            1.0,
+            1.0
+          ]
+        },
+        "baseline": {
+          "detected": 0.7071428571428572,
+          "interval_95": [
+            0.6535714285714286,
+            0.7571428571428571
+          ],
+          "median_delay": 8.0,
+          "named_first": 0.9848484848484849,
+          "named_first_interval_95": [
+            0.9540816326530612,
+            1.0
+          ]
+        },
+        "answers": {
+          "TRUST": {
+            "cycles": 2265,
+            "share": 0.27253038142221153,
+            "without_trust_layer": {
+              "rmse": 5.404684571178729,
+              "interval_95": [
+                4.293214373538718,
+                6.493483154393054
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 5.404684571178729,
+              "interval_95": [
+                4.293214373538718,
+                6.493483154393054
+              ]
+            }
+          },
+          "CAUTION": {
+            "cycles": 5967,
+            "share": 0.7179641439056672,
+            "without_trust_layer": {
+              "rmse": 4.576794726586371,
+              "interval_95": [
+                3.8166212761220653,
+                5.4286571691570344
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 4.275753219066711,
+              "interval_95": [
+                3.448976697956572,
+                5.214536441128501
+              ]
+            }
+          },
+          "DONT_TRUST": {
+            "cycles": 79,
+            "share": 0.009505474672121286,
+            "without_trust_layer": {
+              "rmse": 2.527436177664577,
+              "interval_95": [
+                2.527436177664577,
+                2.527436177664577
+              ]
+            },
+            "with_trust_layer": null
+          },
+          "caution_range": {
+            "nominal": 0.8,
+            "coverage": 0.9932964638846992,
+            "interval_95": [
+              0.9882249611409591,
+              0.9974951109088736
+            ],
+            "mean_width": 19.302376090466893
+          }
+        }
+      },
+      "offset +4 SD": {
+        "detector": {
+          "detected": 1.0,
+          "interval_95": [
+            1.0,
+            1.0
+          ],
+          "median_delay": 3.0,
+          "named_first": 0.9964285714285714,
+          "named_first_interval_95": [
+            0.9892857142857143,
+            1.0
+          ]
+        },
+        "baseline": {
+          "detected": 0.4642857142857143,
+          "interval_95": [
+            0.42857142857142855,
+            0.5035714285714286
+          ],
+          "median_delay": 23.5,
+          "named_first": 0.9461538461538461,
+          "named_first_interval_95": [
+            0.8936170212765957,
+            0.9921259842519685
+          ]
+        },
+        "answers": {
+          "TRUST": {
+            "cycles": 884,
+            "share": 0.10636505835639513,
+            "without_trust_layer": {
+              "rmse": 6.2824107647931795,
+              "interval_95": [
+                5.318746488126359,
+                7.209574459950506
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 6.2824107647931795,
+              "interval_95": [
+                5.318746488126359,
+                7.209574459950506
+              ]
+            }
+          },
+          "CAUTION": {
+            "cycles": 7334,
+            "share": 0.8824449524726267,
+            "without_trust_layer": {
+              "rmse": 5.525495515809152,
+              "interval_95": [
+                4.782199165843122,
+                6.346786497879799
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 4.350211214776671,
+              "interval_95": [
+                3.465450728623067,
+                5.338675874445452
+              ]
+            }
+          },
+          "DONT_TRUST": {
+            "cycles": 93,
+            "share": 0.011189989170978222,
+            "without_trust_layer": {
+              "rmse": 3.2678939351664607,
+              "interval_95": [
+                3.2678939351664607,
+                3.2678939351664607
+              ]
+            },
+            "with_trust_layer": null
+          },
+          "caution_range": {
+            "nominal": 0.8,
+            "coverage": 0.9927733842377966,
+            "interval_95": [
+              0.9869414709202707,
+              0.9974798052645137
+            ],
+            "mean_width": 20.868409390466173
+          }
+        }
+      },
+      "offset -4 SD": {
+        "detector": {
+          "detected": 1.0,
+          "interval_95": [
+            1.0,
+            1.0
+          ],
+          "median_delay": 4.0,
+          "named_first": 0.9928571428571429,
+          "named_first_interval_95": [
+            0.9821428571428571,
+            1.0
+          ]
+        },
+        "baseline": {
+          "detected": 0.4107142857142857,
+          "interval_95": [
+            0.36428571428571427,
+            0.4642857142857143
+          ],
+          "median_delay": 31.5,
+          "named_first": 0.9565217391304348,
+          "named_first_interval_95": [
+            0.8888888888888888,
+            1.0
+          ]
+        },
+        "answers": {
+          "TRUST": {
+            "cycles": 943,
+            "share": 0.11346408374443509,
+            "without_trust_layer": {
+              "rmse": 7.471609390793989,
+              "interval_95": [
+                6.001135546093034,
+                8.943101644253254
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 7.471609390793989,
+              "interval_95": [
+                6.001135546093034,
+                8.943101644253254
+              ]
+            }
+          },
+          "CAUTION": {
+            "cycles": 7275,
+            "share": 0.8753459270845867,
+            "without_trust_layer": {
+              "rmse": 7.523443942112232,
+              "interval_95": [
+                6.7594717479931195,
+                8.471165642405813
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 4.298168221162544,
+              "interval_95": [
+                3.41777228542284,
+                5.276116655505794
+              ]
+            }
+          },
+          "DONT_TRUST": {
+            "cycles": 93,
+            "share": 0.011189989170978222,
+            "without_trust_layer": {
+              "rmse": 5.835060212476014,
+              "interval_95": [
+                5.835060212476014,
+                5.835060212476014
+              ]
+            },
+            "with_trust_layer": null
+          },
+          "caution_range": {
+            "nominal": 0.8,
+            "coverage": 0.9935395189003436,
+            "interval_95": [
+              0.9889813029546037,
+              0.9972459567151196
+            ],
+            "mean_width": 22.111289392726423
+          }
+        }
+      },
+      "drift +6 SD over 40": {
+        "detector": {
+          "detected": 0.9964285714285714,
+          "interval_95": [
+            0.9892857142857143,
+            1.0
+          ],
+          "median_delay": 15.0,
+          "named_first": 0.9175627240143369,
+          "named_first_interval_95": [
+            0.8785714285714286,
+            0.953405017921147
+          ]
+        },
+        "baseline": {
+          "detected": 0.3392857142857143,
+          "interval_95": [
+            0.29285714285714287,
+            0.3892857142857143
+          ],
+          "median_delay": 26.5,
+          "named_first": 0.9052631578947369,
+          "named_first_interval_95": [
+            0.80391698735569,
+            0.9883720930232558
+          ]
+        },
+        "answers": {
+          "TRUST": {
+            "cycles": 4020,
+            "share": 0.4836963061003489,
+            "without_trust_layer": {
+              "rmse": 4.900082841242121,
+              "interval_95": [
+                4.1304262014058395,
+                5.73117058880528
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 4.900082841242121,
+              "interval_95": [
+                4.1304262014058395,
+                5.73117058880528
+              ]
+            }
+          },
+          "CAUTION": {
+            "cycles": 4201,
+            "share": 0.505474672121285,
+            "without_trust_layer": {
+              "rmse": 5.38990108712908,
+              "interval_95": [
+                4.542835004248137,
+                6.2929334161120485
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 4.170480406935743,
+              "interval_95": [
+                3.0876145171261506,
+                5.246035277606073
+              ]
+            }
+          },
+          "DONT_TRUST": {
+            "cycles": 90,
+            "share": 0.01082902177836602,
+            "without_trust_layer": {
+              "rmse": 4.160754484387714,
+              "interval_95": [
+                4.160754484387714,
+                4.160754484387714
+              ]
+            },
+            "with_trust_layer": null
+          },
+          "caution_range": {
+            "nominal": 0.8,
+            "coverage": 0.9954772673173055,
+            "interval_95": [
+              0.989363859344021,
+              0.9995143508854285
+            ],
+            "mean_width": 18.532185160575988
+          }
+        }
+      },
+      "drift -6 SD over 40": {
+        "detector": {
+          "detected": 1.0,
+          "interval_95": [
+            1.0,
+            1.0
+          ],
+          "median_delay": 14.0,
+          "named_first": 0.9285714285714286,
+          "named_first_interval_95": [
+            0.8785714285714286,
+            0.9714285714285714
+          ]
+        },
+        "baseline": {
+          "detected": 0.21428571428571427,
+          "interval_95": [
+            0.175,
+            0.2571428571428571
+          ],
+          "median_delay": null,
+          "named_first": 0.8666666666666667,
+          "named_first_interval_95": [
+            0.6923076923076923,
+            1.0
+          ]
+        },
+        "answers": {
+          "TRUST": {
+            "cycles": 3945,
+            "share": 0.47467212128504394,
+            "without_trust_layer": {
+              "rmse": 5.430880512371648,
+              "interval_95": [
+                4.52681765368269,
+                6.371399874073279
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 5.430880512371648,
+              "interval_95": [
+                4.52681765368269,
+                6.371399874073279
+              ]
+            }
+          },
+          "CAUTION": {
+            "cycles": 4285,
+            "share": 0.5155817591144267,
+            "without_trust_layer": {
+              "rmse": 7.141879784894369,
+              "interval_95": [
+                6.296472216333546,
+                8.026757943874422
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 4.260323792810549,
+              "interval_95": [
+                3.2703731910213594,
+                5.251614088814679
+              ]
+            }
+          },
+          "DONT_TRUST": {
+            "cycles": 81,
+            "share": 0.009746119600529419,
+            "without_trust_layer": {
+              "rmse": 7.425094682350416,
+              "interval_95": [
+                7.425094682350416,
+                7.425094682350416
+              ]
+            },
+            "with_trust_layer": null
+          },
+          "caution_range": {
+            "nominal": 0.8,
+            "coverage": 0.995565927654609,
+            "interval_95": [
+              0.9913281414155564,
+              0.999031963347384
+            ],
+            "mean_width": 19.731948938119494
+          }
+        }
+      },
+      "missing": {
+        "detector": {
+          "detected": 1.0,
+          "interval_95": [
+            1.0,
+            1.0
+          ],
+          "median_delay": 0.0,
+          "named_first": 1.0,
+          "named_first_interval_95": [
+            1.0,
+            1.0
+          ]
+        },
+        "baseline": {
+          "detected": 1.0,
+          "interval_95": [
+            1.0,
+            1.0
+          ],
+          "median_delay": 0.0,
+          "named_first": 1.0,
+          "named_first_interval_95": [
+            1.0,
+            1.0
+          ]
+        },
+        "answers": {
+          "TRUST": {
+            "cycles": 0,
+            "share": 0.0,
+            "without_trust_layer": null,
+            "with_trust_layer": null
+          },
+          "CAUTION": {
+            "cycles": 8218,
+            "share": 0.9888100108290218,
+            "without_trust_layer": {
+              "rmse": 6.378684687240009,
+              "interval_95": [
+                5.5569157930101385,
+                7.252580379644343
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 4.49795118233667,
+              "interval_95": [
+                3.627131399701093,
+                5.454714320397744
+              ]
+            }
+          },
+          "DONT_TRUST": {
+            "cycles": 93,
+            "share": 0.011189989170978222,
+            "without_trust_layer": {
+              "rmse": 7.034884569679352,
+              "interval_95": [
+                7.0348845696793525,
+                7.0348845696793525
+              ]
+            },
+            "with_trust_layer": null
+          },
+          "caution_range": {
+            "nominal": 0.8,
+            "coverage": 0.9861280116816744,
+            "interval_95": [
+              0.9774830786130178,
+              0.9935837853835068
+            ],
+            "mean_width": 21.71420154107113
+          }
+        }
+      }
+    },
+    "after_any_fault": {
+      "TRUST": {
+        "cycles": 13129,
+        "share": 0.22567337607645632,
+        "without_trust_layer": {
+          "rmse": 5.558375718543615,
+          "interval_95": [
+            4.625814607522242,
+            6.501878242281631
+          ]
+        },
+        "with_trust_layer": {
+          "rmse": 5.558375718543615,
+          "interval_95": [
+            4.625814607522242,
+            6.501878242281631
+          ]
+        }
+      },
+      "CAUTION": {
+        "cycles": 44426,
+        "share": 0.7636351135328394,
+        "without_trust_layer": {
+          "rmse": 6.242055725975296,
+          "interval_95": [
+            5.504232604989636,
+            7.088546705788781
+          ]
+        },
+        "with_trust_layer": {
+          "rmse": 4.326350934204312,
+          "interval_95": [
+            3.4417625693763463,
+            5.306768717090959
+          ]
+        }
+      },
+      "DONT_TRUST": {
+        "cycles": 622,
+        "share": 0.01069151039070423,
+        "without_trust_layer": {
+          "rmse": 5.655304041650699,
+          "interval_95": [
+            5.655304041650699,
+            5.655304041650699
+          ]
+        },
+        "with_trust_layer": null
+      },
+      "caution_range": {
+        "nominal": 0.8,
+        "coverage": 0.9916940530320083,
+        "interval_95": [
+          0.9861611065707222,
+          0.996208269426051
+        ],
+        "mean_width": 20.745993839025196
+      }
+    }
+  },
+  "evaluation": {
+    "headline": {
+      "detector": {
+        "detected": 0.8434065934065932,
+        "interval_95": [
+          0.8305860805860805,
+          0.8589743589743588
+        ]
+      },
+      "baseline": {
+        "detected": 0.49157509157509155,
+        "interval_95": [
+          0.46684981684981686,
+          0.5293040293040293
+        ]
+      },
+      "gain": {
+        "detected": 0.35183150183150197,
+        "interval_95": [
+          0.31007326007326014,
+          0.38296703296703305
+        ]
+      }
+    },
+    "use_detector": true,
+    "engines": 30,
+    "false_alarms": {
+      "detector": {
+        "cycles": 0.00635039223010833,
+        "interval_95": [
+          0.0014684085771757515,
+          0.012437103921611148
+        ],
+        "engines": 0.2,
+        "by_third_of_life": {
+          "first": 0.0,
+          "last": 0.015355086372360844,
+          "middle": 0.0009643201542912247
+        },
+        "by_cycles_left": {
+          "20 to 39": 0.008333333333333333,
+          "40 to 79": 0.0,
+          "80 or more": 0.0006770480704129993,
+          "under 20": 0.045
+        }
+      },
+      "baseline": {
+        "cycles": 0.007097497198356369,
+        "interval_95": [
+          0.0033875232387148933,
+          0.011272303274360948
+        ],
+        "engines": 0.43333333333333335,
+        "by_third_of_life": {
+          "first": 0.017558528428093644,
+          "last": 0.00527831094049904,
+          "middle": 0.0028929604628736743
+        },
+        "by_cycles_left": {
+          "20 to 39": 0.0,
+          "40 to 79": 0.0008333333333333334,
+          "80 or more": 0.00914014895057549,
+          "under 20": 0.016666666666666666
+        }
+      }
+    },
+    "clean_answers": {
+      "TRUST": {
+        "cycles": 5320,
+        "share": 0.9936496077698916,
+        "without_trust_layer": {
+          "rmse": 12.165844949741816,
+          "interval_95": [
+            10.681046279782628,
+            13.580800132606862
+          ]
+        },
+        "with_trust_layer": {
+          "rmse": 12.165844949741816,
+          "interval_95": [
+            10.681046279782628,
+            13.580800132606862
+          ]
+        }
+      },
+      "CAUTION": {
+        "cycles": 29,
+        "share": 0.005416511019798282,
+        "without_trust_layer": {
+          "rmse": 4.020160117469898,
+          "interval_95": [
+            2.5072454474039856,
+            6.133606551474703
+          ]
+        },
+        "with_trust_layer": {
+          "rmse": 4.429191441477552,
+          "interval_95": [
+            2.978835792543981,
+            5.922563426174276
+          ]
+        }
+      },
+      "DONT_TRUST": {
+        "cycles": 5,
+        "share": 0.0009338812103100486,
+        "without_trust_layer": {
+          "rmse": 3.2536869281117946,
+          "interval_95": [
+            2.8627902998708876,
+            3.764683799983957
+          ]
+        },
+        "with_trust_layer": null
+      },
+      "caution_range": {
+        "nominal": 0.8,
+        "coverage": 1.0,
+        "interval_95": [
+          1.0,
+          1.0
+        ],
+        "mean_width": 15.65227384399191
+      }
+    },
+    "clean_range": {
+      "nominal": 0.8,
+      "coverage": 0.8683866143204337,
+      "by_cycles_left": {
+        "20 to 39": 0.865,
+        "40 to 79": 0.7925,
+        "80 or more": 0.8761002031144212,
+        "under 20": 0.9865546218487395
+      }
+    },
+    "faults": {
+      "frozen": {
+        "detector": {
+          "detected": 1.0,
+          "interval_95": [
+            1.0,
+            1.0
+          ],
+          "median_delay": 3.0,
+          "named_first": 0.9761904761904762,
+          "named_first_interval_95": [
+            0.9380952380952381,
+            1.0
+          ]
+        },
+        "baseline": {
+          "detected": 0.05476190476190476,
+          "interval_95": [
+            0.009523809523809525,
+            0.12380952380952381
+          ],
+          "median_delay": null,
+          "named_first": 0.0,
+          "named_first_interval_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "answers": {
+          "TRUST": {
+            "cycles": 1603,
+            "share": 0.12709109648775074,
+            "without_trust_layer": {
+              "rmse": 6.232766163996236,
+              "interval_95": [
+                5.295880161561496,
+                7.175358669248614
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 6.232766163996236,
+              "interval_95": [
+                5.295880161561496,
+                7.175358669248614
+              ]
+            }
+          },
+          "CAUTION": {
+            "cycles": 10787,
+            "share": 0.8552287322603663,
+            "without_trust_layer": {
+              "rmse": 5.978713098929209,
+              "interval_95": [
+                5.5250765592378945,
+                6.417835677717831
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 4.021748606628337,
+              "interval_95": [
+                3.5297741702431242,
+                4.484671504731992
+              ]
+            }
+          },
+          "DONT_TRUST": {
+            "cycles": 223,
+            "share": 0.017680171251882978,
+            "without_trust_layer": {
+              "rmse": 8.573045883746161,
+              "interval_95": [
+                5.84156948827958,
+                9.471605786937003
+              ]
+            },
+            "with_trust_layer": null
+          },
+          "caution_range": {
+            "nominal": 0.8,
+            "coverage": 0.9614350607212385,
+            "interval_95": [
+              0.93929935562143,
+              0.9796844386867787
+            ],
+            "mean_width": 16.658478133219685
+          }
+        }
+      },
+      "noise 3 SD": {
+        "detector": {
+          "detected": 0.9833333333333333,
+          "interval_95": [
+            0.9714285714285714,
+            0.9928571428571429
+          ],
+          "median_delay": 5.0,
+          "named_first": 0.9661016949152542,
+          "named_first_interval_95": [
+            0.9130434782608695,
+            1.0
+          ]
+        },
+        "baseline": {
+          "detected": 0.7214285714285714,
+          "interval_95": [
+            0.6857142857142857,
+            0.7595238095238095
+          ],
+          "median_delay": 9.0,
+          "named_first": 0.966996699669967,
+          "named_first_interval_95": [
+            0.921875,
+            0.9967105263157895
+          ]
+        },
+        "answers": {
+          "TRUST": {
+            "cycles": 3490,
+            "share": 0.27669864425592644,
+            "without_trust_layer": {
+              "rmse": 5.361983975640082,
+              "interval_95": [
+                4.7272513496563695,
+                5.99404677031901
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 5.361983975640082,
+              "interval_95": [
+                4.7272513496563695,
+                5.99404677031901
+              ]
+            }
+          },
+          "CAUTION": {
+            "cycles": 8907,
+            "share": 0.7061761674462855,
+            "without_trust_layer": {
+              "rmse": 4.360247992281295,
+              "interval_95": [
+                3.8975315670868484,
+                4.823492358519362
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 3.9426804784608964,
+              "interval_95": [
+                3.455404875825262,
+                4.400714470378384
+              ]
+            }
+          },
+          "DONT_TRUST": {
+            "cycles": 216,
+            "share": 0.017125188297787995,
+            "without_trust_layer": {
+              "rmse": 4.65339218350832,
+              "interval_95": [
+                1.1152110307641465,
+                5.259755315260843
+              ]
+            },
+            "with_trust_layer": null
+          },
+          "caution_range": {
+            "nominal": 0.8,
+            "coverage": 0.9705849331986078,
+            "interval_95": [
+              0.9504764100639198,
+              0.9862874639712711
+            ],
+            "mean_width": 14.94014187979208
+          }
+        }
+      },
+      "offset +4 SD": {
+        "detector": {
+          "detected": 1.0,
+          "interval_95": [
+            1.0,
+            1.0
+          ],
+          "median_delay": 3.0,
+          "named_first": 0.9785714285714285,
+          "named_first_interval_95": [
+            0.9452380952380952,
+            1.0
+          ]
+        },
+        "baseline": {
+          "detected": 0.4738095238095238,
+          "interval_95": [
+            0.44761904761904764,
+            0.5119047619047619
+          ],
+          "median_delay": 24.0,
+          "named_first": 0.9447236180904522,
+          "named_first_interval_95": [
+            0.8779198777571087,
+            0.9947089947089947
+          ]
+        },
+        "answers": {
+          "TRUST": {
+            "cycles": 1309,
+            "share": 0.10378181241576151,
+            "without_trust_layer": {
+              "rmse": 7.278157963010663,
+              "interval_95": [
+                6.359765852537338,
+                8.130080569636236
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 7.278157963010663,
+              "interval_95": [
+                6.359765852537338,
+                8.130080569636236
+              ]
+            }
+          },
+          "CAUTION": {
+            "cycles": 11078,
+            "share": 0.8783001664948862,
+            "without_trust_layer": {
+              "rmse": 5.38496796579691,
+              "interval_95": [
+                4.9374829436663745,
+                5.842180679286758
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 4.074015016487986,
+              "interval_95": [
+                3.5735702758960084,
+                4.550348402522399
+              ]
+            }
+          },
+          "DONT_TRUST": {
+            "cycles": 226,
+            "share": 0.017918021089352254,
+            "without_trust_layer": {
+              "rmse": 4.968719160067099,
+              "interval_95": [
+                2.649669791992412,
+                5.363157465145234
+              ]
+            },
+            "with_trust_layer": null
+          },
+          "caution_range": {
+            "nominal": 0.8,
+            "coverage": 0.9739122585304206,
+            "interval_95": [
+              0.9572855648932822,
+              0.98667932301463
+            ],
+            "mean_width": 16.55000988975179
+          }
+        }
+      },
+      "offset -4 SD": {
+        "detector": {
+          "detected": 1.0,
+          "interval_95": [
+            1.0,
+            1.0
+          ],
+          "median_delay": 3.0,
+          "named_first": 0.9571428571428572,
+          "named_first_interval_95": [
+            0.9,
+            1.0
+          ]
+        },
+        "baseline": {
+          "detected": 0.4380952380952381,
+          "interval_95": [
+            0.3904761904761905,
+            0.49523809523809526
+          ],
+          "median_delay": 27.0,
+          "named_first": 0.907608695652174,
+          "named_first_interval_95": [
+            0.8190954773869347,
+            0.9781420765027322
+          ]
+        },
+        "answers": {
+          "TRUST": {
+            "cycles": 1393,
+            "share": 0.11044160786490129,
+            "without_trust_layer": {
+              "rmse": 8.089251632499886,
+              "interval_95": [
+                7.000142915648099,
+                9.096273442950162
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 8.089251632499886,
+              "interval_95": [
+                7.000142915648099,
+                9.096273442950162
+              ]
+            }
+          },
+          "CAUTION": {
+            "cycles": 10993,
+            "share": 0.87156108776659,
+            "without_trust_layer": {
+              "rmse": 7.285841828780386,
+              "interval_95": [
+                6.851190224044662,
+                7.710678908871142
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 4.086196400796134,
+              "interval_95": [
+                3.580423859051571,
+                4.55629019725628
+              ]
+            }
+          },
+          "DONT_TRUST": {
+            "cycles": 227,
+            "share": 0.01799730436850868,
+            "without_trust_layer": {
+              "rmse": 7.773939482791718,
+              "interval_95": [
+                5.247284202432599,
+                8.019169968255312
+              ]
+            },
+            "with_trust_layer": null
+          },
+          "caution_range": {
+            "nominal": 0.8,
+            "coverage": 0.967251887564814,
+            "interval_95": [
+              0.9475669154685061,
+              0.9832665339510465
+            ],
+            "mean_width": 18.12150952591474
+          }
+        }
+      },
+      "drift +6 SD over 40": {
+        "detector": {
+          "detected": 0.9928571428571429,
+          "interval_95": [
+            0.9809523809523809,
+            1.0
+          ],
+          "median_delay": 14.0,
+          "named_first": 0.86810551558753,
+          "named_first_interval_95": [
+            0.7971014492753623,
+            0.9234449760765551
+          ]
+        },
+        "baseline": {
+          "detected": 0.3523809523809524,
+          "interval_95": [
+            0.3119047619047619,
+            0.4023809523809524
+          ],
+          "median_delay": 27.0,
+          "named_first": 0.8783783783783784,
+          "named_first_interval_95": [
+            0.7333333333333333,
+            0.9857142857142858
+          ]
+        },
+        "answers": {
+          "TRUST": {
+            "cycles": 5931,
+            "share": 0.4702291286767621,
+            "without_trust_layer": {
+              "rmse": 5.538565014897979,
+              "interval_95": [
+                4.833864212321922,
+                6.242752447005635
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 5.538565014897979,
+              "interval_95": [
+                4.833864212321922,
+                6.242752447005635
+              ]
+            }
+          },
+          "CAUTION": {
+            "cycles": 6447,
+            "share": 0.5111393007214778,
+            "without_trust_layer": {
+              "rmse": 4.701948342630879,
+              "interval_95": [
+                4.195731179580284,
+                5.258785663255398
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 3.295034025793569,
+              "interval_95": [
+                2.6431377087282426,
+                3.9640633585100487
+              ]
+            }
+          },
+          "DONT_TRUST": {
+            "cycles": 235,
+            "share": 0.01863157060176009,
+            "without_trust_layer": {
+              "rmse": 5.278066301946019,
+              "interval_95": [
+                3.349304713245942,
+                6.024392380795374
+              ]
+            },
+            "with_trust_layer": null
+          },
+          "caution_range": {
+            "nominal": 0.8,
+            "coverage": 0.9837133550488599,
+            "interval_95": [
+              0.9660960912162967,
+              0.9945899423296717
+            ],
+            "mean_width": 14.524711079423536
+          }
+        }
+      },
+      "drift -6 SD over 40": {
+        "detector": {
+          "detected": 0.9976190476190476,
+          "interval_95": [
+            0.9928571428571429,
+            1.0
+          ],
+          "median_delay": 14.0,
+          "named_first": 0.9069212410501193,
+          "named_first_interval_95": [
+            0.8238095238095238,
+            0.9665091754119515
+          ]
+        },
+        "baseline": {
+          "detected": 0.23095238095238096,
+          "interval_95": [
+            0.18327380952380953,
+            0.29523809523809524
+          ],
+          "median_delay": 35.0,
+          "named_first": 0.8041237113402062,
+          "named_first_interval_95": [
+            0.6444350282485876,
+            0.9534883720930233
+          ]
+        },
+        "answers": {
+          "TRUST": {
+            "cycles": 5844,
+            "share": 0.463331483390153,
+            "without_trust_layer": {
+              "rmse": 5.8950465020135425,
+              "interval_95": [
+                5.184852511890739,
+                6.602840181896942
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 5.8950465020135425,
+              "interval_95": [
+                5.184852511890739,
+                6.602840181896942
+              ]
+            }
+          },
+          "CAUTION": {
+            "cycles": 6552,
+            "share": 0.5194640450329026,
+            "without_trust_layer": {
+              "rmse": 6.569827720857154,
+              "interval_95": [
+                5.981496581789909,
+                7.1966970412739775
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 3.2558560751374404,
+              "interval_95": [
+                2.667648967248361,
+                3.8958402505541208
+              ]
+            }
+          },
+          "DONT_TRUST": {
+            "cycles": 217,
+            "share": 0.017204471576944422,
+            "without_trust_layer": {
+              "rmse": 8.108317736160343,
+              "interval_95": [
+                6.921693070540871,
+                8.671771914813775
+              ]
+            },
+            "with_trust_layer": null
+          },
+          "caution_range": {
+            "nominal": 0.8,
+            "coverage": 0.9806166056166056,
+            "interval_95": [
+              0.9600744138122007,
+              0.9938342732680187
+            ],
+            "mean_width": 15.69867436904707
+          }
+        }
+      },
+      "missing": {
+        "detector": {
+          "detected": 1.0,
+          "interval_95": [
+            1.0,
+            1.0
+          ],
+          "median_delay": 0.0,
+          "named_first": 1.0,
+          "named_first_interval_95": [
+            1.0,
+            1.0
+          ]
+        },
+        "baseline": {
+          "detected": 1.0,
+          "interval_95": [
+            1.0,
+            1.0
+          ],
+          "median_delay": 0.0,
+          "named_first": 1.0,
+          "named_first_interval_95": [
+            1.0,
+            1.0
+          ]
+        },
+        "answers": {
+          "TRUST": {
+            "cycles": 0,
+            "share": 0.0,
+            "without_trust_layer": null,
+            "with_trust_layer": null
+          },
+          "CAUTION": {
+            "cycles": 12387,
+            "share": 0.9820819789106477,
+            "without_trust_layer": {
+              "rmse": 6.012762716311513,
+              "interval_95": [
+                5.545444471222,
+                6.449367202027259
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 4.370522573138617,
+              "interval_95": [
+                3.8489964339203033,
+                4.8765063101061035
+              ]
+            }
+          },
+          "DONT_TRUST": {
+            "cycles": 226,
+            "share": 0.017918021089352254,
+            "without_trust_layer": {
+              "rmse": 8.521836824591164,
+              "interval_95": [
+                5.84156948827958,
+                9.471605786937003
+              ]
+            },
+            "with_trust_layer": null
+          },
+          "caution_range": {
+            "nominal": 0.8,
+            "coverage": 0.9539840155001211,
+            "interval_95": [
+              0.927353154776287,
+              0.9762487590296821
+            ],
+            "mean_width": 17.07926309289419
+          }
+        }
+      },
+      "noise 2 SD": {
+        "detector": {
+          "detected": 0.7285714285714285,
+          "interval_95": [
+            0.6785714285714286,
+            0.7785714285714286
+          ],
+          "median_delay": 11.0,
+          "named_first": 0.9248366013071896,
+          "named_first_interval_95": [
+            0.8419354838709677,
+            0.9927065332336025
+          ]
+        },
+        "baseline": {
+          "detected": 0.42857142857142855,
+          "interval_95": [
+            0.37857142857142856,
+            0.48333333333333334
+          ],
+          "median_delay": 23.0,
+          "named_first": 0.9,
+          "named_first_interval_95": [
+            0.7828564213564213,
+            0.9877319317671704
+          ]
+        },
+        "answers": {
+          "TRUST": {
+            "cycles": 8399,
+            "share": 0.6659002616348212,
+            "without_trust_layer": {
+              "rmse": 4.652195836771504,
+              "interval_95": [
+                4.117473279269749,
+                5.165284839356613
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 4.652195836771504,
+              "interval_95": [
+                4.117473279269749,
+                5.165284839356613
+              ]
+            }
+          },
+          "CAUTION": {
+            "cycles": 4068,
+            "share": 0.32252437960834063,
+            "without_trust_layer": {
+              "rmse": 3.887832278653022,
+              "interval_95": [
+                3.4301638909714245,
+                4.346775729802576
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 3.8980877053518537,
+              "interval_95": [
+                3.391376934968671,
+                4.385478936729087
+              ]
+            }
+          },
+          "DONT_TRUST": {
+            "cycles": 146,
+            "share": 0.011575358756838183,
+            "without_trust_layer": {
+              "rmse": 3.984835674388133,
+              "interval_95": [
+                0.8711111930660775,
+                4.682446898486279
+              ]
+            },
+            "with_trust_layer": null
+          },
+          "caution_range": {
+            "nominal": 0.8,
+            "coverage": 0.9727138643067846,
+            "interval_95": [
+              0.9525978764913265,
+              0.988358918502948
+            ],
+            "mean_width": 14.260256727249025
+          }
+        }
+      },
+      "noise 5 SD": {
+        "detector": {
+          "detected": 1.0,
+          "interval_95": [
+            1.0,
+            1.0
+          ],
+          "median_delay": 2.0,
+          "named_first": 0.969047619047619,
+          "named_first_interval_95": [
+            0.919047619047619,
+            1.0
+          ]
+        },
+        "baseline": {
+          "detected": 0.9166666666666666,
+          "interval_95": [
+            0.888095238095238,
+            0.9428571428571428
+          ],
+          "median_delay": 2.0,
+          "named_first": 0.9896103896103896,
+          "named_first_interval_95": [
+            0.9717205430259985,
+            1.0
+          ]
+        },
+        "answers": {
+          "TRUST": {
+            "cycles": 994,
+            "share": 0.07880757948148735,
+            "without_trust_layer": {
+              "rmse": 6.325737768477622,
+              "interval_95": [
+                5.356789494270857,
+                7.333876228142566
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 6.325737768477622,
+              "interval_95": [
+                5.356789494270857,
+                7.333876228142566
+              ]
+            }
+          },
+          "CAUTION": {
+            "cycles": 11393,
+            "share": 0.9032743994291604,
+            "without_trust_layer": {
+              "rmse": 4.949895713616813,
+              "interval_95": [
+                4.5043768710386125,
+                5.380529738915116
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 4.172129691287663,
+              "interval_95": [
+                3.667638645142567,
+                4.651047277668218
+              ]
+            }
+          },
+          "DONT_TRUST": {
+            "cycles": 226,
+            "share": 0.017918021089352254,
+            "without_trust_layer": {
+              "rmse": 5.715135514025747,
+              "interval_95": [
+                2.014593222982913,
+                6.025775710518692
+              ]
+            },
+            "with_trust_layer": null
+          },
+          "caution_range": {
+            "nominal": 0.8,
+            "coverage": 0.9669095058369174,
+            "interval_95": [
+              0.9453170260143625,
+              0.9843341876265992
+            ],
+            "mean_width": 15.894600608754642
+          }
+        }
+      },
+      "offset +3 SD": {
+        "detector": {
+          "detected": 1.0,
+          "interval_95": [
+            1.0,
+            1.0
+          ],
+          "median_delay": 5.0,
+          "named_first": 0.9547619047619048,
+          "named_first_interval_95": [
+            0.9023809523809524,
+            0.9904761904761905
+          ]
+        },
+        "baseline": {
+          "detected": 0.4119047619047619,
+          "interval_95": [
+            0.3761904761904762,
+            0.45714285714285713
+          ],
+          "median_delay": 27.5,
+          "named_first": 0.9248554913294798,
+          "named_first_interval_95": [
+            0.8290155440414507,
+            0.9936718812196481
+          ]
+        },
+        "answers": {
+          "TRUST": {
+            "cycles": 2141,
+            "share": 0.16974550067390787,
+            "without_trust_layer": {
+              "rmse": 6.8696305956379256,
+              "interval_95": [
+                6.043893002753326,
+                7.654456715277335
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 6.8696305956379256,
+              "interval_95": [
+                6.043893002753326,
+                7.654456715277335
+              ]
+            }
+          },
+          "CAUTION": {
+            "cycles": 10245,
+            "share": 0.8122571949575834,
+            "without_trust_layer": {
+              "rmse": 5.0474202667906996,
+              "interval_95": [
+                4.613018196157229,
+                5.503219242744427
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 3.880255659926204,
+              "interval_95": [
+                3.3847450657919707,
+                4.352132010034576
+              ]
+            }
+          },
+          "DONT_TRUST": {
+            "cycles": 227,
+            "share": 0.01799730436850868,
+            "without_trust_layer": {
+              "rmse": 4.652494958255848,
+              "interval_95": [
+                2.49210432729738,
+                4.977276174807377
+              ]
+            },
+            "with_trust_layer": null
+          },
+          "caution_range": {
+            "nominal": 0.8,
+            "coverage": 0.9758906783796975,
+            "interval_95": [
+              0.959532841382752,
+              0.9879461846714462
+            ],
+            "mean_width": 15.909165416469982
+          }
+        }
+      },
+      "offset -3 SD": {
+        "detector": {
+          "detected": 1.0,
+          "interval_95": [
+            1.0,
+            1.0
+          ],
+          "median_delay": 5.0,
+          "named_first": 0.9404761904761905,
+          "named_first_interval_95": [
+            0.8809523809523809,
+            0.9857142857142858
+          ]
+        },
+        "baseline": {
+          "detected": 0.319047619047619,
+          "interval_95": [
+            0.27380952380952384,
+            0.37857142857142856
+          ],
+          "median_delay": 36.0,
+          "named_first": 0.8656716417910447,
+          "named_first_interval_95": [
+            0.7435897435897436,
+            0.9685100885826772
+          ]
+        },
+        "answers": {
+          "TRUST": {
+            "cycles": 2137,
+            "share": 0.16942836755728216,
+            "without_trust_layer": {
+              "rmse": 7.678234011178188,
+              "interval_95": [
+                6.677010922379748,
+                8.658264737913736
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 7.678234011178188,
+              "interval_95": [
+                6.677010922379748,
+                8.658264737913736
+              ]
+            }
+          },
+          "CAUTION": {
+            "cycles": 10251,
+            "share": 0.812732894632522,
+            "without_trust_layer": {
+              "rmse": 6.726360824040264,
+              "interval_95": [
+                6.299656848913601,
+                7.145914348746505
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 3.9105927059609615,
+              "interval_95": [
+                3.4309855579556414,
+                4.368796867112461
+              ]
+            }
+          },
+          "DONT_TRUST": {
+            "cycles": 225,
+            "share": 0.01783873781019583,
+            "without_trust_layer": {
+              "rmse": 6.922776291737533,
+              "interval_95": [
+                4.432828639292031,
+                7.150418056547766
+              ]
+            },
+            "with_trust_layer": null
+          },
+          "caution_range": {
+            "nominal": 0.8,
+            "coverage": 0.9689786362306116,
+            "interval_95": [
+              0.9503524450784976,
+              0.9840416316621768
+            ],
+            "mean_width": 17.218285431783183
+          }
+        }
+      },
+      "offset +6 SD": {
+        "detector": {
+          "detected": 1.0,
+          "interval_95": [
+            1.0,
+            1.0
+          ],
+          "median_delay": 1.0,
+          "named_first": 0.9904761904761905,
+          "named_first_interval_95": [
+            0.9714285714285714,
+            1.0
+          ]
+        },
+        "baseline": {
+          "detected": 0.6428571428571429,
+          "interval_95": [
+            0.6095238095238096,
+            0.6761904761904762
+          ],
+          "median_delay": 1.0,
+          "named_first": 0.9703703703703703,
+          "named_first_interval_95": [
+            0.9283154121863799,
+            0.9962825278810409
+          ]
+        },
+        "answers": {
+          "TRUST": {
+            "cycles": 379,
+            "share": 0.03004836280028542,
+            "without_trust_layer": {
+              "rmse": 7.569891231758873,
+              "interval_95": [
+                6.459886658707888,
+                8.658624524390222
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 7.569891231758873,
+              "interval_95": [
+                6.459886658707888,
+                8.658624524390222
+              ]
+            }
+          },
+          "CAUTION": {
+            "cycles": 12008,
+            "share": 0.9520336161103623,
+            "without_trust_layer": {
+              "rmse": 5.788784639133664,
+              "interval_95": [
+                5.32940444426893,
+                6.2456131699377435
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 4.272143441049435,
+              "interval_95": [
+                3.7601984550637564,
+                4.760566516722231
+              ]
+            }
+          },
+          "DONT_TRUST": {
+            "cycles": 226,
+            "share": 0.017918021089352254,
+            "without_trust_layer": {
+              "rmse": 5.235115289618219,
+              "interval_95": [
+                3.1023614432872315,
+                5.702004217207019
+              ]
+            },
+            "with_trust_layer": null
+          },
+          "caution_range": {
+            "nominal": 0.8,
+            "coverage": 0.9711858760826116,
+            "interval_95": [
+              0.9533200874938536,
+              0.9850838637579153
+            ],
+            "mean_width": 17.28625376964303
+          }
+        }
+      },
+      "offset -6 SD": {
+        "detector": {
+          "detected": 1.0,
+          "interval_95": [
+            1.0,
+            1.0
+          ],
+          "median_delay": 1.0,
+          "named_first": 0.9904761904761905,
+          "named_first_interval_95": [
+            0.9738095238095238,
+            1.0
+          ]
+        },
+        "baseline": {
+          "detected": 0.7904761904761904,
+          "interval_95": [
+            0.7619047619047619,
+            0.8214285714285714
+          ],
+          "median_delay": 1.0,
+          "named_first": 0.9789156626506024,
+          "named_first_interval_95": [
+            0.9507174546837369,
+            0.9969604863221885
+          ]
+        },
+        "answers": {
+          "TRUST": {
+            "cycles": 428,
+            "share": 0.03393324347895029,
+            "without_trust_layer": {
+              "rmse": 8.00216900923848,
+              "interval_95": [
+                6.847580106352364,
+                9.1138002905679
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 8.00216900923848,
+              "interval_95": [
+                6.847580106352364,
+                9.1138002905679
+              ]
+            }
+          },
+          "CAUTION": {
+            "cycles": 11959,
+            "share": 0.9481487354316974,
+            "without_trust_layer": {
+              "rmse": 7.792270291748874,
+              "interval_95": [
+                7.336455952793122,
+                8.238951478159825
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 4.2877794164567105,
+              "interval_95": [
+                3.766298366834922,
+                4.784878693654876
+              ]
+            }
+          },
+          "DONT_TRUST": {
+            "cycles": 226,
+            "share": 0.017918021089352254,
+            "without_trust_layer": {
+              "rmse": 8.34158557692434,
+              "interval_95": [
+                6.341140521139476,
+                8.663290222453135
+              ]
+            },
+            "with_trust_layer": null
+          },
+          "caution_range": {
+            "nominal": 0.8,
+            "coverage": 0.9640438163726064,
+            "interval_95": [
+              0.9419686756759789,
+              0.981946071563016
+            ],
+            "mean_width": 19.08615715066477
+          }
+        }
+      },
+      "drift +5 SD over 25": {
+        "detector": {
+          "detected": 1.0,
+          "interval_95": [
+            1.0,
+            1.0
+          ],
+          "median_delay": 12.0,
+          "named_first": 0.8785714285714286,
+          "named_first_interval_95": [
+            0.8142857142857143,
+            0.9285714285714286
+          ]
+        },
+        "baseline": {
+          "detected": 0.430952380952381,
+          "interval_95": [
+            0.4,
+            0.4714285714285714
+          ],
+          "median_delay": 25.0,
+          "named_first": 0.9171270718232044,
+          "named_first_interval_95": [
+            0.8147962032384143,
+            0.9885057471264368
+          ]
+        },
+        "answers": {
+          "TRUST": {
+            "cycles": 5110,
+            "share": 0.4051375564893364,
+            "without_trust_layer": {
+              "rmse": 5.838325553912788,
+              "interval_95": [
+                5.084065688373215,
+                6.590493217716337
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 5.838325553912788,
+              "interval_95": [
+                5.084065688373215,
+                6.590493217716337
+              ]
+            }
+          },
+          "CAUTION": {
+            "cycles": 7264,
+            "share": 0.5759137397922778,
+            "without_trust_layer": {
+              "rmse": 4.840580394172874,
+              "interval_95": [
+                4.368434584921578,
+                5.3618354634538665
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 3.325776251096691,
+              "interval_95": [
+                2.7229493740212307,
+                3.9504450629173826
+              ]
+            }
+          },
+          "DONT_TRUST": {
+            "cycles": 239,
+            "share": 0.018948703718385793,
+            "without_trust_layer": {
+              "rmse": 5.477890040503394,
+              "interval_95": [
+                3.491414359196676,
+                6.134714340715036
+              ]
+            },
+            "with_trust_layer": null
+          },
+          "caution_range": {
+            "nominal": 0.8,
+            "coverage": 0.9836178414096917,
+            "interval_95": [
+              0.9683436853607802,
+              0.9932507816197619
+            ],
+            "mean_width": 14.871325282413514
+          }
+        }
+      },
+      "drift -5 SD over 25": {
+        "detector": {
+          "detected": 1.0,
+          "interval_95": [
+            1.0,
+            1.0
+          ],
+          "median_delay": 12.0,
+          "named_first": 0.9142857142857143,
+          "named_first_interval_95": [
+            0.8380952380952381,
+            0.9714285714285714
+          ]
+        },
+        "baseline": {
+          "detected": 0.3261904761904762,
+          "interval_95": [
+            0.2761904761904762,
+            0.3880952380952381
+          ],
+          "median_delay": 31.0,
+          "named_first": 0.8613138686131386,
+          "named_first_interval_95": [
+            0.7272595137420719,
+            0.9699248120300752
+          ]
+        },
+        "answers": {
+          "TRUST": {
+            "cycles": 5003,
+            "share": 0.39665424561959883,
+            "without_trust_layer": {
+              "rmse": 6.174570967544118,
+              "interval_95": [
+                5.400068064005425,
+                6.962778396225984
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 6.174570967544118,
+              "interval_95": [
+                5.400068064005425,
+                6.962778396225984
+              ]
+            }
+          },
+          "CAUTION": {
+            "cycles": 7389,
+            "share": 0.585824149686831,
+            "without_trust_layer": {
+              "rmse": 7.018941326914632,
+              "interval_95": [
+                6.468511345631805,
+                7.606414487374861
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 3.312231665752189,
+              "interval_95": [
+                2.7770371379404186,
+                3.8857648935716065
+              ]
+            }
+          },
+          "DONT_TRUST": {
+            "cycles": 221,
+            "share": 0.017521604693570125,
+            "without_trust_layer": {
+              "rmse": 8.508980177164661,
+              "interval_95": [
+                7.711366507126503,
+                8.976538580070505
+              ]
+            },
+            "with_trust_layer": null
+          },
+          "caution_range": {
+            "nominal": 0.8,
+            "coverage": 0.9813235891189607,
+            "interval_95": [
+              0.9631155288389641,
+              0.9932006853456331
+            ],
+            "mean_width": 16.425171793741786
+          }
+        }
+      },
+      "drift +5 SD over 60": {
+        "detector": {
+          "detected": 0.5190476190476191,
+          "interval_95": [
+            0.45714285714285713,
+            0.5857142857142857
+          ],
+          "median_delay": 19.0,
+          "named_first": 0.7339449541284404,
+          "named_first_interval_95": [
+            0.6239669421487604,
+            0.8341469542836132
+          ]
+        },
+        "baseline": {
+          "detected": 0.14523809523809525,
+          "interval_95": [
+            0.09523809523809523,
+            0.2119047619047619
+          ],
+          "median_delay": 33.0,
+          "named_first": 0.639344262295082,
+          "named_first_interval_95": [
+            0.39435552710200594,
+            0.9230769230769231
+          ]
+        },
+        "answers": {
+          "TRUST": {
+            "cycles": 8052,
+            "share": 0.6383889637675414,
+            "without_trust_layer": {
+              "rmse": 5.003828148415508,
+              "interval_95": [
+                4.387177809378424,
+                5.613705135186489
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 5.003828148415508,
+              "interval_95": [
+                4.387177809378424,
+                5.613705135186489
+              ]
+            }
+          },
+          "CAUTION": {
+            "cycles": 4366,
+            "share": 0.34615079679695554,
+            "without_trust_layer": {
+              "rmse": 4.027513613269457,
+              "interval_95": [
+                3.352010534287808,
+                4.765507430402408
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 3.1973571862623684,
+              "interval_95": [
+                2.427926964345492,
+                3.981690069236554
+              ]
+            }
+          },
+          "DONT_TRUST": {
+            "cycles": 195,
+            "share": 0.015460239435503053,
+            "without_trust_layer": {
+              "rmse": 4.443636137464143,
+              "interval_95": [
+                2.2438840918721503,
+                5.2779683209329376
+              ]
+            },
+            "with_trust_layer": null
+          },
+          "caution_range": {
+            "nominal": 0.8,
+            "coverage": 0.9830508474576272,
+            "interval_95": [
+              0.9614212880690297,
+              0.9963934109499393
+            ],
+            "mean_width": 13.261621652454306
+          }
+        }
+      },
+      "drift -5 SD over 60": {
+        "detector": {
+          "detected": 0.5166666666666667,
+          "interval_95": [
+            0.46190476190476193,
+            0.5738095238095238
+          ],
+          "median_delay": 19.0,
+          "named_first": 0.7926267281105991,
+          "named_first_interval_95": [
+            0.6559507748053349,
+            0.9183673469387755
+          ]
+        },
+        "baseline": {
+          "detected": 0.1,
+          "interval_95": [
+            0.05238095238095238,
+            0.16904761904761906
+          ],
+          "median_delay": null,
+          "named_first": 0.47619047619047616,
+          "named_first_interval_95": [
+            0.25859456635318706,
+            0.8518518518518519
+          ]
+        },
+        "answers": {
+          "TRUST": {
+            "cycles": 7997,
+            "share": 0.634028383413938,
+            "without_trust_layer": {
+              "rmse": 5.203004187261417,
+              "interval_95": [
+                4.618067408822239,
+                5.797613091462803
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 5.203004187261417,
+              "interval_95": [
+                4.618067408822239,
+                5.797613091462803
+              ]
+            }
+          },
+          "CAUTION": {
+            "cycles": 4414,
+            "share": 0.34995639419646396,
+            "without_trust_layer": {
+              "rmse": 5.028282852775189,
+              "interval_95": [
+                4.327263629350243,
+                5.791526191173622
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 3.22713591930464,
+              "interval_95": [
+                2.4821374013768085,
+                4.0247149254692935
+              ]
+            }
+          },
+          "DONT_TRUST": {
+            "cycles": 202,
+            "share": 0.016015222389598033,
+            "without_trust_layer": {
+              "rmse": 5.314894917422887,
+              "interval_95": [
+                2.5048987186322806,
+                5.792549644318033
+              ]
+            },
+            "with_trust_layer": null
+          },
+          "caution_range": {
+            "nominal": 0.8,
+            "coverage": 0.9773448119619392,
+            "interval_95": [
+              0.9498339377195739,
+              0.9948257231420733
+            ],
+            "mean_width": 13.716101683061908
+          }
+        }
+      },
+      "one reading in three missing": {
+        "detector": {
+          "detected": 1.0,
+          "interval_95": [
+            1.0,
+            1.0
+          ],
+          "median_delay": 0.0,
+          "named_first": 1.0,
+          "named_first_interval_95": [
+            1.0,
+            1.0
+          ]
+        },
+        "baseline": {
+          "detected": 1.0,
+          "interval_95": [
+            1.0,
+            1.0
+          ],
+          "median_delay": 0.0,
+          "named_first": 1.0,
+          "named_first_interval_95": [
+            1.0,
+            1.0
+          ]
+        },
+        "answers": {
+          "TRUST": {
+            "cycles": 2483,
+            "share": 0.19686038214540552,
+            "without_trust_layer": {
+              "rmse": 5.717191729256326,
+              "interval_95": [
+                4.830462200513657,
+                6.579672983874178
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 5.665811426662704,
+              "interval_95": [
+                4.773143295834271,
+                6.538968305466162
+              ]
+            }
+          },
+          "CAUTION": {
+            "cycles": 9903,
+            "share": 0.7851423134860858,
+            "without_trust_layer": {
+              "rmse": 3.8645044182008386,
+              "interval_95": [
+                3.3592942667477845,
+                4.352334430490299
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 3.915426463866084,
+              "interval_95": [
+                3.4439875379488663,
+                4.383850306705155
+              ]
+            }
+          },
+          "DONT_TRUST": {
+            "cycles": 227,
+            "share": 0.01799730436850868,
+            "without_trust_layer": {
+              "rmse": 3.2748727979434986,
+              "interval_95": [
+                0.8555694888549206,
+                3.6600014326670802
+              ]
+            },
+            "with_trust_layer": null
+          },
+          "caution_range": {
+            "nominal": 0.8,
+            "coverage": 0.966777744117944,
+            "interval_95": [
+              0.9453185877249399,
+              0.9839827884120577
+            ],
+            "mean_width": 14.258075423328261
+          }
+        }
+      },
+      "wrong scale": {
+        "detector": {
+          "detected": 0.9833333333333333,
+          "interval_95": [
+            0.969047619047619,
+            0.9952380952380953
+          ],
+          "median_delay": 4.0,
+          "named_first": 0.9515738498789347,
+          "named_first_interval_95": [
+            0.9112709832134293,
+            0.9830107372058582
+          ]
+        },
+        "baseline": {
+          "detected": 0.7690476190476191,
+          "interval_95": [
+            0.7404761904761905,
+            0.800059523809524
+          ],
+          "median_delay": 5.0,
+          "named_first": 0.9876160990712074,
+          "named_first_interval_95": [
+            0.9754601226993865,
+            0.9969135802469136
+          ]
+        },
+        "answers": {
+          "TRUST": {
+            "cycles": 2295,
+            "share": 0.18195512566399746,
+            "without_trust_layer": {
+              "rmse": 5.613138733037179,
+              "interval_95": [
+                4.913660092862318,
+                6.284354959792314
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 5.613138733037179,
+              "interval_95": [
+                4.913660092862318,
+                6.284354959792314
+              ]
+            }
+          },
+          "CAUTION": {
+            "cycles": 10106,
+            "share": 0.8012368191548402,
+            "without_trust_layer": {
+              "rmse": 3.6248426379946648,
+              "interval_95": [
+                3.1165907926270413,
+                4.177703824057667
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 3.8583774966733704,
+              "interval_95": [
+                3.3570402529674315,
+                4.333017745569855
+              ]
+            }
+          },
+          "DONT_TRUST": {
+            "cycles": 212,
+            "share": 0.016808055181162292,
+            "without_trust_layer": {
+              "rmse": 2.5564632084845784,
+              "interval_95": [
+                0.3973893233061482,
+                2.9268187866960234
+              ]
+            },
+            "with_trust_layer": null
+          },
+          "caution_range": {
+            "nominal": 0.8,
+            "coverage": 0.9805066297249159,
+            "interval_95": [
+              0.9622986423086561,
+              0.9923704885018202
+            ],
+            "mean_width": 14.936896954530354
+          }
+        }
+      },
+      "copies wear": {
+        "detector": {
+          "detected": 0.21666666666666667,
+          "interval_95": [
+            0.1523809523809524,
+            0.29285714285714287
+          ],
+          "median_delay": 27.0,
+          "named_first": 0.5934065934065934,
+          "named_first_interval_95": [
+            0.40999590163934424,
+            0.8260869565217391
+          ]
+        },
+        "baseline": {
+          "detected": 0.10952380952380952,
+          "interval_95": [
+            0.05714285714285714,
+            0.18095238095238095
+          ],
+          "median_delay": 34.0,
+          "named_first": 0.5217391304347826,
+          "named_first_interval_95": [
+            0.2799852941176471,
+            0.8684847198641769
+          ]
+        },
+        "answers": {
+          "TRUST": {
+            "cycles": 10235,
+            "share": 0.8114643621660191,
+            "without_trust_layer": {
+              "rmse": 4.375166407148806,
+              "interval_95": [
+                3.840164680770155,
+                4.874267546360914
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 4.375166407148806,
+              "interval_95": [
+                3.840164680770155,
+                4.874267546360914
+              ]
+            }
+          },
+          "CAUTION": {
+            "cycles": 2221,
+            "share": 0.17608816300642194,
+            "without_trust_layer": {
+              "rmse": 2.6850576770428103,
+              "interval_95": [
+                2.120773003114774,
+                3.3033151352274666
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 3.1304450499927587,
+              "interval_95": [
+                2.458428456906512,
+                3.8268003330294307
+              ]
+            }
+          },
+          "DONT_TRUST": {
+            "cycles": 157,
+            "share": 0.012447474827558869,
+            "without_trust_layer": {
+              "rmse": 2.752308190896892,
+              "interval_95": [
+                0.4282846977237998,
+                3.1742308296882387
+              ]
+            },
+            "with_trust_layer": null
+          },
+          "caution_range": {
+            "nominal": 0.8,
+            "coverage": 0.9887438090950023,
+            "interval_95": [
+              0.9735656194893023,
+              0.9974385683013484
+            ],
+            "mean_width": 11.58824993781748
+          }
+        }
+      },
+      "2 sensors offset 4 SD": {
+        "detector": {
+          "detected": 1.0,
+          "interval_95": [
+            1.0,
+            1.0
+          ],
+          "median_delay": 2.0,
+          "named_first": 0.9714285714285714,
+          "named_first_interval_95": [
+            0.9333333333333333,
+            1.0
+          ]
+        },
+        "baseline": {
+          "detected": 0.7,
+          "interval_95": [
+            0.65,
+            0.7452380952380953
+          ],
+          "median_delay": 3.0,
+          "named_first": 0.9727891156462585,
+          "named_first_interval_95": [
+            0.9337748344370861,
+            0.9966445758793293
+          ]
+        },
+        "answers": {
+          "TRUST": {
+            "cycles": 1033,
+            "share": 0.08189962736858797,
+            "without_trust_layer": {
+              "rmse": 8.46745286099467,
+              "interval_95": [
+                7.509294366649024,
+                9.371585599834638
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 8.46745286099467,
+              "interval_95": [
+                7.509294366649024,
+                9.371585599834638
+              ]
+            }
+          },
+          "CAUTION": {
+            "cycles": 10734,
+            "share": 0.8510267184650757,
+            "without_trust_layer": {
+              "rmse": 8.86277802407077,
+              "interval_95": [
+                8.181233634124256,
+                9.553406280201473
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 4.664127519361446,
+              "interval_95": [
+                4.185423672414724,
+                5.132647209948852
+              ]
+            }
+          },
+          "DONT_TRUST": {
+            "cycles": 846,
+            "share": 0.06707365416633632,
+            "without_trust_layer": {
+              "rmse": 7.481818227012038,
+              "interval_95": [
+                6.0133015253342155,
+                8.158283140613538
+              ]
+            },
+            "with_trust_layer": null
+          },
+          "caution_range": {
+            "nominal": 0.8,
+            "coverage": 0.9579839761505496,
+            "interval_95": [
+              0.9387190190048088,
+              0.9733513716966831
+            ],
+            "mean_width": 19.62457721310979
+          }
+        }
+      },
+      "4 sensors offset 4 SD": {
+        "detector": {
+          "detected": 1.0,
+          "interval_95": [
+            1.0,
+            1.0
+          ],
+          "median_delay": 1.0,
+          "named_first": 0.9738095238095238,
+          "named_first_interval_95": [
+            0.9452380952380952,
+            0.9952380952380953
+          ]
+        },
+        "baseline": {
+          "detected": 0.8833333333333333,
+          "interval_95": [
+            0.8476190476190476,
+            0.9166666666666666
+          ],
+          "median_delay": 1.0,
+          "named_first": 0.9946091644204852,
+          "named_first_interval_95": [
+            0.9836065573770492,
+            1.0
+          ]
+        },
+        "answers": {
+          "TRUST": {
+            "cycles": 592,
+            "share": 0.04693570126060414,
+            "without_trust_layer": {
+              "rmse": 10.449495805758179,
+              "interval_95": [
+                9.200818378387847,
+                11.684309749393126
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 10.449495805758179,
+              "interval_95": [
+                9.200818378387847,
+                11.684309749393126
+              ]
+            }
+          },
+          "CAUTION": {
+            "cycles": 1426,
+            "share": 0.11305795607706334,
+            "without_trust_layer": {
+              "rmse": 11.348042676910758,
+              "interval_95": [
+                10.258536257477624,
+                12.502953946106558
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 11.262938493777597,
+              "interval_95": [
+                9.820354170221673,
+                12.748642991303935
+              ]
+            }
+          },
+          "DONT_TRUST": {
+            "cycles": 10595,
+            "share": 0.8400063426623325,
+            "without_trust_layer": {
+              "rmse": 13.615316125890383,
+              "interval_95": [
+                12.78299792186179,
+                14.40315578283771
+              ]
+            },
+            "with_trust_layer": null
+          },
+          "caution_range": {
+            "nominal": 0.8,
+            "coverage": 0.7748948106591865,
+            "interval_95": [
+              0.7198721737820917,
+              0.8186790968984531
+            ],
+            "mean_width": 23.221133771309994
+          }
+        }
+      }
+    },
+    "after_any_fault": {
+      "TRUST": {
+        "cycles": 76848,
+        "share": 0.2769437016642281,
+        "without_trust_layer": {
+          "rmse": 5.677302266066517,
+          "interval_95": [
+            5.02689674824106,
+            6.325966524062515
+          ]
+        },
+        "with_trust_layer": {
+          "rmse": 5.675637744903987,
+          "interval_95": [
+            5.023720975593085,
+            6.324463450807324
+          ]
+        }
+      },
+      "CAUTION": {
+        "cycles": 184898,
+        "share": 0.6663327158847654,
+        "without_trust_layer": {
+          "rmse": 5.959587495664991,
+          "interval_95": [
+            5.545927717492056,
+            6.378224144547287
+          ]
+        },
+        "with_trust_layer": {
+          "rmse": 4.0661541749175125,
+          "interval_95": [
+            3.599455822886713,
+            4.5185993552028565
+          ]
+        }
+      },
+      "DONT_TRUST": {
+        "cycles": 15740,
+        "share": 0.05672358245100654,
+        "without_trust_layer": {
+          "rmse": 11.752613081506114,
+          "interval_95": [
+            10.517907319759265,
+            13.528655724320199
+          ]
+        },
+        "with_trust_layer": null
+      },
+      "caution_range": {
+        "nominal": 0.8,
+        "coverage": 0.9691072915877944,
+        "interval_95": [
+          0.9502906568431785,
+          0.9834135110957891
+        ],
+        "mean_width": 16.372695641109118
+      }
+    },
+    "unfamiliar": {
+      "FD002": {
+        "engines": 260,
+        "detector": {
+          "refused": 1.0,
+          "by_third_of_life": {
+            "first": {
+              "refused": 1.0,
+              "interval_95": [
+                1.0,
+                1.0
+              ]
+            },
+            "middle": {
+              "refused": 1.0,
+              "interval_95": [
+                1.0,
+                1.0
+              ]
+            },
+            "last": {
+              "refused": 1.0,
+              "interval_95": [
+                1.0,
+                1.0
+              ]
+            }
+          },
+          "accepted_without_trust_layer": null,
+          "accepted": null
+        },
+        "by_state": {
+          "TRUST": {
+            "cycles": 0,
+            "share": 0.0,
+            "without_trust_layer": null,
+            "with_trust_layer": null
+          },
+          "CAUTION": {
+            "cycles": 0,
+            "share": 0.0,
+            "without_trust_layer": null,
+            "with_trust_layer": null
+          },
+          "DONT_TRUST": {
+            "cycles": 46219,
+            "share": 1.0,
+            "without_trust_layer": {
+              "rmse": 38.049341132522756,
+              "interval_95": [
+                37.281201435738836,
+                38.81826676461323
+              ]
+            },
+            "with_trust_layer": null
+          }
+        },
+        "settings_only": {
+          "refused": 0.9004521949847465,
+          "by_third_of_life": {
+            "first": {
+              "refused": 0.901846452866861,
+              "interval_95": [
+                0.8963604572277603,
+                0.9071855324309106
+              ]
+            },
+            "middle": {
+              "refused": 0.9033878439470894,
+              "interval_95": [
+                0.8991507554064592,
+                0.907754230294871
+              ]
+            },
+            "last": {
+              "refused": 0.8967355096602265,
+              "interval_95": [
+                0.8925534158681572,
+                0.9008250480878004
+              ]
+            }
+          },
+          "accepted_without_trust_layer": {
+            "rmse": 35.724405856101086,
+            "interval_95": [
+              34.74219146176528,
+              36.697631459035094
+            ]
+          }
+        }
+      },
+      "FD003": {
+        "engines": 100,
+        "detector": {
+          "refused": 0.44766269477543535,
+          "by_third_of_life": {
+            "first": {
+              "refused": 0.4091165944622339,
+              "interval_95": [
+                0.30005547770637125,
+                0.5154932411831644
+              ]
+            },
+            "middle": {
+              "refused": 0.3964073309867702,
+              "interval_95": [
+                0.3066837273869589,
+                0.4825294265980545
+              ]
+            },
+            "last": {
+              "refused": 0.5234526112185687,
+              "interval_95": [
+                0.4200072164776549,
+                0.6137683740412614
+              ]
+            }
+          },
+          "accepted_without_trust_layer": {
+            "rmse": 12.343456656948177,
+            "interval_95": [
+              11.307765221741734,
+              13.395493631286053
+            ]
+          },
+          "accepted": {
+            "rmse": 12.354403598669457,
+            "interval_95": [
+              11.302115489871793,
+              13.422868674333367
+            ]
+          }
+        },
+        "by_state": {
+          "TRUST": {
+            "cycles": 10533,
+            "share": 0.4827222731439047,
+            "without_trust_layer": {
+              "rmse": 12.30129178950743,
+              "interval_95": [
+                11.312121499233099,
+                13.273601988646774
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 12.30129178950743,
+              "interval_95": [
+                11.312121499233099,
+                13.273601988646774
+              ]
+            }
+          },
+          "CAUTION": {
+            "cycles": 1519,
+            "share": 0.06961503208065994,
+            "without_trust_layer": {
+              "rmse": 12.631963839940413,
+              "interval_95": [
+                8.778464845437599,
+                16.704384384029925
+              ]
+            },
+            "with_trust_layer": {
+              "rmse": 12.716589157448174,
+              "interval_95": [
+                8.693285369702249,
+                16.883960067899707
+              ]
+            }
+          },
+          "DONT_TRUST": {
+            "cycles": 9768,
+            "share": 0.44766269477543535,
+            "without_trust_layer": {
+              "rmse": 27.70095363283128,
+              "interval_95": [
+                25.766508400882632,
+                29.79857179535506
+              ]
+            },
+            "with_trust_layer": null
+          },
+          "caution_range": {
+            "nominal": 0.8,
+            "coverage": 0.8736010533245556,
+            "interval_95": [
+              0.7860238297738298,
+              0.9374249289666517
+            ],
+            "mean_width": 19.177982733203528
+          }
+        },
+        "settings_only": {
+          "refused": 0.00036663611365719525,
+          "by_third_of_life": {
+            "first": {
+              "refused": 0.000565078169146732,
+              "interval_95": [
+                0.0,
+                0.0018222866303178118
+              ]
+            },
+            "middle": {
+              "refused": 0.00024274790629930817,
+              "interval_95": [
+                0.0,
+                0.0007618201227139066
+              ]
+            },
+            "last": {
+              "refused": 0.00036266924564796907,
+              "interval_95": [
+                0.0,
+                0.0011388260712545028
+              ]
+            }
+          },
+          "accepted_without_trust_layer": {
+            "rmse": 20.68330497480017,
+            "interval_95": [
+              19.1764679347485,
+              22.165680674139523
+            ]
+          }
+        }
+      }
+    }
+  }
+}

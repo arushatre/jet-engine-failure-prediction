@@ -3,9 +3,11 @@ import urllib.error
 import zipfile
 from types import SimpleNamespace
 
+import pandas as pd
 import pytest
 
 from drives import source
+from drives.choose import WARNINGS, summary
 
 
 @pytest.fixture
@@ -76,3 +78,13 @@ def test_a_day_without_serial_numbers_is_refused():
     from drives.extract import read_day
     with pytest.raises(ValueError, match="serial_number"):
         read_day(io.BytesIO(b"date,model,failure\n2025-01-01,Other,0\n"))
+
+
+def test_choice_summary_counts_failures_exits_and_gaps():
+    days = {"ok": [0, 1, 2, 3], "failed": [0, 1], "left": [0, 1], "gap": [0, 3]}
+    rows = pd.DataFrame([{"serial_number": s, "day": d, "failure": int(s == "failed" and d == 1),
+                          "smart_9_raw": d, "smart_194_raw": 30, **dict.fromkeys(WARNINGS, 0)}
+                         for s, ds in days.items() for d in ds])
+    result = summary(rows, last=3)
+    assert (result["drives"], result["failures"], result["left_without_failure"]) == (4, 1, 1)
+    assert (result["drives_with_a_gap"], result["failed_drives_seen_again"]) == (1, 0)

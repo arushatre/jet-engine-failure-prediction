@@ -1,0 +1,133 @@
+{
+  "first_day": "2025-01-01",
+  "last_day": "2025-09-30",
+  "days": 273,
+  "models": {
+    "HGST HUH721212ALN604": {
+      "drives": 10195,
+      "drive_days": 2727455,
+      "failures": 317,
+      "failures_by_quarter": [
+        124,
+        84,
+        109
+      ],
+      "left_without_failure": 9,
+      "duplicate_rows": 0,
+      "drives_with_a_gap": 8153,
+      "drives_with_a_gap_over_7_days": 119,
+      "failed_drives_seen_again": 0,
+      "power_on_hours_went_back": 0,
+      "impossible_temperature": 0,
+      "failed_drives_with_a_warning_7_days_before": 284,
+      "never_failed_drives_with_a_warning": 1464,
+      "smart": {
+        "complete": [
+          "smart_2_raw",
+          "smart_3_raw",
+          "smart_5_raw",
+          "smart_8_raw",
+          "smart_9_raw",
+          "smart_10_raw",
+          "smart_12_raw",
+          "smart_192_raw",
+          "smart_193_raw",
+          "smart_194_raw",
+          "smart_196_raw",
+          "smart_197_raw",
+          "smart_198_raw",
+          "smart_199_raw",
+          "smart_1_normalized",
+          "smart_7_normalized"
+        ],
+        "unstable": []
+      }
+    },
+    "ST12000NM0008": {
+      "drives": 19145,
+      "drive_days": 5161403,
+      "failures": 374,
+      "failures_by_quarter": [
+        104,
+        138,
+        132
+      ],
+      "left_without_failure": 32,
+      "duplicate_rows": 0,
+      "drives_with_a_gap": 8820,
+      "drives_with_a_gap_over_7_days": 116,
+      "failed_drives_seen_again": 0,
+      "power_on_hours_went_back": 7,
+      "impossible_temperature": 0,
+      "failed_drives_with_a_warning_7_days_before": 312,
+      "never_failed_drives_with_a_warning": 2935,
+      "smart": {
+        "complete": [
+          "smart_3_raw",
+          "smart_5_raw",
+          "smart_9_raw",
+          "smart_10_raw",
+          "smart_12_raw",
+          "smart_187_raw",
+          "smart_188_raw",
+          "smart_192_raw",
+          "smart_193_raw",
+          "smart_194_raw",
+          "smart_197_raw",
+          "smart_198_raw",
+          "smart_199_raw",
+          "smart_240_raw",
+          "smart_241_raw",
+          "smart_242_raw",
+          "smart_1_normalized",
+          "smart_7_normalized"
+        ],
+        "unstable": []
+      }
+    },
+    "TOSHIBA MG07ACA14TA": {
+      "drives": 37705,
+      "drive_days": 10226194,
+      "failures": 356,
+      "failures_by_quarter": [
+        133,
+        107,
+        116
+      ],
+      "left_without_failure": 8,
+      "duplicate_rows": 0,
+      "drives_with_a_gap": 13777,
+      "drives_with_a_gap_over_7_days": 40,
+      "failed_drives_seen_again": 0,
+      "power_on_hours_went_back": 0,
+      "impossible_temperature": 4,
+      "failed_drives_with_a_warning_7_days_before": 261,
+      "never_failed_drives_with_a_warning": 1049,
+      "smart": {
+        "complete": [
+          "smart_2_raw",
+          "smart_3_raw",
+          "smart_5_raw",
+          "smart_8_raw",
+          "smart_9_raw",
+          "smart_10_raw",
+          "smart_12_raw",
+          "smart_192_raw",
+          "smart_193_raw",
+          "smart_194_raw",
+          "smart_196_raw",
+          "smart_197_raw",
+          "smart_198_raw",
+          "smart_199_raw",
+          "smart_220_raw",
+          "smart_222_raw",
+          "smart_226_raw",
+          "smart_240_raw",
+          "smart_1_normalized",
+          "smart_7_normalized"
+        ],
+        "unstable": []
+      }
+    }
+  }
+}

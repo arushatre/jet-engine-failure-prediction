@@ -68,3 +68,83 @@ same tune engines to the same 0.5% budget.
 2. Each check is removed if, on the tune engines, leaving it out costs less than 1 percentage point of
    detection averaged over the tuning faults and unfamiliar-engine checks are unaffected. Decided before
    the 30 engines are opened.
+
+### Amendment to A (2026-12-26, before the 30 engines, FD002 or FD003 were opened)
+
+Written after tuning and an independent review. The review also ran the evaluation-only fault types on the 20 *tune*
+engines (83.5% noticed, against 48.3% for the baseline). No limit, check or rule was changed after seeing that.
+
+What the code does where the plan above was unclear or different:
+- Checks are removed one at a time, the least useful first, and the rest are measured again each round. Read literally, rule 2
+  would have removed three checks at once ("jump", "noisy", "drift"), but with "jump" gone the other two are worth 7.8 and
+  15.2 points. Only "jump" was removed. Which checks survive changes when the engines are split differently, so no claim is
+  made that each one is proven alone.
+- The unfamiliar-engine limit is the highest value seen on clean tune engines. That check is never up for removal, because no
+  tuning fault can show its worth.
+- The start of a fault is drawn for each engine and sensor. The first bad cycle has 19 to 39 cycles left.
+- "Within 20 cycles" means on the first 20 bad cycles. Delay is counted from 0. Any state other than TRUST counts as noticed,
+  even if the wrong sensor is named; naming is reported separately.
+- "Healthy mean" is the mean of the fit engines' first 30 cycles.
+- "Copies wear" adds the change in the sensor's own trailing mean. It is 1 of the 13 headline settings.
+- In multi-sensor faults the other sensors and the directions are random.
+- Tuning errors come from a model trained on the 50 fit engines, evaluation errors from one trained on the 70.
+- The model's *settings* were chosen earlier by cross-validation on all 100 training engines, these 30 included, so its errors
+  may look slightly better than on new engines. The detector never used the 30.
+
+Added to the report, with no change to any rule:
+- False alarms by cycles left. On the tune engines they all came in the last 9 cycles of 3 engines, which one overall share hides.
+- Coverage of the range on clean cycles, by cycles left. All faults start late in life, where ranges are widest compared with
+  the errors, so the CAUTION coverage alone would flatter the method.
+
+## B. Drive failure model (written 2026-12-26, before any drive model was fitted)
+
+**What had been seen by then.** Counts for three shortlisted drive models on 2025-01-01 to 2025-09-30
+(`results/drive_choice.json`, from `python -m drives.choose`). No outcome after 2025-09-30 had been counted, and nothing
+from Q3 2026 had been downloaded.
+
+**Question.** On this date, what is the chance that this drive fails within 90 days, and within 182 days?
+
+**Drive model: ST12000NM0008.** Of the three it had the most failures (374, spread 104, 138, 132 over the quarters) and is
+the only one that reports SMART 187 and 188, two standard warning counters. Its SMART columns did not change. 32 of 19,145
+drives left without a recorded failure, more than the other two (9 of 10,195 and 8 of 37,705) but still 0.2%. This is a
+choice of data to study. It says nothing about whether a brand or model is good.
+
+**Row.** One drive that reported on one forecast date. Features use that day and earlier only. Training dates go back every
+14 days from the last training date, as long as 30 earlier days of data exist. No healthy rows are sampled away.
+
+**Label.** 1 if `failure` = 1 on any day in (date, date + window]. 0 if it did not fail and reported on any of the last 7
+days of the window or later (most drives miss single days now and then). Otherwise censored: left out of training and of
+the metrics, always counted and reported. Sensitivity check: every metric again with censored drives as 0.
+
+**Dates.** Each window closes before the next period's forecast date.
+
+| Window | Last training date | Validation date | Locked test date |
+|---|---|---|---|
+| 90 days | 2025-12-30 | 2026-03-31 | 2026-06-30 |
+| 182 days | 2025-03-30 | 2025-09-29 | 2026-03-31 |
+
+Both tests need Q3 2026. They are opened together, once, after a commit that freezes features, settings, K and code. The
+182-day model is chosen and frozen first, using data to 2026-03-30 only, because the 90-day validation shows outcomes
+inside the 182-day test window.
+
+**Features.** Power-on hours, temperature, and every SMART column that was complete in training; for the counters also the
+change over 7 and 30 days. Seagate packs several numbers into raw 188 and 240, so only their lowest 16 and 32 bits are used.
+The serial number is never a feature.
+
+**Same drive in several periods.** Expected: live drives have been seen before. Intervals resample whole drives, and results
+are also given for drives that never appeared in training.
+
+**Models, on identical rows.** Fleet failure rate; age alone; a warning rule (how many of SMART 5, 187, 188, 197 and 198 are
+above zero, ties broken by 197, then 5, then age); logistic regression; LightGBM with at most 4 settings.
+Chosen on validation PR-AUC. In that order of simplicity, the simplest model whose PR-AUC is within one standard error
+of the best ships (standard error of the paired difference, resampling whole drives).
+
+**Headline.** Precision in the top K = 100 for the 90-day window, with its lift over the fleet rate. K is a workable number
+of drives to inspect and is below the roughly 125 failures expected in a quarter. Also: recall at K, PR-AUC, and
+calibration (reliability table, Brier score against the fleet rate), all with 95% whole-drive intervals. Never accuracy.
+A top-K drive that is censored is neither hit nor miss and is listed; precision is also given counting it as a miss.
+
+**Expected noise.** With K = 100, one drive moves precision by 1 point and its standard error is about 5 points.
+
+**After the test.** Whatever the result, it is published. Then the same frozen settings are retrained on all closed windows,
+and that model makes the live forecast from 2026-09-30.
