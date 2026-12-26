@@ -3,9 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Predicting jet engine failures</title>
-<meta name="description" content="A model that estimates how many flights a jet engine has left, checked on 100 simulated NASA engines it had never seen.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%23205ea8'/%3E%3Cpath d='M3 11 7 8l2 1 4-5' stroke='white' stroke-width='1.6' fill='none'/%3E%3C/svg%3E">
+<title>Failcast: machine failure prediction</title>
+<meta name="description" content="Predicts which jet engines and hard drives will fail next, and says when not to trust it. Break a sensor on a simulated engine, or read the public drive forecast.">
+<link rel="canonical" href="https://jet-engine-failure-prediction.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jet-engine-failure-prediction.vercel.app/">
+<meta property="og:title" content="Failcast: machine failure prediction">
+<meta property="og:description" content="Predicts which jet engines and hard drives will fail next, and says when not to trust it. Break a sensor on a simulated engine, or read the public drive forecast.">
+<meta property="og:image" content="https://jet-engine-failure-prediction.vercel.app/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Failcast chart: after a sensor freezes, the answer with checks stays near the truth and the answer without checks drifts away.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Failcast: machine failure prediction">
+<meta name="twitter:description" content="Predicts which jet engines and hard drives will fail next, and says when not to trust it. Break a sensor on a simulated engine, or read the public drive forecast.">
+<meta name="twitter:image" content="https://jet-engine-failure-prediction.vercel.app/share.png">
+<meta name="twitter:image:alt" content="Failcast chart: after a sensor freezes, the answer with checks stays near the truth and the answer without checks drifts away.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>
 :root{color-scheme:light dark;--page:#f5f6f8;--card:#fff;--ink:#191b1f;--mut:#5d626b;--rule:#dfe2e7;--acc:#205ea8;--on-acc:#fff;--fill:#cfe0f5;--bad:#b3261e;--warn:#9a5b00;--lift:0 1px 2px rgb(20 20 30/.04),0 12px 32px -18px rgb(20 20 30/.18);--ease:cubic-bezier(.2,.8,.2,1)}
 @media (prefers-color-scheme:dark){:root{--page:#131417;--card:#1b1d21;--ink:#ecedf0;--mut:#a0a5ae;--rule:#30333a;--acc:#8db8ee;--on-acc:#10131a;--fill:#27466c;--bad:#ff9186;--warn:#f0b45a;--lift:none}}
@@ -19,6 +34,11 @@ p,li{text-wrap:pretty}
 .top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--page) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--rule)}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;min-height:56px;font-size:14px}
 .top b{font-weight:600}
+.top nav{display:flex;gap:4px;margin-inline:auto}
+.top nav a{padding:6px 10px;color:var(--mut);text-decoration:none}.top nav a:hover{color:var(--ink);text-decoration:underline}
+.skip{position:absolute;left:16px;top:-60px;z-index:6;padding:8px 14px;border-radius:8px;background:var(--card);box-shadow:inset 0 0 0 1px var(--rule)}
+.skip:focus{top:8px}
+h2,main{scroll-margin-top:72px}
 .hero{padding-block:72px 0}
 h1{font-size:clamp(30px,4.2vw,48px);line-height:1.08;font-weight:650;letter-spacing:-.025em;max-width:21ch;text-wrap:balance}
 .lead{margin-top:20px;font-size:19px;line-height:1.5;color:var(--mut);max-width:56ch}
@@ -111,9 +131,11 @@ tbody tr:last-child>*{border-bottom:0;font-weight:650}
 .key .k-safe{width:22px;border-top:5px solid var(--acc)}.key .k-raw{width:22px;border-top:3px dashed var(--warn)}
 #d-end:not(:empty){margin-top:16px;max-width:70ch}
 footer{margin-top:88px;border-top:1px solid var(--rule);padding-block:24px 40px;font-size:13px;color:var(--mut)}
+footer p+p{margin-top:8px}footer p{max-width:90ch}
+footer nav{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:12px}
 @media (max-width:900px){.grid{grid-template-columns:repeat(10,minmax(0,1fr))}.tile{aspect-ratio:auto;min-height:40px}.how{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:640px){
-.wrap{padding-inline:16px}.hero{padding-top:40px}.lead{font-size:16px;margin-top:14px}
+.top nav{display:none}.wrap{padding-inline:16px}.hero{padding-top:40px}.lead{font-size:16px;margin-top:14px}
 .stats{margin-top:32px}.stats li{padding:16px 10px 0 0}.stats li+li{padding-left:10px}.stats b{font-size:24px}.stats span{font-size:12px}
 section{margin-top:56px}h2{font-size:21px}
 .box{padding:16px;border-radius:14px}.detail{margin:20px -15px -15px;padding:18px 15px;border-radius:0 0 13px 13px}
@@ -171,8 +193,9 @@ summary{cursor:pointer;width:fit-content;min-height:24px}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap"><b>Failcast</b><a href="https://github.com/arushatre/jet-engine-failure-prediction">Code on GitHub</a></div></header>
-<main class="wrap">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap"><b>Failcast</b><nav aria-label="On this page"><a href="#demo">Break it</a><a href="#public">Forecast</a><a href="#score">Scoreboard</a><a href="#limits">Limits</a></nav><a href="https://github.com/arushatre/jet-engine-failure-prediction">Code on GitHub</a></div></header>
+<main class="wrap" id="main" tabindex="-1">
 <div class="hero">
 <h1>It predicts which machines will die, and tells you when not to trust it.</h1>
 <p class="lead">A model estimates how many flights a simulated jet engine has left. Break a sensor in several ways and compare the answer with and without a check.</p>
@@ -341,7 +364,7 @@ summary{cursor:pointer;width:fit-content;min-height:24px}
 </section>
 
 <section aria-labelledby="limits">
-<h2 id="limits">What it can’t tell you</h2>
+<h2 id="limits">What it can’t tell you about engines</h2>
 <ul class="limits">
 <li><b>The data is simulated.</b> NASA’s C-MAPSS FD001 has one operating condition and one kind of failure, so this says nothing about real fleets.</li>
 <li><b>100 engines is a small test.</b> The 95% interval on the error is 9.3 to 13.1 flights. Expect about 13 on new engines.</li>
@@ -350,76 +373,13 @@ summary{cursor:pointer;width:fit-content;min-height:24px}
 </ul>
 </section>
 </main>
-<footer><div class="wrap">Built by Arush Atre with Python, Pandas, scikit-learn and LightGBM. A “flight” here is one cycle in the NASA data. <a href="https://github.com/arushatre/jet-engine-failure-prediction/blob/main/run.py">See the code behind these numbers</a>.</div></footer>
+<footer><div class="wrap">
+<p>Engine data: NASA C-MAPSS, which is simulated. Drive data: <a href="https://www.backblaze.com/cloud-storage/resources/hard-drive-test-data">Backblaze Hard Drive Test Data</a>, from real drives.</p>
+<p>Not for real maintenance or safety decisions. Neither NASA nor Backblaze endorses this project.</p>
+<p>Built by Arush Atre with Python, Pandas, scikit-learn and LightGBM. A “flight” here is one cycle in the NASA data.</p>
+<nav aria-label="Project links"><a href="https://github.com/arushatre/jet-engine-failure-prediction/blob/main/LICENSE">Licence</a><a href="https://github.com/arushatre/jet-engine-failure-prediction/blob/main/MODEL_CARD.md">Engine model card</a><a href="https://github.com/arushatre/jet-engine-failure-prediction/blob/main/docs/MODEL_CARD_DRIVES.md">Drive model card</a><a href="/api/docs">API docs</a><a href="https://github.com/arushatre/jet-engine-failure-prediction">Code</a><a href="https://github.com/arushatre/jet-engine-failure-prediction/blob/main/run.py">Code behind the engine numbers</a></nav>
+</div></footer>
 <script type="module" src="demo.js"></script>
-<script type="module">
-const LINE=30, CAP=125, $=id=>document.getElementById(id);
-const whole=Math.floor; // so 29.6 reads as 29, matching the below-30 rule
-const flights=n=>`${n} flight${n===1?'':'s'}`;
-let engines, rule='predicted', chosen;
-
-const flagged=e=>e[rule]<LINE;
-function outcome(e){
-  const risk=e.true<LINE;
-  return risk ? (flagged(e)?'caught':'miss') : (flagged(e)?'false':'healthy');
-}
-const WORDS={caught:'flagged correctly',miss:'missed',false:'false alarm',healthy:'not flagged, correctly'};
-
-function sync(){
-  const n={caught:0,miss:0,false:0,healthy:0};
-  for(const e of engines){
-    const o=outcome(e), t=e.tile; n[o]++;
-    t.classList.toggle('on',flagged(e));
-    t.setAttribute('aria-pressed',e===chosen);
-    t.tabIndex=e===chosen?0:-1;
-    t.setAttribute('aria-label',`Engine ${e.unit}: ${flights(whole(e[rule]))} ${rule==='predicted'?'predicted':'on the cautious estimate'}, ${WORDS[o]}`);
-    t.textContent=whole(e[rule]);
-    if(o==='miss'||o==='false'){const m=document.createElement('i');m.className='m '+o;t.append(m)}
-  }
-  document.querySelectorAll('[data-rule]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rule===rule));
-  $('sum').textContent=(rule==='predicted'
-    ?'Flags an engine when the prediction is below 30 flights. '
-    :'The numbers are now cautious estimates, and any below 30 is flagged. ')
-    +`It catches ${n.caught} of the ${n.caught+n.miss} engines that were close to failure, misses ${n.miss} and raises ${n.false} false alarm${n.false===1?'':'s'}.`;
-  detail();
-}
-
-function detail(){
-  const e=chosen, at=v=>Math.min(v,CAP)/CAP*100+'%', o=outcome(e);
-  $('name').textContent=`Engine ${e.unit}: ${WORDS[o]}`;
-  const inside=e.low<=Math.min(e.true,CAP)&&Math.min(e.true,CAP)<=e.high;
-  $('say').textContent=`Predicted ${flights(whole(e.predicted))} left, with an 80% range of ${whole(e.low)} to ${whole(e.high)}. It really had ${flights(e.true)} left, ${inside?'inside':'outside'} that range.`
-    +(rule==='warning'?` Its cautious estimate is ${whole(e.warning)}.`:o==='miss'?` The prediction was just above the alert line.`:'');
-  $('span').style.left=at(e.low); $('span').style.width=(e.high-e.low)/CAP*100+'%';
-  $('pin').style.left=at(e.predicted); $('truth').style.left=at(e.true);
-  $('detail').hidden=false;
-}
-
-function choose(e,focus){chosen=e;sync();if(focus)e.tile.focus()}
-
-try{
-  const reply=await fetch('engines.json');
-  if(!reply.ok)throw new Error(reply.status);
-  engines=(await reply.json()).sort((a,b)=>a.predicted-b.predicted);
-  for(const e of engines){
-    const t=e.tile=document.createElement('button');
-    t.type='button';t.className='tile';
-    t.addEventListener('click',()=>choose(e));
-    $('grid').append(t);
-  }
-  $('grid').addEventListener('keydown',k=>{
-    const cols=getComputedStyle($('grid')).gridTemplateColumns.split(' ').length, i=engines.indexOf(chosen);
-    const to={ArrowRight:i+1,ArrowLeft:i-1,ArrowDown:i+cols,ArrowUp:i-cols,Home:0,End:engines.length-1}[k.key];
-    if(to===undefined)return;
-    k.preventDefault();
-    if(engines[to])choose(engines[to],true);
-  });
-  document.querySelectorAll('[data-rule]').forEach(b=>b.addEventListener('click',()=>{rule=b.dataset.rule;sync()}));
-  choose(engines.find(e=>outcome(e)==='miss'));
-}catch(error){
-  console.error(error);
-  $('sum').textContent='The engine data did not load. Reload the page, or see the results on GitHub.';
-}
-</script>
+<script type="module" src="engines.js"></script>
 </body>
 </html>

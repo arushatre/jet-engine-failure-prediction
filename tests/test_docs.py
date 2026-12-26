@@ -198,3 +198,96 @@ def test_drive_data_and_validation_numbers():
     margins = "-1 to +14", "-1 to +17"
     check((ROOT / "docs" / "PREREGISTRATION.md").read_text(), margins)
     check(DRIVES, margins)
+
+
+def test_readme_numbers():
+    readme = (ROOT / "README.md").read_text()
+    test, val, drives = load("test"), load("validation"), load("drives_test")
+    e, speed = load("trust")["evaluation"], load("latency")
+    live = json.loads((ROOT / "forecasts" / "2026-09-30" / "forecast.json").read_text())
+    names = {"mean": "Mean baseline", "linear": "Linear regression",
+             "random_forest": "Random forest (added later)", "lightgbm": "**LightGBM**"}
+    expected = []
+    for key, label in names.items():
+        m = test["models"][key]
+        cells = [f"{m['rmse_capped']:.2f}", f"{m['rmse_raw']:.2f}", f"{m['nasa_score']:,.0f}"]
+        if key == "lightgbm":
+            cells = [f"**{c}**" for c in cells]
+        expected.append(f"| {label} | " + " | ".join(cells) + " |")
+
+    alert, early = test["alerts"][0], test["early_warning"]
+    low, high = test["intervals_95"]["rmse_capped"]
+    expected += [
+        f"{test['models']['lightgbm']['rmse_capped']:.2f} is {low:.1f} to {high:.1f}",
+        f"scored {val['models']['lightgbm']['rmse_capped_fold_mean']:.2f}",
+        (f"(below {alert['cutoff']} cycles) caught {alert['caught']} of {test['at_risk_engines']} "
+         f"at-risk engines, with {alert['false_alarms']} false alarm"),
+        (f"caught {early['caught']} of {test['at_risk_engines']}, with {early['false_alarms']} false"),
+    ]
+
+    found, limits = e["headline"]["detector"], e["headline"]["baseline"]
+    faults = {"offset +3 SD": "Sudden offset, +3 SD", "noise 2 SD": "Added noise, 2 SD",
+              "drift +5 SD over 60": "Slow drift, +5 SD over 60 cycles",
+              "copies wear": "Drift that copies normal wear"}
+    expected.append(f"| All unseen single-sensor faults | {pc(found['detected'])} | "
+                    f"{pc(limits['detected'])} |")
+    expected += [f"| {label} | {pc(e['faults'][k]['detector']['detected'])} | "
+                 f"{pc(e['faults'][k]['baseline']['detected'])} |" for k, label in faults.items()]
+    fd002, fd003 = (e["unfamiliar"][n]["detector"]["refused"] for n in ("FD002", "FD003"))
+    alarms, caution = e["false_alarms"]["detector"], e["after_any_fault"]["caution_range"]
+    expected += [
+        f"({pc(e['faults']['drift +5 SD over 60']['detector']['detected'], 0)})",
+        f"noticed {pc(e['faults']['copies wear']['detector']['detected'], 0)} of the time",
+        f"only {pc(fd003)} of cycles were refused", f"operating conditions: {pc(fd002)}",
+        f"{pc(caution['coverage'])} of the time against a nominal {pc(caution['nominal'], 0)}",
+        (f"{pc(alarms['cycles'], 2)} of clean cycles, but at least one on "
+         f"{pc(alarms['engines'], 0)} of engines"),
+    ]
+
+    signal = "30-day change in SMART 187"
+    windows = [drives["90"], drives["182"]]
+
+    def row(label, name, form):
+        cells = [form(w["models"][w["chosen"] if name is None else name]) for w in windows]
+        return f"| {label} | " + " | ".join(cells) + " |"
+
+    def hits(m):
+        return f"{m['hits_at_k']:.0f}"
+
+    def auc(m):
+        return f"{m['pr_auc']:.3f}"
+
+    expected += [
+        "| Failures among all drives | "
+        + " | ".join(f"{w['failures']} of {w['drives']:,}" for w in windows) + " |",
+        row("**LightGBM, hits in top 100**", None, lambda m: f"**{hits(m)}**"),
+        row("30-day change in SMART 187 alone", signal, hits),
+        row("Logistic regression", "logistic regression", hits),
+        row("Warning rule (count of error counters)", "warning rule", hits),
+        row("Recall of LightGBM's top 100", None, lambda m: pc(m["recall_at_k"])),
+        row("PR-AUC, LightGBM", None, auc),
+        row("PR-AUC, SMART 187 change", signal, auc),
+    ]
+    for w in windows:
+        lead_low, lead_high = w["chosen_minus_baseline_95"][signal]["precision_at_k"]
+        assert lead_low < 0 < lead_high  # "both intervals include zero"
+
+    closed = {"90": [], "182": []}
+    for forecast in load("ledger"):
+        for window, r in forecast["windows"].items():
+            if forecast["kind"] == "BACKTEST" and r["closes"] <= "2026-09-30":
+                late = r["after_publishing"]["lists"]["model"]
+                closed[window].append((r["lists"]["model"]["hits"], late["hits"], late["listed"]))
+    (a, b, c), (d, f) = closed["90"], closed["182"]
+    expected += [
+        (f"had {a[0]}, {b[0]} and {c[0]} hits, but only {a[1]}, {b[1]} and {c[1]} came after "
+         "publishing"),
+        f"had {d[0]} and {f[0]} hits. After publishing: {d[1]} of {d[2]} and {f[1]} of {f[2]}",
+        (f"{speed['calls']} warm calls from one machine: median round trip "
+         f"{speed['round_trip']['p50_ms']} ms, 95th percentile {speed['round_trip']['p95_ms']} ms"),
+        f"took {speed['first_call_ms']} ms",
+        (f"data up to {live['data_cutoff']}]"), f"published {live['published']}",
+        f"ranks {live['drives']:,} active drives", f"lists the top {live['k']}",
+    ]
+    expected += [f"| {w} days | {info['closes']} | PENDING" for w, info in live["windows"].items()]
+    check(readme, expected)

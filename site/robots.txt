@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://jet-engine-failure-prediction.vercel.app/sitemap.xml
