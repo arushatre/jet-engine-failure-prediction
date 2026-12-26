@@ -48,11 +48,13 @@ class History(BaseModel):
     the rolling features can then move the answer by a fraction of a cycle.
 
     A sensor is refused as sent in the wrong unit when every reading is outside its wide physical
-    limits. One believable reading, or a zero, makes it a broken sensor, which the trust check
-    judges instead. That check compares levels only from 20 cycles, so in a shorter history these
+    limits. One believable reading, a zero, or two or more readings that are all identical (an error
+    code such as 9999) make it a broken sensor, which the trust check judges instead. That check compares levels only from 20 cycles, so in a shorter history these
     can still get a number with only a "short history" CAUTION: a sensor that reads zero, a unit
     that changes partway, and a wrong unit whose values stay inside the limits (s20 or s21 in
-    kg/s, or pressures in psi above ambient).
+    kg/s, or pressures in psi above ambient). It names a repeated value only after 4 to 8 cycles for
+    the sensors with limits, so a shorter history can also get a number, with the same CAUTION, from
+    an error code or from a wrong unit rounded so coarsely that every reading is equal.
     """
     model_config = ConfigDict(extra="forbid")
     cycles: list[Annotated[int, Field(ge=1, le=100_000)]] = Field(
@@ -74,7 +76,8 @@ class History(BaseModel):
                 raise ValueError(f"{name} has an impossible reading")
             low, high, unit = LIMITS.get(name, (-math.inf, math.inf, ""))
             seen = [v for v in values if v is not None]
-            if seen and all(v != 0 and not low <= v <= high for v in seen):
+            stuck = len(seen) > 1 and len(set(seen)) == 1
+            if seen and not stuck and all(v != 0 and not low <= v <= high for v in seen):
                 raise ValueError(f"every {name} reading is outside {low} to {high}: "
                                  f"send {unit}, as in the NASA files")
         return self

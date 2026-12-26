@@ -141,11 +141,28 @@ def test_wrong_units_are_refused_by_name(history, sensors, convert, unit, cycles
     lambda values: [0.0] * 60,  # dead from the start
     lambda values: values[:1] + [0.0] * 59,
     lambda values: values[:30] + [9999.0] * 30,  # breaks later
+    lambda values: [9999.0] * 60,  # an error code from the start
+    lambda values: [-999.0] * 60,
+    lambda values: [65535.0] * 59 + [None],
 ])
 def test_a_broken_sensor_gets_a_verdict_not_an_error(history, sensor, wrong):
     history["sensors"][sensor] = wrong(history["sensors"][sensor])
     reply = ask(history).json()
     assert reply["state"] != "TRUST" and sensor in {r["sensor"] for r in reply["reasons"]}
+
+
+@pytest.mark.parametrize("sensor", LIMITS)
+@pytest.mark.parametrize("cycles, status, named", [(1, 422, None), (2, 200, False), (8, 200, True)])
+def test_a_stuck_value_is_judged_from_two_readings_and_named_from_eight(
+        history, sensor, cycles, status, named):
+    cut = {"cycles": history["cycles"][:cycles],
+           "sensors": {s: v[:cycles] for s, v in history["sensors"].items()}}
+    cut["sensors"][sensor] = [9999.0 if LIMITS[sensor][1] < 9999 else 65535.0] * cycles
+    reply = ask(cut)
+    assert reply.status_code == status
+    if status == 200:
+        assert reply.json()["state"] == "CAUTION"
+        assert (sensor in {r["sensor"] for r in reply.json()["reasons"]}) is named
 
 
 @pytest.mark.skipif(not (RAW / "CMAPSSData.zip").exists(), reason="no NASA archive")
