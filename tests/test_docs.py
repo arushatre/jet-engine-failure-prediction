@@ -1,6 +1,9 @@
 """The model cards must say what the results files say."""
 import json
+import sys
 from pathlib import Path
+
+import pytest
 
 ROOT = Path(__file__).parents[1]
 ENGINE = (ROOT / "MODEL_CARD.md").read_text()
@@ -346,5 +349,23 @@ def test_readme_numbers():
         (f"data up to {live['data_cutoff']}]"), f"published {live['published']}",
         f"ranks {live['drives']:,} active drives", f"lists the top {live['k']}",
     ]
-    expected += [f"| {w} days | {info['closes']} | PENDING" for w, info in live["windows"].items()]
+    ledger = load("ledger")
+    [scores] = [f["windows"] for f in ledger if f["folder"] == "2026-09-30"]
+    expected += [f"| {w} days | {info['closes']} | {scores[w]['status']}"
+                 for w, info in live["windows"].items()]
     check(readme, expected)
+    unscored = not any(r["status"] == "SCORED" for f in ledger if f.get("kind") == "LIVE"
+                       for r in f.get("windows", {}).values())
+    for sentence in ("Nothing has been scored yet", "No live forecast has been scored"):
+        assert (sentence in " ".join(readme.split())) == unscored, sentence
+
+
+def test_the_readme_must_change_when_a_live_window_is_scored(monkeypatch):
+    ledger = load("ledger")
+    [window] = [f["windows"]["90"] for f in ledger if f["folder"] == "2026-09-30"]
+    window["status"] = "PENDING" if window["status"] == "SCORED" else "SCORED"
+    real = load
+    monkeypatch.setattr(sys.modules[__name__], "load",
+                        lambda name: ledger if name == "ledger" else real(name))
+    with pytest.raises(AssertionError):
+        test_readme_numbers()
