@@ -44,10 +44,16 @@ LATE = 120  # days after a quarter ends; Q3 2026 was released after 34
 DRIFTED = 0.2  # the usual PSI limit for a large shift
 
 # Fixed before any data after PUBLIC_WHEN_LISTED was public. Changing the list moves that date.
+# The 90-day one was picked by the search in docs/CHALLENGER_PLAN.md. A contribution of 0 switches a feature off.
+RUNNING_TOTALS = [f"smart_{n}_raw" for n in (9, 12, 192, 193, 240, 241, 242)]
 CHALLENGERS = {
-    "lightgbm 7 leaves, faster": {"num_leaves": 7, "learning_rate": 0.06},
-    "lightgbm 15 leaves, longer": {"num_leaves": 15, "n_estimators": 600},
-    "lightgbm 31 leaves, bigger groups": {"num_leaves": 31, "min_child_samples": 1000},
+    90: {"lightgbm 15 leaves, running totals off": {
+        "num_leaves": 15, "feature_contri": [float(f not in RUNNING_TOTALS) for f in FEATURES]}},
+    182: {
+        "lightgbm 7 leaves, faster": {"num_leaves": 7, "learning_rate": 0.06},
+        "lightgbm 15 leaves, longer": {"num_leaves": 15, "n_estimators": 600},
+        "lightgbm 31 leaves, bigger groups": {"num_leaves": 31, "min_child_samples": 1000},
+    },
 }
 PUBLIC_WHEN_LISTED = date(2026, 9, 30)
 
@@ -137,7 +143,7 @@ def drift(name):
 
 def all_settings():
     return candidates() | {name: Learned(LGBMClassifier(**LIGHTGBM | changes))
-                           for name, changes in CHALLENGERS.items()}
+                           for listed in CHALLENGERS.values() for name, changes in listed.items()}
 
 
 def current_settings(log):
@@ -186,7 +192,7 @@ def challenge(name, log):
         settings = all_settings()
         probabilities = {
             n: settings[n].fit(train[FEATURES], train["label"]).probability(x)
-            for n in dict.fromkeys([current, *CHALLENGERS])}
+            for n in dict.fromkeys([current, *CHALLENGERS[window]])}
         result += [{"quarter": name, "window": window} | row
                    for row in judge(y, probabilities, current, day)]
     return result

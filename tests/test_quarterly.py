@@ -7,7 +7,7 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
 
-from drives import ledger, quarterly
+from drives import ledger, quarterly, search
 from drives.dataset import COUNTERS, LEVELS, MODEL
 
 QUARTER = "Q4_2026"
@@ -87,12 +87,12 @@ def test_the_next_forecast_uses_promoted_settings_and_goes_to_review(tmp_path, m
     calls = []
     monkeypatch.setattr(ledger, "make", lambda *args: calls.append(args))
     monkeypatch.setattr(quarterly, "REVIEW", tmp_path)
-    better = "lightgbm 31 leaves, bigger groups"
+    better = "lightgbm 15 leaves, running totals off"
     log = [{"window": 90, "decision": "promoted", "challenger": better}]
     quarterly.forecast(date(2026, 12, 31), date(2027, 2, 10), log)
     (_, _, folder, chosen), = calls
     assert folder == tmp_path / "2026-12-31"
-    assert chosen[90][0] == better and chosen[90][1].model.num_leaves == 31
+    assert chosen[90][0] == better and chosen[90][1].model.feature_contri.count(0) == 7
     assert chosen[182][0] == ledger.frozen_settings()[182]
 
 
@@ -238,6 +238,16 @@ def test_current_settings_are_the_last_promoted(monkeypatch):
            {"window": 90, "decision": "rejected", "challenger": "x"}]
     frozen = quarterly.current_settings([])
     assert quarterly.current_settings(log) == frozen | {90: "31 leaves"}
+
+
+def test_the_challengers_are_what_the_search_kept():
+    kept = json.loads(search.LOG.read_text())["kept"]
+    assert kept == {"90": "running totals off", "182": None}
+    (name, _), = quarterly.CHALLENGERS[90].items()
+    listed = quarterly.all_settings()[name].model.get_params()
+    assert listed == search.model_for(90, kept["90"]).model.get_params()
+    assert len(quarterly.CHALLENGERS[182]) == 3
+    assert quarterly.PUBLIC_WHEN_LISTED == date(2026, 9, 30)
 
 
 def test_drift_is_zero_for_the_same_data_and_large_for_a_shift():

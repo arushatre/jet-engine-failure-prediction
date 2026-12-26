@@ -44,3 +44,39 @@ window. A window where nothing is kept keeps its three. If the list changes, `PU
 at that commit (2026-09-30 while Q4 2026 is unreleased). If nothing is kept, neither changes. **Promotion still needs data
 nobody has seen:** the unchanged rule in `docs/AUTOMATION.md`, first possible with Q4 2026 for 90 days (from 2026-10-02) and
 Q1 2027 for 182 days (from 2026-09-30).
+
+## Result (2026-12-26)
+
+This is not evidence that any model is better. The periods had been used before, and with 8 tries per window a lucky pass is likely
+enough. It only decides what is compared on new data. The live forecast and the frozen settings did not change.
+
+18 runs were made, all with the code of commit `9ece286`, none crashed or was stopped. The numbers come from
+`results/challenger_search.json`. PR-AUC per fold is in the order of the table of folds. The gain is against the same
+window's baseline, with its 95% interval.
+
+| Window | Change | PR-AUC per fold | Mean PR-AUC | Mean Brier | Gain | Decision | Seconds |
+|---|---|---|---|---|---|---|---|
+| 90 days | baseline | 0.313, 0.376, 0.361, 0.359 | 0.3520 | 0.005108 |  | baseline | 40 |
+| 182 days | baseline | 0.321, 0.336 | 0.3285 | 0.010791 |  | baseline | 16 |
+| 90 days | running totals off | 0.340, 0.398, 0.360, 0.366 | 0.3660 | 0.005051 | +0.0139 (+0.0048 to +0.0222) | keep | 69 |
+| 90 days | 7-day changes off | 0.308, 0.349, 0.365, 0.354 | 0.3441 | 0.005137 | -0.0079 (-0.0173 to +0.0035) | discard | 71 |
+| 90 days | risk never falls as errors rise | 0.315, 0.361, 0.353, 0.350 | 0.3446 | 0.005159 | -0.0074 (-0.0156 to +0.0009) | discard | 73 |
+| 90 days | learning_rate 0.06 | 0.316, 0.363, 0.363, 0.354 | 0.3491 | 0.005134 | -0.0029 (-0.0106 to +0.0048) | discard | 75 |
+| 90 days | colsample_bytree 0.25 | 0.316, 0.369, 0.351, 0.342 | 0.3444 | 0.005163 | -0.0076 (-0.0174 to +0.0024) | discard | 70 |
+| 90 days | min_child_samples 50 | 0.324, 0.355, 0.361, 0.354 | 0.3486 | 0.005136 | -0.0034 (-0.0090 to +0.0037) | discard | 71 |
+| 90 days | path_smooth 100 | 0.316, 0.374, 0.363, 0.358 | 0.3528 | 0.005121 | +0.0007 (-0.0034 to +0.0052) | discard | 70 |
+| 90 days | extra_trees | 0.282, 0.366, 0.342, 0.346 | 0.3340 | 0.005201 | -0.0180 (-0.0324 to -0.0033) | discard | 71 |
+| 182 days | running totals off | 0.321, 0.341 | 0.3306 | 0.010739 | +0.0021 (-0.0064 to +0.0097) | discard | 33 |
+| 182 days | 7-day changes off | 0.311, 0.334 | 0.3222 | 0.010845 | -0.0064 (-0.0142 to +0.0005) | discard | 33 |
+| 182 days | risk never falls as errors rise | 0.313, 0.337 | 0.3248 | 0.010815 | -0.0038 (-0.0113 to +0.0035) | discard | 36 |
+| 182 days | learning_rate 0.06 | 0.309, 0.336 | 0.3225 | 0.010876 | -0.0060 (-0.0146 to +0.0004) | discard | 33 |
+| 182 days | colsample_bytree 0.25 | 0.315, 0.328 | 0.3218 | 0.010846 | -0.0068 (-0.0143 to +0.0005) | discard | 32 |
+| 182 days | min_child_samples 50 | 0.317, 0.333 | 0.3248 | 0.010819 | -0.0038 (-0.0079 to +0.0005) | discard | 32 |
+| 182 days | path_smooth 100 | 0.323, 0.338 | 0.3306 | 0.010786 | +0.0020 (-0.0016 to +0.0052) | discard | 32 |
+| 182 days | extra_trees | 0.278, 0.310 | 0.2944 | 0.011161 | -0.0342 (-0.0530 to -0.0160) | discard | 32 |
+
+- **90 days:** only "running totals off" passed, so it is kept and replaces the three listed challengers. Its gain comes mostly from the
+  two earlier folds. In the two later ones it is close to the baseline.
+- **182 days:** nothing passed, so its three challengers stay.
+- **Run 9 (two changes together)** was not made, because no window had two that passed.
+- `PUBLIC_WHEN_LISTED` stays 2026-09-30: Q4 2026 was still unreleased when the list changed.
