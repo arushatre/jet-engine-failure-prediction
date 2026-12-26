@@ -85,9 +85,14 @@ def test_three_bad_sensors_get_no_number(history):
     assert reply["unprotected"] is not None and "contributions" not in reply
 
 
-def test_unfamiliar_engine_gets_no_number(history):
-    history["sensors"] = {s: [v * 0.97 for v in values] for s, values in history["sensors"].items()}
-    assert ask(history).json()["predicted"] is None
+@pytest.mark.parametrize("factor, status", [(0.97, 200), (0.7, 422)])  # 0.7 leaves the unit limits
+def test_unfamiliar_engine_gets_no_number(history, factor, status):
+    history["sensors"] = {
+        s: [v * factor for v in values] for s, values in history["sensors"].items()}
+    scaled = pd.DataFrame(history["sensors"]).assign(unit=1, cycle=history["cycles"])
+    assert DETECTOR.check(scaled).state[-1] == "DONT_TRUST"
+    reply = ask(history)
+    assert reply.status_code == status and reply.json().get("predicted") is None
 
 
 @pytest.mark.parametrize("spoil", [
