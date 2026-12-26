@@ -293,7 +293,21 @@ def false_alarms(flagged, clean):
     per_engine = alarm.groupby(unit).agg(["sum", "count"])
     return {"cycles": float(alarm.mean()), "interval_95": interval(per_engine, share),
             "engines": float((per_engine["sum"] > 0).mean()),
-            "by_third_of_life": alarm.groupby(third).mean().to_dict()}
+            "by_third_of_life": alarm.groupby(third).mean().to_dict(),
+            "by_cycles_left": alarm.groupby(cycles_left(clean["RUL"][settled])).mean().to_dict()}
+
+
+def cycles_left(rul):
+    return pd.cut(rul, [0, 20, 40, 80, np.inf], right=False,
+                  labels=["under 20", "20 to 39", "40 to 79", "80 or more"]).astype(str)
+
+
+def clean_coverage(table, rul):
+    """How often the range holds the truth on clean cycles that got an answer, by cycles left."""
+    answered = table[table["state"] != DONT_TRUST]
+    covered = answered["true"].between(answered["low"], answered["high"])
+    return {"nominal": RANGE_COVERAGE, "coverage": float(covered.mean()),
+            "by_cycles_left": covered.groupby(cycles_left(rul[answered.index])).mean().to_dict()}
 
 
 def life_third(df):
@@ -308,7 +322,8 @@ def evaluate(detector, baseline, models, clean, faults, scale, healthy):
     report = {"engines": int(clean["unit"].nunique()),
               "false_alarms": {"detector": false_alarms(verdict.state != TRUST, clean),
                                "baseline": false_alarms(baseline.check(clean)[0], clean)},
-              "clean_answers": by_state(table, table["unit"]), "faults": {}}
+              "clean_answers": by_state(table, table["unit"]),
+              "clean_range": clean_coverage(table, clean["RUL"]), "faults": {}}
     results, after_fault = {}, []
     for name, fault in faults.items():
         df, runs = inject(clean, fault, detector.sensors, scale, healthy)

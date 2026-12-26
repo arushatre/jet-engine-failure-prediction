@@ -69,6 +69,33 @@ same tune engines to the same 0.5% budget.
    detection averaged over the tuning faults and unfamiliar-engine checks are unaffected. Decided before
    the 30 engines are opened.
 
+### Amendment to A (2026-12-26, before the 30 engines, FD002 or FD003 were opened)
+
+Written after tuning and an independent review. The review also ran the evaluation-only fault types on the 20 *tune*
+engines (83.5% noticed, against 48.3% for the baseline). No limit, check or rule was changed after seeing that.
+
+What the code does where the plan above was unclear or different:
+- Checks are removed one at a time, the least useful first, and the rest are measured again each round. Read literally, rule 2
+  would have removed three checks at once ("jump", "noisy", "drift"), but with "jump" gone the other two are worth 7.8 and
+  15.2 points. Only "jump" was removed. Which checks survive changes when the engines are split differently, so no claim is
+  made that each one is proven alone.
+- The unfamiliar-engine limit is the highest value seen on clean tune engines. That check is never up for removal, because no
+  tuning fault can show its worth.
+- The start of a fault is drawn for each engine and sensor. The first bad cycle has 19 to 39 cycles left.
+- "Within 20 cycles" means on the first 20 bad cycles. Delay is counted from 0. Any state other than TRUST counts as noticed,
+  even if the wrong sensor is named; naming is reported separately.
+- "Healthy mean" is the mean of the fit engines' first 30 cycles.
+- "Copies wear" adds the change in the sensor's own trailing mean. It is 1 of the 13 headline settings.
+- In multi-sensor faults the other sensors and the directions are random.
+- Tuning errors come from a model trained on the 50 fit engines, evaluation errors from one trained on the 70.
+- The model's *settings* were chosen earlier by cross-validation on all 100 training engines, these 30 included, so its errors
+  may look slightly better than on new engines. The detector never used the 30.
+
+Added to the report, with no change to any rule:
+- False alarms by cycles left. On the tune engines they all came in the last 9 cycles of 3 engines, which one overall share hides.
+- Coverage of the range on clean cycles, by cycles left. All faults start late in life, where ranges are widest compared with
+  the errors, so the CAUTION coverage alone would flatter the method.
+
 ## B. Drive failure model (written 2026-12-26, before any drive model was fitted)
 
 **What had been seen by then.** Counts for three shortlisted drive models on 2025-01-01 to 2025-09-30
