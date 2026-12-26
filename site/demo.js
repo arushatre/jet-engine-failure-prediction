@@ -438,7 +438,7 @@ function fromLink() {
 
 try {
   [files, recordings] = await Promise.all(['demo/engines.json', 'demo/recordings.json'].map(async url => {
-    const r = await fetch(url);
+    const r = await fetch(url, {signal: AbortSignal.timeout(15000)});
     if (!r.ok) throw new Error(`${url}: ${r.status}`);
     return r.json();
   }));

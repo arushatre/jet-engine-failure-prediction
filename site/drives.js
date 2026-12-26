@@ -185,7 +185,7 @@ function low(){
 }
 
 export async function load(url){
-  const reply=await fetch(url);
+  const reply=await fetch(url,{signal:AbortSignal.timeout(15000)});
   if(!reply.ok)throw new Error(reply.status);
   return reply.json();
 }
