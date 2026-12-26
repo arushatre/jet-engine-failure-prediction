@@ -10,6 +10,14 @@ function press(id,index){
   [...$(id).querySelectorAll('button')].forEach((b,i)=>b.setAttribute('aria-pressed',i===index));
 }
 
+// Why there is no savings figure: in the shortest windows the hits mostly failed before publishing.
+function tooLate(){
+  const short=Math.min(...data.windows.map(w=>w.days));
+  const [before,hits]=data.windows.filter(w=>w.days===short)
+    .reduce(([b,h],w)=>[b+w.warning.before,h+w.warning.days.length],[0,0]);
+  return `in the ${short}-day backtests, ${num(before)} of the model’s ${num(hits)} hits had already failed by the simulated publishing day, so a replacement could not have saved them.`;
+}
+
 function rule(){
   const w=data.windows[win], [atLeast,listed,mine,model]=w.rises[rise], c=costs();
   press('r-windows',win); press('r-rises',rise);
@@ -20,13 +28,10 @@ function rule(){
   const row=(name,a,b)=>el('tr',{},el('th',{scope:'row'},name),el('td',{},a),el('td',{},b));
   const counts=['Failed (hit)','Survived (a wasted swap)','Left with no failure']
     .map((name,i)=>row(name,num(mine[i]),num(model[i])));
-  const spend=c.error?[]:[
-    row('Swap cost',money(listed*c.swap),money(listed*c.swap)),
-    row('Failure cost avoided',money(mine[0]*c.fail),money(model[0]*c.fail)),
-    row('Avoided minus swaps',...[mine,model].map(l=>{const net=l[0]*c.fail-listed*c.swap;return `${net<0?'-':''}${money(Math.abs(net))}`}))];
+  const spend=c.error?[]:[row('Cost of replacing survivors',money(mine[1]*c.swap),money(model[1]*c.swap))];
   $('r-rows').replaceChildren(row('Drives listed',num(listed),num(listed)),...counts,...spend);
-  put('r-cost',c.error?`No costs shown. ${c.error} Fix it under “Replace, watch or leave”.`
-    :`Costs use your figures under “Replace, watch or leave”: ${money(c.fail)} a failure, ${money(c.swap)} a swap. They assume every listed drive is swapped and that each hit then avoids the whole failure cost.`);
+  put('r-cost',c.error?`No cost shown. ${c.error} Fix it under “Replace, watch or leave”.`
+    :`Uses your cost of ${money(c.swap)} a replacement, set under “Replace, watch or leave”. Drives that left are unknown, not survivors. No savings figure: ${tooLate()}`);
 }
 
 const svg=(tag,attrs)=>{

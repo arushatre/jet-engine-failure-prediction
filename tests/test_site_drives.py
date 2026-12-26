@@ -157,6 +157,14 @@ def test_the_rule_tally_is_recounted_from_the_results():
     assert sum(tally.values()) == len(diff)
 
 
+def test_nearly_all_short_window_hits_had_failed_before_publishing():
+    """The reason the page gives for showing no savings figure."""
+    windows = read("results/insights.json")["warning_time"]["windows"]
+    short = min(w["days"] for w in windows)
+    hits = [w["model"] for w in windows if w["days"] == short]
+    assert sum(h["failed_by_publishing"] for h in hits) > 0.9 * sum(h["failures"] for h in hits)
+
+
 def test_the_insight_parts_keep_their_labels():
     code = (ROOT / "site" / "insights.js").read_text()
     for label in ("Exploratory: made after these outcomes were known.", "The windows overlap",
@@ -166,6 +174,7 @@ def test_the_insight_parts_keep_their_labels():
         assert label in code
     assert "innerHTML" not in code
     assert "could not be seen" not in code
+    assert "No savings figure" in code and "avoided" not in code.lower()
 
 
 def test_the_guessing_game_is_fresh_and_does_not_give_the_answer_away():
