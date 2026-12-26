@@ -35,3 +35,14 @@ end.
 - LightGBM: 900 trees, learning rate 0.01, extremely randomised trees, other settings default.
 - Five ideas kept: 30-cycle window, cycle count, slope, slower boosting, randomised trees.
   Stronger regularisation was rejected because error near failure rose.
+
+**Upgrade, written before any of it was run.** The test set was already open, so these are
+secondary results. The headline model, its features, folds and cutoff do not change.
+- Baseline: a random forest (300 trees, at least 20 rows per leaf, a third of the features per
+  split) on the same features. It is not tuned, and it is reported whatever it scores.
+- Uncertainty: 95% bootstrap intervals over test engines, and validation recall by true RUL band.
+- Range: two more LightGBM models with the final settings predict the 10th and 90th
+  percentiles. Coverage of the capped RUL is reported against the nominal 80%.
+- Early warning: alert when the 10th percentile or the point estimate is below 30. It is kept
+  as a second tier only if, in validation, recall over at-risk cycles is at least 95% and
+  precision at the random cuts is at least 75%. It is scored on the test set only if kept.

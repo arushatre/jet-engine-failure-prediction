@@ -11,12 +11,16 @@ from rul.metrics import (
     RUL_CAP,
     alert_report,
     choose_cutoff,
+    engine_intervals,
+    range_report,
+    recall_by_rul,
     recall_interval,
     regression_report,
     rmse,
 )
 from rul.models import (
     FINAL,
+    QUANTILES,
     capped_rmse_by_fold,
     engine_folds,
     fit_predict,
@@ -25,18 +29,25 @@ from rul.models import (
 )
 from rul.plots import plot_predictions, plot_sensors
 
-MODELS = ["mean", "linear", "lightgbm"]
+MODELS = ["mean", "linear", "random_forest", "lightgbm"]
 ALERT_MODEL = "lightgbm"
 RESULTS = Path(__file__).parent / "results"
+
+
+def early_warning(predictions):
+    """The earlier of the point estimate and the low end of the range, so no alert is lost."""
+    return predictions["lightgbm_low"].clip(upper=predictions[ALERT_MODEL])
 
 
 def validate(train):
     folds, cuts = engine_folds(train), random_cuts(train)
     true, capped = train["RUL"], train["RUL"].clip(upper=RUL_CAP)
     at_cuts, at_risk = train.index.isin(cuts), true < AT_RISK
-    predictions = {name: out_of_fold(name, train, folds, FINAL) for name in MODELS}
+    predictions = {name: out_of_fold(name, train, folds, FINAL)
+                   for name in [*MODELS, *QUANTILES]}
     report = {"models": {}}
-    for name, predicted in predictions.items():
+    for name in MODELS:
+        predicted = predictions[name]
         by_fold = capped_rmse_by_fold(true, predicted, folds, at_cuts)
         report["models"][name] = {
             "rmse_capped_by_fold": by_fold,
@@ -54,6 +65,14 @@ def validate(train):
          "random_cuts": alert_report(true[at_cuts], predicted[at_cuts], cutoff)}
         for cutoff in sorted({AT_RISK, chosen})]
     report["chosen_cutoff"] = chosen
+    report["recall_by_rul"] = recall_by_rul(true, predicted, chosen)
+    low, high, warning = (predictions["lightgbm_low"], predictions["lightgbm_high"],
+                          early_warning(predictions))
+    report["range"] = range_report(true[at_cuts], low[at_cuts], high[at_cuts])
+    report["early_warning"] = {
+        "recall_every_at_risk_cycle": float((warning[at_risk] < chosen).mean()),
+        "recall_by_rul": recall_by_rul(true, warning, chosen),
+        "random_cuts": alert_report(true[at_cuts], warning[at_cuts], chosen)}
     return report
 
 
@@ -61,13 +80,16 @@ def score_test(train, cutoff):
     test, true = load_test()
     last_rows = test.groupby("unit")["cycle"].idxmax()
     predictions = {name: fit_predict(name, train, test, FINAL).loc[last_rows].set_axis(true.index)
-                   for name in MODELS}
+                   for name in [*MODELS, *QUANTILES]}
     final = predictions[ALERT_MODEL]
     plot_predictions(true, final, cutoff, RESULTS / "test_predictions.png")
-    return {"models": {name: regression_report(true, predicted)
-                       for name, predicted in predictions.items()},
+    return {"models": {name: regression_report(true, predictions[name]) for name in MODELS},
             "at_risk_engines": int((true < AT_RISK).sum()),
-            "alerts": [alert_report(true, final, c) for c in sorted({AT_RISK, cutoff})]}
+            "alerts": [alert_report(true, final, c) for c in sorted({AT_RISK, cutoff})],
+            "intervals_95": engine_intervals(true, final, cutoff),
+            "range": range_report(true, predictions["lightgbm_low"],
+                                  predictions["lightgbm_high"]),
+            "early_warning": alert_report(true, early_warning(predictions), cutoff)}
 
 
 def save(name, report):

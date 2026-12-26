@@ -12,7 +12,10 @@ from rul.features import build_features, informative_sensors
 from rul.metrics import (
     alert_report,
     choose_cutoff,
+    engine_intervals,
     nasa_score,
+    range_report,
+    recall_by_rul,
     recall_interval,
     regression_report,
     rmse,
@@ -87,7 +90,8 @@ def test_random_cuts_have_history_and_precede_failure(engines):
     assert cuts["RUL"].min() >= 1
 
 
-@pytest.mark.parametrize("name", ["mean", "linear", "lightgbm"])
+@pytest.mark.parametrize("name", ["mean", "linear", "random_forest", "lightgbm",
+                                  "lightgbm_low"])
 def test_held_out_target_never_reaches_the_model(engines, name):
     train, held_out = engines[engines["unit"] <= 8], engines[engines["unit"] > 8]
     predicted = fit_predict(name, train, held_out.drop(columns="RUL"), CONFIG)
@@ -161,3 +165,29 @@ def test_download_retries_and_rejects_a_bad_archive(monkeypatch, tmp_path):
     with pytest.raises(ValueError, match="checksum"):
         data.fetch()
     assert not responses and not (tmp_path / "raw").exists()
+
+
+def test_quantile_models_give_an_ordered_range(engines):
+    train, held_out = engines[engines["unit"] <= 8], engines[engines["unit"] > 8]
+    low, high = (fit_predict(name, train, held_out, CONFIG)
+                 for name in ("lightgbm_low", "lightgbm_high"))
+    assert low.mean() < high.mean()
+
+
+def test_early_warning_keeps_every_standard_alert():
+    predictions = {"lightgbm_low": pd.Series([20, 35, 50]), "lightgbm": pd.Series([40, 25, 60])}
+    assert run.early_warning(predictions).tolist() == [20, 25, 50]
+
+
+def test_range_and_band_reports():
+    true = pd.Series([2, 27, 28, 200])
+    assert range_report(true, pd.Series([0, 30, 20, 100]), pd.Series([4, 40, 30, 125])) == {
+        "coverage": 0.75, "mean_width": 12.25}
+    bands = recall_by_rul(true, pd.Series([1, 29, 31, 5]), 30)
+    assert bands["0-4"] == 1 and bands["25-29"] == 0.5
+
+
+def test_engine_intervals_bracket_the_estimate():
+    true = pd.Series([10, 20, 100, 200])
+    assert engine_intervals(true, pd.Series([13, 23, 103, 122]), 30) == {
+        "rmse_capped": pytest.approx([3, 3]), "recall": [1, 1]}

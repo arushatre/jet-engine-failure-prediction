@@ -1,10 +1,11 @@
-"""The three models, and cross-validation that keeps engines whole."""
+"""The models, and cross-validation that keeps engines whole."""
 from dataclasses import dataclass, field
 
 import numpy as np
 import pandas as pd
 from lightgbm import LGBMRegressor
 from sklearn.dummy import DummyRegressor
+from sklearn.ensemble import RandomForestRegressor
 from sklearn.linear_model import LinearRegression
 from sklearn.model_selection import GroupKFold
 from sklearn.pipeline import make_pipeline
@@ -17,6 +18,7 @@ SEED = 42
 FOLDS = 5
 CUTS_PER_ENGINE = 20
 MIN_HISTORY = 30
+QUANTILES = {"lightgbm_low": 0.1, "lightgbm_high": 0.9}
 
 
 @dataclass(frozen=True)
@@ -36,7 +38,12 @@ def make_model(name, config):
         return DummyRegressor()
     if name == "linear":
         return make_pipeline(StandardScaler(), LinearRegression())
+    if name == "random_forest":
+        return RandomForestRegressor(n_estimators=300, min_samples_leaf=20, max_features=1 / 3,
+                                     random_state=SEED, n_jobs=4)
     params = {"n_estimators": 300, "learning_rate": 0.03} | config.lightgbm
+    if name in QUANTILES:
+        params |= {"objective": "quantile", "alpha": QUANTILES[name]}
     return LGBMRegressor(**params, random_state=SEED, deterministic=True,
                          force_col_wise=True, n_jobs=4, verbose=-1)
 

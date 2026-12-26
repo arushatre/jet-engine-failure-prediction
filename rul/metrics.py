@@ -49,3 +49,31 @@ def recall_interval(units, true, predicted, cutoff, seed=0):
     per_engine = (predicted[at_risk] < cutoff).groupby(units[at_risk]).mean().to_numpy()
     samples = np.random.default_rng(seed).choice(per_engine, (10_000, len(per_engine)))
     return [float(q) for q in np.quantile(samples.mean(axis=1), [0.025, 0.975])]
+
+
+def recall_by_rul(true, predicted, cutoff, width=5):
+    """Recall within each band of true RUL, to show where the alert is weak."""
+    return {f"{low}-{low + width - 1}":
+            float((predicted[(true >= low) & (true < low + width)] < cutoff).mean())
+            for low in range(0, AT_RISK, width)}
+
+
+def range_report(true, low, high):
+    """How often the predicted range holds the capped RUL, and how wide it is."""
+    capped = true.clip(upper=RUL_CAP)
+    return {"coverage": float(((low <= capped) & (capped <= high)).mean()),
+            "mean_width": float((high - low).mean())}
+
+
+def engine_intervals(true, predicted, cutoff, seed=0):
+    """95% bootstrap intervals over engines, one row per engine. The model is not refitted."""
+    rows = np.random.default_rng(seed).integers(0, len(true), (10_000, len(true)))
+    squared = ((predicted - true.clip(upper=RUL_CAP)) ** 2).to_numpy()
+    at_risk = (true < AT_RISK).to_numpy()
+    caught = at_risk & (predicted < cutoff).to_numpy()
+    n_at_risk = at_risk[rows].sum(axis=1)
+    usable = n_at_risk > 0
+    samples = {"rmse_capped": np.sqrt(squared[rows].mean(axis=1)),
+               "recall": caught[rows].sum(axis=1)[usable] / n_at_risk[usable]}
+    return {name: [float(q) for q in np.quantile(values, [0.025, 0.975])]
+            for name, values in samples.items()}
