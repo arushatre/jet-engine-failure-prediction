@@ -348,8 +348,13 @@ try {
     }
     say('d-note', $('d-note').textContent || 'Press Play to run these settings.');
   });
-  const runNow = () => { say('d-note', ''); history.replaceState(null, '', linkFor(fields())); play(); };
-  $('d-form').addEventListener('submit', event => { event.preventDefault(); runNow(); });
+  const runNow = (note = '') => { say('d-note', note); history.replaceState(null, '', linkFor(fields())); play(); };
+  // Play right after typing keeps the word that the start flight was moved.
+  $('d-form').addEventListener('submit', event => {
+    event.preventDefault();
+    const note = $('d-note').textContent;
+    runNow(note.endsWith('moved there.') ? note : '');
+  });
   document.querySelectorAll('[data-kind]').forEach(b => b.addEventListener('click', () => {
     load(DEFAULTS[b.dataset.kind]);
     runNow();
