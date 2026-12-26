@@ -44,7 +44,7 @@ h1{font-size:clamp(30px,4.2vw,48px);line-height:1.08;font-weight:650;letter-spac
 .lead{margin-top:14px;font-size:19px;line-height:1.5;color:var(--mut);max-width:62ch}
 .go{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-top:18px}
 .go a{display:inline-flex;align-items:center;min-height:40px}
-.go .note{margin:0 0 0 auto}
+.go .note{margin:0 0 0 auto}.end{margin-top:40px}
 #d-state{scroll-margin-top:72px}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:48px 0 0;padding:0;border-top:1px solid var(--rule);list-style:none}
 .stats li{padding:22px 28px 0 0}
@@ -110,8 +110,8 @@ tbody tr:last-child>*{border-bottom:0;font-weight:650}
 .demo .box{margin-top:0}
 .bench{display:grid;grid-template-columns:264px minmax(0,1fr);gap:32px}
 .kinds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
-.kinds button,#d-copy{font-size:14px;font-weight:500;min-height:40px;padding:6px 10px;border:1px solid var(--edge);border-radius:8px;background:var(--card)}
-.kinds button:hover,#d-copy:hover{border-color:var(--ink)}
+.kinds button,#d-copy,#d-stop{font-size:14px;font-weight:500;min-height:40px;padding:6px 10px;border:1px solid var(--edge);border-radius:8px;background:var(--card)}
+.kinds button:hover,#d-copy:hover,#d-stop:hover{border-color:var(--ink)}
 .kinds button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
 #d-what{margin-block:12px;min-height:4.8em}
 .fields{display:grid;gap:12px;padding-block:8px 4px}
@@ -124,6 +124,7 @@ tbody tr:last-child>*{border-bottom:0;font-weight:650}
 .acts{display:flex;gap:8px;margin-top:12px}#d-play{flex:1}
 #demo-box button:disabled{cursor:default}
 .note{font-size:13px;color:var(--mut);max-width:64ch}.note:not(:empty){margin-top:10px}
+#d-guide{display:flex;align-items:start;justify-content:space-between;gap:16px}#d-stop{flex:none;padding-inline:14px}
 #d-caption:not(:empty){margin-bottom:14px;min-height:3.2em;max-width:60ch;font-weight:600}
 #d-status:not(:empty),#d-record:not(:empty){margin-bottom:14px;font-weight:600}
 #d-record:not(:empty){border:1px dashed var(--warn);border-radius:8px;padding:6px 12px}
@@ -244,7 +245,7 @@ summary{cursor:pointer;width:fit-content;min-height:24px}
 <h1>It predicts which machines will die, and tells you when not to trust it.</h1>
 <p class="lead">Break a sensor on a simulated jet engine and see whether Failcast catches it, or refuses to answer. For real hard drives, where it has no such check, it published a forecast of 17,914 drives before the results were released. <span id="p-unscored">None of it is scored yet.</span></p>
 <div class="go"><button id="d-go" type="button" disabled>Show me in 20 seconds</button><a href="#public">See the live drive forecast</a>
-<p class="note">Built by Arush Atre</p></div>
+<p class="note">Built by <a href="https://github.com/arushatre">Arush Atre</a></p></div>
 <section class="demo" aria-labelledby="demo">
 <div class="box" id="demo-box">
 <div class="bench">
@@ -275,7 +276,7 @@ summary{cursor:pointer;width:fit-content;min-height:24px}
 <noscript>This demo needs JavaScript.</noscript>
 </div>
 <div class="read">
-<p id="d-caption" aria-live="polite"></p>
+<div id="d-guide"><p id="d-caption" aria-live="polite"></p><button id="d-stop" type="button" hidden>Stop</button></div>
 <p id="d-status" aria-live="polite">Loading the demo…</p>
 <p id="d-record" aria-live="polite"></p>
 <div id="d-out">
@@ -510,6 +511,7 @@ summary{cursor:pointer;width:fit-content;min-height:24px}
 </ul>
 </div>
 </div>
+<p class="go end"><a href="#demo">Break another sensor</a><a href="https://github.com/arushatre/jet-engine-failure-prediction">Read the code</a></p>
 </section>
 <script type="module" src="drives.js"></script>
 <script type="module" src="insights.js"></script>
@@ -517,7 +519,7 @@ summary{cursor:pointer;width:fit-content;min-height:24px}
 <footer><div class="wrap">
 <p>Engine data: NASA C-MAPSS, which is simulated. Drive data: <a href="https://www.backblaze.com/cloud-storage/resources/hard-drive-test-data">Backblaze Hard Drive Test Data</a>, from real drives.</p>
 <p>Not for real maintenance or safety decisions. Neither NASA nor Backblaze endorses this project.</p>
-<p>Built by Arush Atre with Python, Pandas, scikit-learn and LightGBM. A “flight” here is one cycle in the NASA data.</p>
+<p>Built by <a href="https://github.com/arushatre">Arush Atre</a> with Python, Pandas, scikit-learn and LightGBM. A “flight” here is one cycle in the NASA data.</p>
 <nav aria-label="Project links"><a href="https://github.com/arushatre/jet-engine-failure-prediction/blob/main/LICENSE">Licence</a><a href="https://github.com/arushatre/jet-engine-failure-prediction/blob/main/MODEL_CARD.md">Engine model card</a><a href="https://github.com/arushatre/jet-engine-failure-prediction/blob/main/docs/MODEL_CARD_DRIVES.md">Drive model card</a><a href="/api/docs">API docs</a><a href="https://github.com/arushatre/jet-engine-failure-prediction">Code</a><a href="https://github.com/arushatre/jet-engine-failure-prediction/blob/main/run.py">Code behind the engine numbers</a></nav>
 </div></footer>
 <script type="module" src="pairs.js"></script>

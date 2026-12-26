@@ -130,6 +130,12 @@ async function ask(scenario, signal) {
   return {error: 'The live API did not give a prediction. Only the example each sabotage button loads has a recording: press one, or press Play to try again.'};
 }
 
+function guide(on) {
+  touring = on;
+  if (document.activeElement === $('d-stop')) document.querySelector('[data-kind]').focus({preventScroll: true}); // it is about to go
+  $('d-stop').hidden = !on;
+}
+
 function clear() {
   cancelAnimationFrame(frame);
   run = null;
@@ -142,7 +148,7 @@ function clear() {
 // Drop whatever is running and return the signal of the run that replaces it.
 function stop() {
   request?.abort();
-  touring = false;
+  guide(false);
   clear();
   say('d-status', '');
   say('d-caption', '');
@@ -187,7 +193,7 @@ async function play() {
 // The guided run: about 20 seconds through the same code as Play. Both setups have recordings.
 async function tour() {
   const {freeze, swap} = DEFAULTS, signal = stop();
-  touring = true;
+  guide(true);
   const select = s => { load(s); history.replaceState(null, '', linkFor(fields())); };
   const step = async (caption, to, ms) => {
     say('d-caption', caption);
@@ -214,13 +220,13 @@ async function tour() {
   const trace = run.reply.trace, n = trace.length, end = trace[n - 1];
   if (!await step(`3 of 4. Engine ${freeze.engine} again. Its ${NAMES[freeze.sensor][0]} sensor freezes at flight ${freeze.from}. Watch the two lines split.`, n - 1, 5000)) return;
   if (!await step(`4 of 4. The truth: ${run.e.true_left} flights were left. No checks said ${Math.round(end.unprotected)}, Failcast said ${Math.round(end.predicted)}. Your turn: break one.`, n, 5000)) return;
-  touring = false;
+  guide(false);
 }
 
 // Any other control, or Escape, ends the guided run where a Play would have ended.
 function cancel() {
   if (!touring) return;
-  touring = false;
+  guide(false);
   request.abort();
   cancelAnimationFrame(frame);
   say('d-status', '');
