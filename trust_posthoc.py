@@ -8,7 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
-from rul.data import load_train
+from rul.data import fetch, load_train
 from rul.trust import TRUST
 from trust_eval import (
     HEADLINE,
@@ -30,6 +30,7 @@ NO_FAULT = {"kind": "offset", "size": 0}  # adds zero, so the readings stay as t
 def main():
     saved = json.loads(REPORT.read_text())
     published = saved["evaluation"]
+    fetch()
     train = load_train()
     fit_units, _, evaluation_units = split(train["unit"])
     clean = engines(train, evaluation_units)

@@ -296,9 +296,10 @@ class SensorLimits:
 
 def build():
     """The live detector: the evaluated limits, with normal behaviour learned from all 100 engines."""
-    from rul.data import load_train
+    from rul.data import fetch, load_train
     from rul.features import informative_sensors
 
+    fetch()
     train = load_train()
     limits = json.loads((SERVING.parents[1] / "results" / "trust.json").read_text())["tune"]["limits"]
     SERVING.write_text(Detector.fit(train, informative_sensors(train)).with_limits(limits).to_json()

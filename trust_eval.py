@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from rul.data import COLUMNS, RAW, add_rul, load_train
+from rul.data import COLUMNS, add_rul, archive, fetch, load_train
 from rul.features import build_features, informative_sensors
 from rul.metrics import RANGE_COVERAGE, RUL_CAP, range_margin, rmse, widen
 from rul.models import FINAL, SEED, engine_folds, make_model, out_of_fold, random_cuts
@@ -359,7 +359,7 @@ def headline(results, names):
 
 
 def load_unfamiliar(name):
-    with zipfile.ZipFile(RAW / "CMAPSSData.zip") as zipped:
+    with zipfile.ZipFile(io.BytesIO(archive())) as zipped:
         text = io.BytesIO(zipped.read(f"train_{name}.txt"))
     return add_rul(pd.read_csv(text, sep=r"\s+", header=None, names=COLUMNS))
 
@@ -436,6 +436,7 @@ def main():
     saved = json.loads(REPORT.read_text()) if REPORT.exists() else {}
     if "evaluation" in saved:
         raise SystemExit(f"already opened: move {REPORT} aside to reproduce it from the start")
+    fetch()
     train = load_train()
     units = split(train["unit"])
     if args.open:
