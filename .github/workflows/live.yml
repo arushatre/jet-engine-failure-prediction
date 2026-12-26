@@ -11,7 +11,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 90  # up to about 4 minutes a forecast file, twice, when GitHub hangs
     permissions:
       contents: read
     steps:

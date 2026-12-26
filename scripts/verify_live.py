@@ -21,8 +21,9 @@ WAITS = (10, 30, 60)  # seconds before each new try of a file link
 
 def fetch(url, body=None, headers=None):
     data = None if body is None else json.dumps(body).encode()
-    request = urllib.request.Request(url, data,
-                                     {"Content-Type": "application/json", **(headers or {})})
+    request = urllib.request.Request(url, data, {"Content-Type": "application/json"})
+    for name, value in (headers or {}).items():  # a token must not follow a redirect to another host
+        request.add_unredirected_header(name, value)
     try:
         with urllib.request.urlopen(request, timeout=30) as response:
             return response.status, response.read(), response.headers
