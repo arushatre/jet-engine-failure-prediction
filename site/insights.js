@@ -1,5 +1,5 @@
 // The parts drawn from insights.json. If it does not load, they stay hidden.
-import {$,el,num,date,days,about,costs,load,picked} from './drives.js';
+import {$,el,num,date,days,about,costs,load,picked,onScore} from './drives.js';
 
 let data, win, rise=0;
 
@@ -29,6 +29,45 @@ function rule(){
     :`Costs use your figures under “Replace, watch or leave”: ${money(c.fail)} a failure, ${money(c.swap)} a swap. They assume every listed drive is swapped and that each hit then avoids the whole failure cost.`);
 }
 
+const svg=(tag,attrs)=>{
+  const node=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);
+  return node;
+};
+
+// One dot per hit. Days close together share a column, so dots stack instead of hiding each other.
+function strip(w){
+  const bin=Math.ceil(w.end/45), stacks={};
+  const at=w.days.map(day=>{const column=Math.floor(day/bin);stacks[column]=(stacks[column]??0)+1;return [column,stacks[column]]});
+  const height=Math.max(...Object.values(stacks))*8+8, x=day=>`${day/w.end*100}%`;
+  $('w-svg').setAttribute('height',height);
+  $('w-svg').replaceChildren(svg('line',{x1:0,x2:'100%',y1:height-1,y2:height-1}),
+    ...at.map(([column,n])=>svg('circle',{cx:x(Math.min(column*bin+bin/2,w.end)),cy:height-n*8,r:3})),
+    svg('line',{class:'cut-line',x1:x(w.publishing_day),x2:x(w.publishing_day),y1:0,y2:height}));
+  $('w-from').textContent='Data cutoff';
+  $('w-to').textContent=`Day ${num(w.end)}, window closes`;
+}
+
+function warning(s,w){
+  const locked=s.kind==='LOCKED TEST';
+  $('w-box').hidden=!w||s.kind==='LIVE';
+  if($('w-box').hidden)return;
+  const {before,publishing_day}=w.warning, hits=w.warning.days.length, after=hits-before;
+  $('w-strip').hidden=locked;
+  if(locked){
+    $('w-say').textContent=`The locked test had no publishing date. The backtest with the same data cutoff and length did: only ${num(after)} of its ${num(hits)} model hits came after its simulated publishing day, ${date(w.published)}.`;
+    return;
+  }
+  $('w-say').textContent=`${before>hits/2?'Most hits came before publishing. ':''}Of the model’s ${num(hits)} hits, ${num(before)} had already failed by the simulated publishing day (${date(w.published)}, day ${num(publishing_day)} after the data cutoff) and ${num(after)} failed after it. The median hit failed ${num(w.warning.median)} days after the data cutoff. Exploratory: made after these outcomes were known.`;
+  strip(w.warning);
+}
+
+// The backtest behind the picked window, or the one with the same cutoff and length.
+function scored(s){
+  const w=data.windows.find(w=>w.cutoff===s.cutoff&&w.days===s.days);
+  warning(s,w);
+}
+
 function setUp(){
   const windows=data.windows.length, rises=data.windows[0].rises, {wins,ties,losses}=data.tally;
   $('r-windows').append(...data.windows.map((w,i)=>el('button',{type:'button',onclick:()=>{win=i;rule()}},`${date(w.cutoff)}, ${days(w.days)}`)));
@@ -40,6 +79,7 @@ function setUp(){
   for(const id of ['a-fail','a-swap'])$(id).addEventListener('input',rule);
   rule();
   $('r-section').hidden=false;
+  onScore.push(scored); scored(picked());
 }
 
 // drives.js has already said so if its own data did not load.

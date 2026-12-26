@@ -147,7 +147,13 @@ section{margin-top:56px}h2{font-size:21px}
 #sum{min-height:4.8em}#say{min-height:6.4em}th,td{padding-left:10px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}.tile:hover{transform:none}}
 /* Hard drives */
-.vsec .box>*+*{margin-top:14px}.vsec p{max-width:70ch}
+.vsec .box>*+*{margin-top:14px}
+#w-box>*+*{margin-top:10px}
+#w-svg{display:block;width:100%;overflow:visible}
+#w-svg circle{fill:var(--acc)}#w-svg line{stroke:var(--mut)}#w-svg .cut-line{stroke:var(--ink);stroke-width:2;stroke-dasharray:4 3}
+.drv .w-ax{display:flex;justify-content:space-between;max-width:none;margin-top:4px;font-size:12px;color:var(--mut)}
+.key .k-dot{width:8px;height:8px;border-radius:50%;background:var(--acc)}
+.vsec p{max-width:70ch}
 .vs thead th:nth-child(n+2),.vs td{width:24%}
 [hidden]{display:none!important}
 .box code{font-size:13px;overflow-wrap:anywhere}
@@ -307,7 +313,16 @@ summary{cursor:pointer;width:fit-content;min-height:24px}
 <div class="grid" id="s-grid" role="group" aria-label="The listed drives in rank order. Use the arrow keys to move."></div>
 <div class="key"><span><i class="sw k-f"></i>Failed (hit)</span><span><i class="sw k-s"></i><i class="m miss"></i>Survived (miss)</span><span><i class="sw k-l"></i>Left without a failure (no hit)</span></div>
 <p id="s-say" aria-live="polite"></p>
-<details><summary id="s-missed-sum"></summary><ul id="s-missed"></ul></details>
+<details id="s-bare"><summary id="s-missed-sum"></summary><ul id="s-missed"></ul></details>
+<div id="w-box" hidden>
+<h3>Warning time</h3>
+<p id="w-say"></p>
+<div id="w-strip" aria-hidden="true">
+<svg id="w-svg"></svg>
+<p class="w-ax"><span id="w-from"></span><span id="w-to"></span></p>
+<div class="key"><span><i class="k-dot"></i>One hit, on the day it failed</span><span><i class="k-c"></i>Simulated publishing day</span></div>
+</div>
+</div>
 </div>
 </section>
 

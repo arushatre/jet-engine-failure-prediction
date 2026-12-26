@@ -109,6 +109,7 @@ def test_the_rule_tally_is_recounted_from_the_results():
 def test_the_insight_parts_keep_their_labels():
     code = (ROOT / "site" / "insights.js").read_text()
     for label in ("Exploratory: made after these outcomes were known.", "The windows overlap",
-                  "no clear lead", "wasted swap", "had no reading"):
+                  "no clear lead", "wasted swap", "had no reading",
+                  "Most hits came before publishing.", "had no publishing date"):
         assert label in code
     assert "innerHTML" not in code
