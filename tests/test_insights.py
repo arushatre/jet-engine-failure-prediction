@@ -8,7 +8,7 @@ import pytest
 
 from drives import insights
 from drives.extract import DATA
-from drives.ledger import SCORES
+from drives.ledger import FORECASTS, SCORES
 from drives.model import WARNINGS
 
 FILE = json.loads(insights.OUT.read_text())
@@ -94,3 +94,26 @@ def test_warning_days_match_the_raw_daily_files():
 @needs_data
 def test_committed_file_equals_a_fresh_build():
     assert insights.OUT.read_text() == insights.build()
+
+
+def test_pairs_hold_one_failed_drive_and_one_survivor_with_published_chances():
+    for (ours, ledger), (cutoff, days, _) in zip(windows("pairs"), CLOSED):
+        folder = next(FORECASTS / e["folder"] for e in json.loads(SCORES.read_text())
+                      if e["kind"] == "BACKTEST" and e["data_cutoff"] == cutoff)
+        chance = pd.read_csv(folder / "all_drives.csv", index_col="serial_number")[f"p{days}"]
+        outcome = {o["serial_number"]: o["outcome"] for o in ledger["outcomes"]}
+        assert len(ours["pairs"]) == insights.PAIRS
+        assert len({d[0] for pair in ours["pairs"] for d in pair}) == 2 * insights.PAIRS
+        for pair in ours["pairs"]:
+            for (serial, p, values), want in zip(pair, ("failed", "survived")):
+                assert p == chance[serial] and len(values) == len(ours["shown"])
+                assert outcome.get(serial, want) == want  # outcomes holds the top 100 only
+
+
+def test_right_is_the_share_of_pairs_put_in_order():
+    x = pd.DataFrame(0.0, list("abcd"), insights.SHOWN)
+    x["smart_187_raw_change_30"] = [np.nan, 3, 0, 0]
+    y, p = pd.Series([1, 1, 0, np.nan], x.index), pd.Series([.1, .9, .5, .99], x.index)
+    with pytest.MonkeyPatch.context() as m:
+        m.setattr(insights, "PAIRS", 1)
+        assert insights.pairs(x, p, y)["right"] == {"model": .5, "smart_187": .5}

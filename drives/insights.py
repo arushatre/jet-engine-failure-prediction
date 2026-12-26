@@ -6,6 +6,7 @@ import json
 from datetime import date
 
 import pandas as pd
+from sklearn.metrics import roc_auc_score
 
 from drives.dataset import features, labels, outcomes
 from drives.ledger import FORECASTS, ROOT, SCORES, list_result, verify
@@ -18,6 +19,8 @@ BASELINE = "30-day change in SMART 187"
 CHANGES = [f"{c}_change_30" for c in WARNINGS]
 RANKS = (100, 200, 500, 1000, 2000, 5000)  # a bin starts one rank after each of these
 LOWEST = 10
+PAIRS, SEED = 10, 0
+SHOWN = ["smart_9_raw", *WARNINGS, *CHANGES]
 NOTES = {
     "your_rule": "Rule: SMART 187 (reported uncorrectable errors) rose by at least at_least in the 30 days up to the "
                  "cutoff. A drive with no reading 30 days earlier is not listed and is counted in no_reading. "
@@ -27,6 +30,9 @@ NOTES = {
                     "simulated publishing date. Zero or less after publishing means it had already failed by then.",
     "misses": "No warning sign: SMART 5, 187, 188, 197 and 198 raw values are all zero at the cutoff and none "
               "changed in 30 days. Unknown: no sign seen, but a value is missing.",
+    "pairs": "One drive that failed in the window and one that did not, both drawn at random with a fixed seed and "
+             "never picked by hand. right is how often each score puts the failed drive first over every such pair in "
+             "the window, with ties counted as half. A missing SMART 187 rise ranks last.",
 }
 
 
@@ -91,6 +97,18 @@ def misses(x, p, order, y, top):
                               for s in missed[::-1][:LOWEST]]}}
 
 
+def pairs(x, p, y):
+    """Fixed random pairs for the guessing game: [failed drive, survivor], then the score over all pairs."""
+    def show(s):
+        return [s, float(p[s]), [None if pd.isna(v) else int(v) for v in x.loc[s, SHOWN]]]
+    drawn = [y.index[y == label].to_series().sample(PAIRS, random_state=SEED) for label in (1, 0)]
+    known = y.dropna().index
+    rise = x.loc[known, "smart_187_raw_change_30"].fillna(-float("inf")).rank()
+    return {"shown": SHOWN, "pairs": [[show(a), show(b)] for a, b in zip(*drawn)],
+            "right": {"model": round(float(roc_auc_score(y[known], p[known])), 4),
+                      "smart_187": round(float(roc_auc_score(y[known], rise)), 4)}}
+
+
 def build():
     blocks = {name: {"label": LABEL, "note": note, "windows": []} for name, note in NOTES.items()}
     for entry in json.loads(SCORES.read_text()):
@@ -124,7 +142,8 @@ def build():
                                        pd.Timestamp(published))
                      for key, name in (("model", "model"), ("smart_187", BASELINE))}
             for name, part in (("your_rule", your_rule(x, order, y, lists)),
-                               ("warning_time", times), ("misses", misses(x, p, order, y, top))):
+                               ("warning_time", times), ("misses", misses(x, p, order, y, top)),
+                               ("pairs", pairs(x, p, y))):
                 blocks[name]["windows"].append(when | part)
     return json.dumps(blocks, separators=(",", ":")) + "\n"
 
