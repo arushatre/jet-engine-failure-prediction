@@ -1,14 +1,14 @@
 {
-  "measured_at": "2026-12-26T08:28:34+00:00",
+  "measured_at": "2026-12-26T14:25:25+00:00",
   "calls": 60,
-  "first_call_ms": 5400,
+  "first_call_ms": 4986,
   "first_call_was_cold": true,
   "round_trip": {
-    "p50_ms": 231,
-    "p95_ms": 512
+    "p50_ms": 253,
+    "p95_ms": 277
   },
   "model_only": {
-    "p50_ms": 73,
-    "p95_ms": 77
+    "p50_ms": 79,
+    "p95_ms": 83
   }
 }
