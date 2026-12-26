@@ -6,6 +6,7 @@ import pandas as pd
 import pytest
 
 from drives import dataset, ledger, quarterly
+from drives.model import Fleet
 
 CUTOFF = date(2026, 3, 31)
 START = date(2025, 1, 1)
@@ -219,3 +220,24 @@ def test_baseline_lists_rank_the_worst_first(monkeypatch):
     x.loc["a", "smart_187_raw_change_30"] = np.nan
     lists = ledger.baseline_lists(x)
     assert lists["30-day change in SMART 187"] == ["b", "a"] and lists["warning rule"][0] == "c"
+
+
+def test_each_challenger_is_fitted_with_its_own_settings(data, monkeypatch):
+    class Named(Fleet):
+        def __init__(self, name):
+            self.name = name
+
+        def probability(self, x):
+            return np.full(len(x), self.name)
+
+    compared = []
+    listed = {10: quarterly.CHALLENGERS[90], 20: quarterly.CHALLENGERS[182]}
+    settings = {name: Named(name) for name in quarterly.all_settings()}
+    monkeypatch.setattr(quarterly, "DATA", data)
+    monkeypatch.setattr(quarterly, "days_of", lambda name: [START + timedelta(85)])
+    monkeypatch.setattr(quarterly, "CHALLENGERS", listed)
+    monkeypatch.setattr(quarterly, "all_settings", lambda: settings)
+    monkeypatch.setattr(quarterly, "judge", lambda y, p, *rest: compared.append(p) or [])
+    quarterly.challenge("Q1_2025", [])
+    assert [list(p) for p in compared] == [["lightgbm 7 leaves", *listed[w]] for w in listed]
+    assert all(set(values) == {name} for p in compared for name, values in p.items())

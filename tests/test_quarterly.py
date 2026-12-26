@@ -276,3 +276,12 @@ def test_drift_is_zero_for_the_same_data_and_large_for_a_shift():
 
 def test_every_needed_column_is_extracted():
     assert set(LEVELS + COUNTERS) <= set(quarterly.SCHEMA.names)
+
+
+def test_a_gain_that_could_be_chance_is_not_promoted():
+    y, p = synthetic()
+    slight = p["current"] + 0.04 * y + np.random.default_rng(1).normal(0, 0.1, len(y))
+    (row,) = quarterly.judge(y, {"current": p["current"], "slight": slight}, "current",
+                             date(2026, 10, 2), draws=200)
+    assert row["difference"] > 0 > row["difference_95"][0]
+    assert row["decision"] == "rejected"

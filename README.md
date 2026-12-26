@@ -247,6 +247,7 @@ python3.11 -m venv .venv && .venv/bin/pip install -r requirements.txt
 | Repeat the drive model choice (needs the drive data; move `results/drives.json` away first) | `.venv/bin/python -m drives.model 182 && .venv/bin/python -m drives.model 90` |
 | Score the forecasts (needs the drive data) | `.venv/bin/python -m drives.ledger score` |
 | Rebuild a backtest (needs the drive data; delete its folder first) | `.venv/bin/python -m drives.ledger backtest 2026-06-30` |
+| Repeat the challenger search (about 15 minutes; needs the drive data; move `results/challenger_search.json` away first) | `.venv/bin/python -m drives.search` |
 | Rebuild the exploratory analysis (needs the drive data) | `.venv/bin/python -m drives.insights` |
 | Handle a new quarter, if one is public | `.venv/bin/python -m drives.quarterly` |
 
