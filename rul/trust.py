@@ -6,23 +6,34 @@ sensor from any set of others, so a suspect can be left out before the next one 
 """
 import json
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 
-from rul.checks import repeat_lengths
 from rul.features import build_features
 
+SERVING = Path(__file__).parents[1] / "artifacts" / "trust-v1.json"
 TRUST, CAUTION, DONT_TRUST = STATES = ("TRUST", "CAUTION", "DONT_TRUST")
 SHORT_HISTORY = 30  # cycles; also the window for counting gaps
 MAX_GAPS = 3
 REFUSE_AT = 3  # suspect sensors
 NOISE_WINDOW = 10
-LEVEL_WINDOWS = {"jump": 5, "drift": 20}
+LEVEL_WINDOWS = {"jump": 5, "drift": 20}  # tuning dropped "jump"; it stays so that can be rebuilt
 CHECKS = ("missing", "frozen", "noisy", *LEVEL_WINDOWS)
 
 
 def rolling(values, units, window):
     return values.groupby(np.asarray(units)).rolling(window, min_periods=1)
+
+
+def repeat_lengths(history, sensors):
+    """How many cycles in a row each sensor has shown its current value."""
+    engine = history["unit"]
+    runs = {}
+    for sensor in sensors:
+        changed = (history[sensor] != history[sensor].shift()) | (engine != engine.shift())
+        runs[sensor] = changed.groupby(changed.cumsum()).cumcount() + 1
+    return history[[]].assign(**runs)
 
 
 def noise_scale(df, sensors):
@@ -254,3 +265,18 @@ class SensorLimits:
         gaps = rolling(missing, df["unit"], SHORT_HISTORY).sum().to_numpy()
         over = np.where(missing | (gaps > MAX_GAPS), np.inf, self.excess(df) - self.margin)
         return over.max(axis=1) > 0, over.argmax(axis=1)
+
+
+def build():
+    """The live detector: the evaluated limits, with normal behaviour learned from all 100 engines."""
+    from rul.data import load_train
+    from rul.features import informative_sensors
+
+    train = load_train()
+    limits = json.loads((SERVING.parents[1] / "results" / "trust.json").read_text())["tune"]["limits"]
+    SERVING.write_text(Detector.fit(train, informative_sensors(train)).with_limits(limits).to_json()
+                       + "\n")
+
+
+if __name__ == "__main__":
+    build()

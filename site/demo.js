@@ -20,6 +20,9 @@ const sensorName = s => `sensor ${s.slice(1)}, ${NAMES[s] ?? s}`;
 const cap = t => t[0].toUpperCase() + t.slice(1);
 const flights = n => `${n} flight${n === 1 ? '' : 's'}`;
 const STATES = {TRUST:'Trust', CAUTION:'Caution', DONT_TRUST:'Do not trust'};
+const noticed = (trace, sensor, from) => trace.find(s => s.cycle >= from && s.reasons.some(r => r.sensor === sensor));
+// Where the unbroken run of "do not trust" that lasts until now began.
+const stoppedAt = steps => steps[steps.findLastIndex(s => s.state !== 'DONT_TRUST') + 1];
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
 let engines, recording, run = null, frame = 0, request = null;
@@ -104,6 +107,7 @@ async function play() {
 function show(at) {
   run.at = at;
   const {reply, sensor, from, e} = run, trace = reply.trace, step = trace[at - 1], n = trace.length;
+  const caught = noticed(trace, sensor, from);
   const stopped = step.state === 'DONT_TRUST';
   const who = [...new Set(step.reasons.filter(r => r.sensor).map(r => `sensor ${r.sensor.slice(1)}`))].join(', ');
   say('d-state', `State: ${STATES[step.state] ?? step.state}${who && ` (${who})`}`); // announced only when it changes
@@ -118,7 +122,9 @@ function show(at) {
   const off = v => { const d = Math.round(v) - truth; return d ? `${flights(Math.abs(d))} too ${d > 0 ? 'high' : 'low'}` : 'the same as the truth'; };
   let text = `It really had ${flights(truth)} left after flight ${n}. No checks said ${Math.round(step.unprotected)}: ${off(step.unprotected)}. `;
   if (!stopped) {
-    text += `Failcast said ${Math.round(step.predicted)}: ${off(step.predicted)}. It did not stop: its checks did not catch this freeze.`;
+    text += `Failcast said ${Math.round(step.predicted)}: ${off(step.predicted)}. ` + (caught
+      ? `It noticed sensor ${sensor.slice(1)} at flight ${caught.cycle}. While a sensor looks wrong, Failcast estimates it from the others.`
+      : 'It did not notice this freeze.');
   } else {
     const last = trace.findLast(s => s.predicted !== null);
     text += 'Failcast gave no number.';
@@ -162,10 +168,12 @@ function draw(at) {
   }
   for (const c of [1, Math.round(n / 2), n]) add('text', {x: x(c), y: H - 20, 'text-anchor': c === 1 ? 'start' : c === n ? 'end' : 'middle'}, c);
   add('text', {x: (L + W - R) / 2, y: H - 4, 'text-anchor': 'middle'}, 'Flight number. Height: predicted flights left');
-  const stop = trace.slice(0, at).find(s => s.state === 'DONT_TRUST');
+  const stop = stoppedAt(trace.slice(0, at)), caught = noticed(trace.slice(0, at), sensor, from);
   if (stop) {
     add('rect', {x: x(stop.cycle), y: y(top), width: Math.max(0, x(n) - x(stop.cycle)), height: y(0) - y(top), class: 'd-gap'});
     add('text', {x: W - R, y: T - 8, 'text-anchor': 'end', class: 'd-ink'}, `Failcast stopped at flight ${stop.cycle}: no number`);
+  } else if (caught) {
+    add('text', {x: W - R, y: T - 8, 'text-anchor': 'end', class: 'd-ink'}, `Failcast noticed at flight ${caught.cycle}`);
   }
   if (at >= from) {
     add('line', {x1: x(from), x2: x(from), y1: y(top), y2: y(0), class: 'd-cut'});

@@ -123,7 +123,7 @@ section{margin-top:56px}h2{font-size:21px}
 <p class="lead">A model estimates how many flights a simulated jet engine has left. Freeze one of its sensors and compare the answer with and without a check.</p>
 <section class="demo" aria-labelledby="demo">
 <h2 id="demo">Freeze a sensor</h2>
-<p class="sub">From the flight you pick, the sensor repeats one reading. Failcast is the same model with a check in front, which so far only catches frozen or missing readings. The demo opens on the freeze that moves engine 40’s answer most.</p>
+<p class="sub">From the flight you pick, the sensor repeats one reading. Failcast is the same model, but it checks each sensor against the others, replaces one or two that look wrong, and gives no number when three or more do. The demo opens on the freeze that moves engine 40’s answer most.</p>
 <div class="box">
 <form id="d-form">
 <label>Engine<select id="d-engine"></select></label>

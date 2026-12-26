@@ -19,15 +19,13 @@ if sys.platform == "linux":  # LightGBM needs this, and Vercel's production mach
     ctypes.CDLL(str(Path(__file__).parent / "lib" / "libgomp.so.1"), mode=ctypes.RTLD_GLOBAL)
 
 from rul.artifact import Artifact
-from rul.checks import LIMITS, repeat_lengths
+from rul.trust import DONT_TRUST, SERVING, Detector
 
 STARTED = time.perf_counter()
 MODEL = Artifact()
 SENSORS = MODEL.meta["sensors"]
-LONGEST_REPEAT = json.loads(LIMITS.read_text())["longest_repeat"]
-TESTED_HISTORY = 30  # validation never scored an engine with fewer cycles
+DETECTOR = Detector.from_json(SERVING.read_text())
 MAX_CYCLES = 600
-MAX_GAPS = 3  # missing readings allowed in one sensor's window; phase 2 will tune this
 MAX_BYTES = 200_000
 
 app = FastAPI(title="Failcast engine API", docs_url="/api/docs", openapi_url="/api/openapi.json",
@@ -91,57 +89,36 @@ def model_info():
     return MODEL.meta
 
 
-def check(repeats, gaps, missing, seen):
-    """Trust state and reasons for one cycle."""
-    broken, doubts = [], []
-    for s in SENSORS:
-        if missing[s]:
-            broken.append((s, "missing", "no reading this cycle"))
-        elif gaps[s] > MAX_GAPS:
-            broken.append((s, "missing", f"{gaps[s]:.0f} of its last 30 readings are missing"))
-        elif gaps[s]:
-            doubts.append((s, "missing", f"{gaps[s]:.0f} of its last 30 readings are missing"))
-        if repeats[s] > LONGEST_REPEAT[s]:
-            limit = LONGEST_REPEAT[s]
-            detail = f"same value for {repeats[s]} cycles; the longest in training was {limit}"
-            broken.append((s, "frozen", detail))
-    if seen < TESTED_HISTORY:
-        doubts.append((None, "short history",
-                       f"{seen} cycles seen; tested only from {TESTED_HISTORY}"))
-    state = "DONT_TRUST" if broken else "CAUTION" if doubts else "TRUST"
-    return state, [dict(zip(("sensor", "problem", "detail"), reason)) for reason in broken + doubts]
-
-
 @app.post("/api/predict")
 def predict(body: History):
     start = time.perf_counter()
     readings = pd.DataFrame({s: body.sensors[s] for s in SENSORS}, dtype=float)
-    missing = readings.isna()
-    if missing.iloc[0].any():
+    if readings.iloc[0].isna().any():
         return JSONResponse({"detail": "the first cycle needs a reading from every sensor"}, 422)
-    history = readings.ffill().assign(unit=1, cycle=body.cycles)
-    features = MODEL.features(history)
-    kept = features if body.trace else features.tail(1)
-    predictions = MODEL.predict(kept)
-    repeats = repeat_lengths(readings.assign(unit=1), SENSORS)  # a gap ends a repeat
-    gaps = missing.rolling(MODEL.config.window, min_periods=1).sum()
+    history = readings.assign(unit=1, cycle=body.cycles)
+    verdict = DETECTOR.check(history)
+    kept = history.index if body.trace else history.index[-1:]
+    alone = MODEL.predict(MODEL.features(history.ffill()).loc[kept])
+    features = DETECTOR.repaired_features(history, verdict, MODEL.config).loc[kept]
+    repaired = MODEL.predict(features)
     alert_below = MODEL.meta["alert_below"]
     steps = []
-    for i, p in predictions.iterrows():
-        state, reasons = check(repeats.loc[i], gaps.loc[i], missing.loc[i], i + 1)
-        answer = {"predicted": round(p["predicted"], 2),
-                  # The three models are separate, so the estimate can fall just outside the range.
-                  "range": [round(min(p["low"], p["predicted"]), 2),
-                            round(max(p["high"], p["predicted"]), 2)],
-                  "alert": bool(p["predicted"] < alert_below),
-                  "early_warning": bool(p["warning"] < alert_below)}
-        step = {"cycle": body.cycles[i], "state": state, "reasons": reasons,
-                **(dict.fromkeys(answer) if state == "DONT_TRUST" else answer)}
+    for i in kept:
+        naive, fixed = alone.loc[i], repaired.loc[i]
+        # The range covers both answers, and always holds the estimate.
+        answer = {"predicted": round(fixed["predicted"], 2),
+                  "range": [round(min(naive["low"], fixed["low"], fixed["predicted"]), 2),
+                            round(max(naive["high"], fixed["high"], fixed["predicted"]), 2)],
+                  "alert": bool(fixed["predicted"] < alert_below),
+                  "early_warning": bool(fixed["warning"] < alert_below)}
+        state = str(verdict.state[i])
+        step = {"cycle": body.cycles[i], "state": state, "reasons": verdict.reasons(i),
+                **(dict.fromkeys(answer) if state == DONT_TRUST else answer)}
         if body.unprotected:
-            step["unprotected"] = answer["predicted"]
+            step["unprotected"] = round(naive["predicted"], 2)
         steps.append(step)
     reply = {"model": MODEL.meta["version"], **steps[-1]}
-    if steps[-1]["state"] != "DONT_TRUST":
+    if steps[-1]["state"] != DONT_TRUST:
         by_sensor, base = MODEL.contributions(features.tail(1))
         reply["contributions"] = {
             "start": round(base, 2), "sensors": by_sensor.round(2).to_dict(),

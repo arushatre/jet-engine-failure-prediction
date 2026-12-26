@@ -1,11 +1,11 @@
 import json
+from pathlib import Path
 
-import numpy as np
 import pandas as pd
 import pytest
 from fastapi.testclient import TestClient
 
-from api.index import LONGEST_REPEAT, MAX_BYTES, SENSORS, app
+from api.index import DETECTOR, MAX_BYTES, SENSORS, app
 from rul.artifact import Artifact
 
 client = TestClient(app)
@@ -13,10 +13,11 @@ client = TestClient(app)
 
 @pytest.fixture
 def history():
-    """A made-up engine whose readings always change, so the tests need no download."""
-    rng = np.random.default_rng(0)
-    return {"cycles": list(range(1, 61)),
-            "sensors": {s: (500 + rng.normal(size=60).cumsum()).tolist() for s in SENSORS}}
+    """The first 60 cycles of the healthy demo engine, which is in the repo."""
+    engines = json.loads((Path(__file__).parents[1] / "site/demo/engines.json").read_text())
+    engine = next(e for e in engines if e["unit"] == 12)
+    return {"cycles": engine["cycles"][:60],
+            "sensors": {s: engine["sensors"][s][:60] for s in SENSORS}}
 
 
 def ask(body, **extra):
@@ -45,19 +46,43 @@ def test_short_history_is_flagged_and_long_one_is_trusted(history):
     assert [s["state"] for s in trace] == ["CAUTION"] * 29 + ["TRUST"] * 31
 
 
-def test_frozen_sensor_gets_no_number_and_is_named(history):
-    limit = LONGEST_REPEAT["s4"]
-    history["sensors"]["s4"][-limit - 1:] = [500.0] * (limit + 1)
+def freeze(history, *sensors):
+    for s in sensors:
+        history["sensors"][s][-20:] = [history["sensors"][s][-20]] * 20
+
+
+def test_live_states_and_repairs_are_the_evaluated_detectors(history):
+    freeze(history, "s4")
+    history["sensors"]["s9"][-1] = None
+    batch = pd.DataFrame(history["sensors"], dtype=float)[SENSORS].assign(
+        unit=1, cycle=history["cycles"])
+    verdict, model = DETECTOR.check(batch), Artifact()
+    repaired = model.predict(DETECTOR.repaired_features(batch, verdict, model.config))
+    trace = ask(history, trace=True).json()["trace"]
+    assert [s["state"] for s in trace] == verdict.state.tolist()
+    assert [s["predicted"] for s in trace] == repaired["predicted"].round(2).tolist()
+
+
+def test_one_frozen_sensor_is_named_and_the_range_covers_both_answers(history):
+    freeze(history, "s4")
+    reply = ask(history, unprotected=True).json()
+    assert reply["state"] == "CAUTION"
+    assert [(r["sensor"], r["problem"]) for r in reply["reasons"]] == [("s4", "frozen")]
+    low, high = reply["range"]
+    assert low <= reply["unprotected"] <= high and low <= reply["predicted"] <= high
+
+
+def test_three_bad_sensors_get_no_number(history):
+    freeze(history, "s4", "s9", "s15")
     reply = ask(history, unprotected=True).json()
     assert (reply["state"], reply["predicted"], reply["range"]) == ("DONT_TRUST", None, None)
-    assert [r["sensor"] for r in reply["reasons"]] == ["s4"]
+    assert {"s4", "s9", "s15"} <= {r["sensor"] for r in reply["reasons"]}
     assert reply["unprotected"] is not None and "contributions" not in reply
 
 
-def test_missing_reading_gets_no_number(history):
-    history["sensors"]["s2"][-1] = None
-    reply = ask(history).json()
-    assert reply["predicted"] is None and reply["reasons"][0]["problem"] == "missing"
+def test_unfamiliar_engine_gets_no_number(history):
+    history["sensors"] = {s: [v * 0.7 for v in values] for s, values in history["sensors"].items()}
+    assert ask(history).json()["predicted"] is None
 
 
 @pytest.mark.parametrize("spoil", [
@@ -92,12 +117,15 @@ def test_errors_do_not_echo_the_input():
     assert reply.status_code == 422 and len(reply.content) < 2_000
 
 
-def test_old_gaps_lower_trust_but_do_not_look_frozen(history):
+def test_missing_readings(history):
     history["sensors"]["s2"][-3] = None
+    assert ask(history).json()["state"] == "TRUST"  # one old gap is normal
+    history["sensors"]["s2"][-1] = None
     reply = ask(history).json()
     assert (reply["state"], reply["reasons"][0]["problem"]) == ("CAUTION", "missing")
-    history["sensors"]["s2"][-20:-1] = [None] * 19
-    assert ask(history).json()["state"] == "DONT_TRUST"
+    for s in SENSORS:
+        history["sensors"][s][-1] = None
+    assert ask(history).json()["predicted"] is None
 
 
 def test_estimate_is_inside_its_range_and_contributions_add_up(history):
