@@ -128,7 +128,6 @@ div.drv>*+*,.drv .box>*+*,.drv .detail>*+*{margin-top:14px}
 .drv .detail{margin-top:24px}
 #p-sums{margin-bottom:0;font-size:13px}
 #p-sums div+div{margin-top:8px}#p-sums dt{color:var(--mut)}#p-sums dd{margin:0}
-#s-picks+h3{margin-top:22px}
 .hits td{white-space:nowrap}.hits tbody th{padding-right:8px}
 .hits td span{display:inline-block;min-width:2em}
 .hits td>i{display:inline-block;width:clamp(48px,18vw,240px);height:10px;margin-left:10px;border-radius:99px;background:var(--rule);overflow:hidden;text-align:left}
@@ -137,10 +136,18 @@ div.drv>*+*,.drv .box>*+*,.drv .detail>*+*{margin-top:14px}
 .hits td:nth-child(2),.hits thead th:nth-child(2){text-align:left}
 #s-after:not(:empty){margin-block:14px 0}
 #s-grid{margin-top:18px}
-.tile.o-f{background:var(--fill);font-weight:600}
+.tile.o-f,.key .sw.k-f{background:var(--acc);color:var(--on-acc);font-weight:600}
+.key .sw.k-f{box-shadow:none}
 .tile.o-l,.key .sw.k-l{background:transparent;box-shadow:none;border:1px dashed var(--mut)}
 .tile.o-l[aria-pressed=true]{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--acc)}
 .key .sw.k-s{background:var(--page)}
+#s-picks>div{flex-basis:100%}
+#s-picks>div>span{min-width:6em}
+#s-picks button{padding-inline:10px}
+#s-picks+p{margin-top:12px}
+#s-picks+p+h3{margin-top:22px}
+summary{cursor:pointer;width:fit-content;min-height:24px}
+#s-missed{columns:13em;margin:8px 0 0;padding:0;list-style:none;font-size:13px}
 #s-say{margin-top:16px;min-height:3.2em}
 .costs{display:flex;flex-wrap:wrap;gap:12px 24px}
 .costs label{display:grid;gap:4px;font-size:14px;font-weight:600}
@@ -153,7 +160,7 @@ div.drv>*+*,.drv .box>*+*,.drv .detail>*+*{margin-top:14px}
 .counts li{padding-top:14px}.counts li+li{padding-left:16px;border-left:1px solid var(--rule)}
 .counts b{display:block;font-size:32px;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .counts span{font-size:13px;color:var(--mut)}
-@media (max-width:640px){.dtab th,.dtab td{padding-left:8px}.dtab td:nth-child(n+3),.dtab thead th:nth-child(n+3){width:auto}.counts b{font-size:24px}.costs label{width:100%}}
+@media (max-width:640px){.dtab th,.dtab td{padding-left:8px}.dtab td:nth-child(n+3),.dtab thead th:nth-child(n+3){width:auto}.counts b{font-size:24px}.costs label{width:100%}#s-picks>div>span{width:100%}}
 </style>
 </head>
 <body>
@@ -197,48 +204,7 @@ div.drv>*+*,.drv .box>*+*,.drv .detail>*+*{margin-top:14px}
 <p class="sub">The same idea on real hardware: which hard drives will fail next, written down before the answers came out.</p>
 <div class="box">
 <p id="p-load" role="status">Loading the drive forecast…</p>
-<noscript><p>The forecast, scores and calculator need JavaScript. <a href="https://github.com/arushatre/jet-engine-failure-prediction/blob/forecast-2026-09-30/forecasts/2026-09-30/forecast.json">Read the forecast file on GitHub</a>.</p><style>#p-load{display:none}/* Hard drives */
-[hidden]{display:none!important}
-.box code{font-size:13px;overflow-wrap:anywhere}
-div.drv>*+*,.drv .box>*+*,.drv .detail>*+*{margin-top:14px}
-#p-load:empty{display:none}
-.drv p{max-width:70ch}
-#p-state{font-variant-numeric:tabular-nums}
-.dtab td,.dtab th{vertical-align:top;text-align:left;padding-left:12px}
-.dtab tr>*:first-child{padding-left:0;width:3em}
-.dtab thead th:nth-child(n+3),.dtab td:nth-child(n+3){text-align:right;width:5em}
-.dtab tbody th span{display:block;font-size:13px;line-height:1.45;color:var(--mut)}
-.dtab tbody tr:last-child>*,.hits tbody tr:last-child>*{font-weight:400;border-bottom:0}
-.drv .detail{margin-top:24px}
-#p-sums{margin-bottom:0;font-size:13px}
-#p-sums div+div{margin-top:8px}#p-sums dt{color:var(--mut)}#p-sums dd{margin:0}
-#s-picks+h3{margin-top:22px}
-.hits td{white-space:nowrap}.hits tbody th{padding-right:8px}
-.hits td span{display:inline-block;min-width:2em}
-.hits td>i{display:inline-block;width:clamp(48px,18vw,240px);height:10px;margin-left:10px;border-radius:99px;background:var(--rule);overflow:hidden;text-align:left}
-.hits td>i>i{display:block;height:100%;background:var(--mut)}
-.hits .own>*{font-weight:650}.hits .own td>i>i{background:var(--acc)}
-.hits td:nth-child(2),.hits thead th:nth-child(2){text-align:left}
-#s-after:not(:empty){margin-block:14px 0}
-#s-grid{margin-top:18px}
-.tile.o-f{background:var(--fill);font-weight:600}
-.tile.o-l,.key .sw.k-l{background:transparent;box-shadow:none;border:1px dashed var(--mut)}
-.tile.o-l[aria-pressed=true]{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--acc)}
-.key .sw.k-s{background:var(--page)}
-#s-say{margin-top:16px;min-height:3.2em}
-.costs{display:flex;flex-wrap:wrap;gap:12px 24px}
-.costs label{display:grid;gap:4px;font-size:14px;font-weight:600}
-.costs input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--mut);border-radius:8px;min-height:36px;padding:4px 8px;width:100%}
-.costs input[aria-invalid=true]{border-color:var(--bad);border-width:2px}
-#a-error:not(:empty){margin-top:10px;color:var(--warn);font-weight:600}
-#a-error+.ctl{margin-top:18px}
-#a-rule{margin-top:14px;min-height:3.2em}
-.counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:6px 0 0;padding:0;list-style:none;border-top:1px solid var(--rule)}
-.counts li{padding-top:14px}.counts li+li{padding-left:16px;border-left:1px solid var(--rule)}
-.counts b{display:block;font-size:32px;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.counts span{font-size:13px;color:var(--mut)}
-@media (max-width:640px){.dtab th,.dtab td{padding-left:8px}.dtab td:nth-child(n+3),.dtab thead th:nth-child(n+3){width:auto}.counts b{font-size:24px}.costs label{width:100%}}
-</style></noscript>
+<noscript><p>The forecast, scores and calculator need JavaScript. <a href="https://github.com/arushatre/jet-engine-failure-prediction/blob/forecast-2026-09-30/forecasts/2026-09-30/forecast.json">Read the forecast file on GitHub</a>.</p><style>#p-load{display:none}</style></noscript>
 <p id="p-fallback" hidden><a href="https://github.com/arushatre/jet-engine-failure-prediction/blob/forecast-2026-09-30/forecasts/2026-09-30/forecast.json">Read the forecast file on GitHub</a></p>
 <div class="drv" hidden>
 <p id="p-lead"></p>
@@ -265,19 +231,21 @@ div.drv>*+*,.drv .box>*+*,.drv .detail>*+*{margin-top:14px}
 
 <section aria-labelledby="score" class="drv" hidden>
 <h2 id="score">The scoreboard</h2>
-<p class="sub">Earlier forecasts whose windows have closed. A hit is a listed drive that failed in the window. The model has no clear lead over watching SMART 187 (reported uncorrectable errors) alone.</p>
+<p class="sub">Windows that have closed and been scored. A hit is a listed drive that failed in the window. The model has no clear lead over watching SMART 187 (reported uncorrectable errors) alone.</p>
 <div class="box">
-<div class="ctl" role="group" aria-labelledby="s-label" id="s-picks"><span id="s-label">Past forecast</span></div>
+<div class="ctl" id="s-picks"></div>
+<p class="note">A locked test had its settings fixed first and was opened once. A backtest reruns the method on a past date whose outcomes were already known. Neither was published in advance. Each date is the last day of data the model used.</p>
 <h3 id="s-title" aria-live="polite"></h3>
 <p class="note" id="s-what"></p>
 <div class="tab"><table class="hits">
-<thead><tr><th scope="col">List</th><th scope="col">Hits</th><th scope="col">Survived</th><th scope="col">Left</th></tr></thead>
+<thead><tr><th scope="col">List</th><th scope="col">Hits</th><th scope="col">Survived</th><th scope="col">Left, no failure</th></tr></thead>
 <tbody id="s-rows"></tbody>
 </table></div>
 <p id="s-after" aria-live="polite"></p>
 <div class="grid" id="s-grid" role="group" aria-label="The listed drives in rank order. Use the arrow keys to move."></div>
-<div class="key"><span><i class="sw"></i><i class="m miss"></i>Failed (hit)</span><span><i class="sw k-s"></i>Survived (miss)</span><span><i class="sw k-l"></i>Left without a failure (no hit)</span></div>
+<div class="key"><span><i class="sw k-f"></i>Failed (hit)</span><span><i class="sw k-s"></i><i class="m miss"></i>Survived (miss)</span><span><i class="sw k-l"></i>Left without a failure (no hit)</span></div>
 <p id="s-say" aria-live="polite"></p>
+<details><summary id="s-missed-sum"></summary><ul id="s-missed"></ul></details>
 </div>
 </section>
 
@@ -294,7 +262,7 @@ div.drv>*+*,.drv .box>*+*,.drv .detail>*+*{margin-top:14px}
 <div class="ctl spans" role="group" aria-labelledby="a-span"><span id="a-span">Window</span></div>
 <p id="a-rule" aria-live="polite"></p>
 <ul class="counts" id="a-counts" aria-live="polite"></ul>
-<p class="note">Counts cover every drive in the live forecast. The rule assumes an early swap avoids the whole failure cost, and the chances are estimates that have tended to add up low.</p>
+<p class="note">Counts cover every drive in the live forecast. Its windows start at the data cutoff, not today. The rule assumes an early swap avoids the whole failure cost, and the chances are estimates that have tended to add up low.</p>
 </div>
 </section>
 

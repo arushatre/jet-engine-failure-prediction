@@ -3,6 +3,7 @@ const num=n=>n.toLocaleString('en-US');
 const RULE='warning rule', SIGNAL='30-day change in SMART 187';
 const NAMES={model:'Failcast model',[SIGNAL]:'30-day rise in SMART 187 alone',[RULE]:'Warning rule'};
 const OUTCOME={f:'failed (hit)',s:'survived (miss)',l:'left without a failure (no hit)'};
+const KINDS={'LOCKED TEST':'Locked test',BACKTEST:'Backtest',LIVE:'Live forecast'};
 const DAY=864e5;
 const utc=iso=>Date.parse(iso+'T00:00:00Z');
 const date=iso=>new Date(utc(iso)).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
@@ -20,12 +21,15 @@ function el(tag,attrs={},...kids){
 function countdown(closes){
   const now=new Date(), left=Math.round((utc(closes)-Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()))/DAY);
   if(left>0)return `${days(left)} until it closes`;
-  return left===0?'closes today':`closed ${days(-left)} ago, not scored yet`;
+  return left===0?'closes today':'window closed, results not released yet';
 }
 
 // Chances and thresholds as whole steps of 1/bins_per_one, so rows and counts always agree.
 const step=p=>Math.ceil(Math.round(p*1e8)/(1e8/data.bins_per_one));
 const pct=steps=>`${+(steps*100/data.bins_per_one).toFixed(2)}%`;
+// A threshold can round to no steps at all, which must not read as a zero chance.
+const line=steps=>steps?`a ${pct(steps)} chance`:`a threshold below ${pct(1)}`;
+const about=n=>num(Math.round(n));
 
 function costs(){
   const read=(id,name)=>{
@@ -52,12 +56,14 @@ function reason([signal,value]){
 
 function publicView(){
   const live=data.live, w=live.windows[span], c=costs();
-  $('p-state').replaceChildren(el('b',{},w.status),` · ${span}-day window, ${date(w.opens)} to ${date(w.closes)} · ${countdown(w.closes)}`);
+  const rest=` · ${span}-day window, ${date(w.opens)} to ${date(w.closes)} · ${w.status==='PENDING'?countdown(w.closes):'see the scoreboard'}`;
+  // This view redraws as costs are typed; rewriting a live region would announce it every time.
+  if($('p-state').textContent!==w.status+rest)$('p-state').replaceChildren(el('b',{},w.status),rest);
   const after=Math.round((utc(w.closes)-utc(live.published))/DAY), total=Math.round((utc(w.closes)-utc(w.opens))/DAY)+1;
   $('p-claim').textContent=`${live.statement} ${after<total/2
-    ?`Most of this window had already happened by then: only ${days(after)} of ${num(total)} came after publishing, and only those are truly about the future.`
-    :`Part of this window had already happened by then. ${days(after)} of ${num(total)} came after publishing, and only those are about the future.`}`;
-  $('p-expect').textContent=`The model expects about ${num(w.expected_failures)} failures among all ${num(live.drives)} drives, ${num(w.expected_in_top_k)} of them among the ${w.top.length} listed. Expected totals have tended to run low.`;
+    ?`Most of this window had already happened by then: only ${days(after)} of ${num(total)} came after publishing. Only those were still in the future then.`
+    :`Part of this window had already happened by then. ${days(after)} of ${num(total)} came after publishing. Only those were still in the future then.`}`;
+  $('p-expect').textContent=`The model expects about ${num(w.expected_failures)} failures among all ${num(live.drives)} drives, about ${num(w.expected_in_top_k)} of them among the ${w.top.length} listed. Expected totals have tended to run low.`;
   const shown=all?w.top:w.top.slice(0,10);
   $('p-rows').replaceChildren(...shown.map(([serial,p,why],i)=>el('tr',{},
     el('td',{},String(i+1)),
@@ -75,8 +81,8 @@ function actionView(){
   const above=t=>w.bins.reduce((sum,[b,n])=>b>t?sum+n:sum,0);
   const swap=above(c.swap), watch=above(c.watch)-swap;
   const n=data.bins_per_one;
-  $('a-rule').textContent=`Over ${span} days: `+(c.swap<n?`swap above a ${pct(c.swap)} chance, watch above ${pct(c.watch)}, otherwise leave.`
-    :c.watch<n?`swap none, watch above a ${pct(c.watch)} chance, otherwise leave.`:'leave every drive.');
+  $('a-rule').textContent=`Over ${span} days: `+(c.swap<n?`swap above ${line(c.swap)}, watch above ${line(c.watch)}, otherwise leave.`
+    :c.watch<n?`swap none, watch above ${line(c.watch)}, otherwise leave.`:'leave every drive.');
   $('a-counts').replaceChildren(...[['swap',swap],['watch',watch],['leave',data.live.drives-swap-watch]]
     .map(([name,n])=>el('li',{},el('b',{},num(n)),el('span',{},`${n===1?'drive':'drives'} to ${name}`))));
 }
@@ -88,24 +94,26 @@ function proof(){
   $('p-release').href=live.release;
 }
 
-const label=s=>`${s.kind==='BACKTEST'?'Backtest':'Locked test'}, ${date(s.cutoff)}, ${s.days} days`;
+const publishing=s=>s.kind==='BACKTEST'?'the simulated publishing date':'the publishing date';
 
 function markText(s,i){
   const [serial,code,failed]=s.marks[i];
-  const when=code==='f'?` on ${date(failed)}${s.published?`, ${failed>s.published?'after':failed<s.published?'before':'on'} the simulated publishing date`:''}`
+  const when=code==='f'?` on ${date(failed)}${s.published?`, ${failed>s.published?'after':failed<s.published?'before':'on'} ${publishing(s)}`:''}`
     :code==='s'?`: no failure by ${date(s.closes)}`:': stopped reporting with no recorded failure';
   return `Rank ${i+1}, ${serial}: ${OUTCOME[code]}${when}.`;
 }
 
 function score(){
   const s=data.scored[pick], model=s.lists.model;
-  document.querySelectorAll('#s-picks button').forEach((b,i)=>b.setAttribute('aria-pressed',i===pick));
-  $('s-title').textContent=`${s.kind}: top ${model.listed} from data to ${date(s.cutoff)}, ${s.days} days`;
-  $('s-what').textContent=(s.kind==='BACKTEST'
+  document.querySelectorAll('#s-picks button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.pick===pick));
+  $('s-title').textContent=`${KINDS[s.kind]}: top ${model.listed} from data to ${date(s.cutoff)}, ${s.days} days`;
+  $('s-what').textContent=(s.kind==='LIVE'
+    ?`Published on ${date(s.published)}, before the results were released.`
+    :s.kind==='BACKTEST'
     ?`Made after the outcomes were known. The publishing date (${date(s.published)}) is simulated. Backtests overlap dates used to choose the settings, so they show that the loop works and are not new evidence.`
     :'Settings frozen first, then this test was opened once. It was scored as one window, with no publishing date.'
       +(s.days===182?' Part of this window had been seen before the test was opened.':''))
-    +` The model expected ${num(s.expected_failures)} failures among ${num(s.drives)} drives; ${num(s.failures)} happened.`;
+    +` The model expected about ${about(s.expected_failures)} failures among ${num(s.drives)} drives; ${num(s.failures)} happened.`;
   $('s-rows').replaceChildren(...['model',SIGNAL,RULE].map(key=>{
     const l=s.lists[key], bar=el('i',{'aria-hidden':'true'},el('i',{}));
     bar.firstChild.style.width=l.hits/l.listed*100+'%';
@@ -113,12 +121,15 @@ function score(){
       el('td',{},el('span',{},String(l.hits)),bar),el('td',{},String(l.misses)),el('td',{},String(l.left_without_a_failure)));
   }));
   const a=s.after, got=l=>`${l.hits} of ${l.listed}`;
-  $('s-after').textContent=a?`After the simulated publishing date only: hits out of the drives still on each list were ${got(a.model)} for the model, ${got(a[SIGNAL])} for SMART 187 alone and ${got(a[RULE])} for the warning rule.`:'';
+  $('s-after').textContent=a?`After ${publishing(s)} only: hits out of the drives still on each list were ${got(a.model)} for the model, ${got(a[SIGNAL])} for SMART 187 alone and ${got(a[RULE])} for the warning rule.`:'';
   $('s-grid').replaceChildren(...s.marks.map(([,code],i)=>{
     const t=el('button',{type:'button',class:`tile o-${code}`,'aria-label':markText(s,i),onclick:()=>select(i)},String(i+1));
-    if(code==='f')t.append(el('i',{class:'m miss'}));
+    if(code==='s')t.append(el('i',{class:'m miss'}));
     return t;
   }));
+  const missed=s.marks.flatMap(([serial,code],i)=>code==='s'?[el('li',{},`Rank ${i+1}, `,el('code',{},serial))]:[]);
+  $('s-missed-sum').textContent=`List the misses: ${missed.length} listed drives that survived`;
+  $('s-missed').replaceChildren(...missed);
   select(0);
 }
 
@@ -145,7 +156,12 @@ try{
   for(const group of document.querySelectorAll('.spans'))
     group.append(...Object.keys(live.windows).sort((a,b)=>b-a).map(d=>
       el('button',{type:'button','data-span':d,onclick:()=>setSpan(d)},`${d} days`)));
-  $('s-picks').append(...data.scored.map((s,i)=>el('button',{type:'button',onclick:()=>{pick=i;score()}},label(s))));
+  $('s-picks').append(...Object.entries(KINDS).flatMap(([kind,name])=>{
+    const buttons=data.scored.flatMap((s,i)=>s.kind===kind?[el('button',{type:'button','data-pick':i,
+      onclick:()=>{pick=i;score()}},`${date(s.cutoff)}, ${s.days} days`)]:[]);
+    return buttons.length?[el('div',{class:'ctl',role:'group','aria-label':name},
+      el('span',{'aria-hidden':'true'},name),...buttons)]:[];
+  }));
   $('p-more').addEventListener('click',()=>{all=!all;publicView()});
   for(const id of ['a-fail','a-swap'])$(id).addEventListener('input',()=>{publicView();actionView()});
   $('s-grid').addEventListener('keydown',k=>{
@@ -160,6 +176,6 @@ try{
   $('p-load').textContent='';
 }catch(error){
   console.error(error);
-  $('p-load').textContent='The drive data did not load. Reload the page, or read the forecast file on GitHub.';
+  $('p-load').textContent='The drive data did not load. Reload the page, or use the link below.';
   $('p-fallback').hidden=false;
 }

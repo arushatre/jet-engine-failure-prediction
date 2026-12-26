@@ -17,6 +17,11 @@ def read(path):
     return json.loads((ROOT / path).read_text())
 
 
+def total(csv_path, column):
+    with csv_path.open() as f:
+        return sum(float(r[column]) for r in csv.DictReader(f))
+
+
 def bins(csv_path, column):
     """[bin, drives] pairs. Bin b holds chances in ((b-1)/BINS, b/BINS], so "above b/BINS" is exact."""
     with csv_path.open() as f:
@@ -39,7 +44,8 @@ def marks(entries, failed_on):
 
 def live():
     ledger = read("results/ledger.json")
-    entry = next(e for e in ledger if e["kind"] == "LIVE")
+    # The newest one: the ledger is in folder order. An entry that failed has no windows.
+    entry = [e for e in ledger if e.get("kind") == "LIVE" and "windows" in e][-1]
     folder = ROOT / "forecasts" / entry["folder"]
     forecast = read(f"forecasts/{entry['folder']}/forecast.json")
     sums = [line.split() for line in (folder / "SHA256SUMS").read_text().splitlines()]
@@ -47,7 +53,9 @@ def live():
     for days, w in forecast["windows"].items():
         windows[days] = {
             "opens": w["opens"], "closes": w["closes"], "status": entry["windows"][days]["status"],
-            "expected_failures": w["expected_failures"], "expected_in_top_k": w["expected_in_top_k"],
+            # Rounded once, from the chances: the file's one decimal would round 58.46 up to 59.
+            "expected_failures": round(total(folder / "all_drives.csv", f"p{days}")),
+            "expected_in_top_k": round(sum(d["probability"] for d in w["top_k"])),
             "top": [[d["serial_number"], d["probability"],
                      [[s["signal"], s["value"]] for s in d["signals"]]] for d in w["top_k"]],
             "bins": bins(folder / "all_drives.csv", f"p{days}")}
@@ -58,17 +66,18 @@ def live():
             "release": f"{REPO}/releases/tag/{tag}", "windows": windows}
 
 
-def backtests():
+def forecasts():
+    """Every scored window of a forecast, live or backtest."""
     for entry in read("results/ledger.json"):
-        if entry["kind"] != "BACKTEST":
+        if "windows" not in entry:
             continue
         forecast = read(f"forecasts/{entry['folder']}/forecast.json")
         for days, w in entry["windows"].items():
             if w["status"] != "SCORED":
                 continue
             after = w["after_publishing"]["lists"]
-            yield {"kind": "BACKTEST", "days": int(days), "cutoff": entry["data_cutoff"],
-                   "published": entry["simulated_publishing_date"], "closes": w["closes"],
+            yield {"kind": entry["kind"], "days": int(days), "cutoff": entry["data_cutoff"],
+                   "published": entry.get("published") or entry["simulated_publishing_date"], "closes": w["closes"],
                    "drives": w["drives"], "failures": w["failures"],
                    "expected_failures": forecast["windows"][days]["expected_failures"],
                    "lists": w["lists"], "after": after,
@@ -95,7 +104,7 @@ def locked():
 
 
 def build():
-    scored = sorted([*backtests(), *locked()], key=lambda s: (s["cutoff"], s["kind"], -s["days"]))
+    scored = sorted([*forecasts(), *locked()], key=lambda s: (s["cutoff"], s["kind"], -s["days"]))
     data = {"live": live(), "scored": scored[::-1], "bins_per_one": BINS}
     return json.dumps(data, separators=(",", ":")) + "\n"
 

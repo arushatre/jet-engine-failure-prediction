@@ -3,6 +3,7 @@ import csv
 import json
 import re
 
+from scripts import build_drives
 from scripts.build_drives import OUT, ROOT, build
 
 DATA = json.loads(OUT.read_text())
@@ -32,7 +33,7 @@ def test_scores_match_the_ledger_the_locked_test_and_their_own_marks():
     ledger = read("results/ledger.json")
     closed = sum(w["status"] == "SCORED" for e in ledger for w in e.get("windows", {}).values())
     kinds = [s["kind"] for s in DATA["scored"]]
-    assert kinds.count("BACKTEST") == closed
+    assert kinds.count("BACKTEST") + kinds.count("LIVE") == closed
     assert kinds.count("LOCKED TEST") == 2
     for s in DATA["scored"]:
         model, codes = s["lists"]["model"], [code for _, code, _ in s["marks"]]
@@ -60,3 +61,20 @@ def test_no_number_is_typed_into_the_drive_sections():
     text = re.sub(r"<style>.*?</style>|<[^>]*>", " ", block, flags=re.DOTALL)
     # Names and the two labelled cost assumptions (input attributes) are not results.
     assert re.findall(r"\d+", re.sub(r"SHA-256|SHA256SUMS|shasum -a 256|SMART 187|h3", "", text)) == []
+
+
+def test_a_scored_live_window_reaches_the_scoreboard(monkeypatch):
+    ledger = read("results/ledger.json")
+    ledger[0]["windows"]["90"] = ledger[1]["windows"]["90"]
+    ledger.append({"folder": "broken", "status": "ERROR"})
+    real = build_drives.read
+    monkeypatch.setattr(build_drives, "read",
+                        lambda path: ledger if path == "results/ledger.json" else real(path))
+    [live] = [s for s in json.loads(build())["scored"] if s["kind"] == "LIVE"]
+    assert (live["days"], live["published"]) == (90, ledger[0]["published"])
+
+
+def test_the_noscript_style_only_hides_the_loading_line():
+    page = (ROOT / "site" / "index.html").read_text()
+    assert re.findall(r"<noscript>(?:(?!</noscript>).)*?<style>(.*?)</style>", page,
+                      re.DOTALL) == ["#p-load{display:none}"]
