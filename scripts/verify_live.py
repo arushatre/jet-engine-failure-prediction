@@ -1,5 +1,6 @@
 """Check the public site: `python scripts/verify_live.py [url]`. Exits non-zero on any failure."""
 import json
+import subprocess
 import sys
 import urllib.error
 import urllib.request
@@ -17,12 +18,23 @@ def fetch(url, body=None):
             return response.status, response.read()
     except urllib.error.HTTPError as error:
         return error.code, error.read()
+    except OSError as error:  # down, refused or timed out
+        return 0, str(error).encode()
+
+
+def parsed(raw):
+    """The reply as a dict, or an empty one when a page or an error came back instead."""
+    try:
+        return json.loads(raw)
+    except ValueError:
+        return {}
 
 
 def main(site):
     sys.path.insert(0, str(ROOT))
     from scripts.build_demo import OUT, requests
 
+    site = site.rstrip("/")
     failed = []
 
     def check(name, passed):
@@ -30,17 +42,19 @@ def main(site):
         if not passed:
             failed.append(name)
 
-    for path in sorted(p for p in (ROOT / "site").rglob("*") if p.is_file()):
+    listed = subprocess.run(["git", "-C", str(ROOT), "ls-files", "site"], check=True,
+                            capture_output=True, text=True).stdout.split()
+    for path in (ROOT / name for name in listed):
         name = path.relative_to(ROOT / "site").as_posix()
         check(f"{name} is the local file", fetch(f"{site}/{name}") == (200, path.read_bytes()))
     check("home page", fetch(site)[0] == 200)
-    check("health", json.loads(fetch(f"{site}/api/health")[1]).get("status") == "ok")
+    check("health", parsed(fetch(f"{site}/api/health")[1]).get("status") == "ok")
     recordings = json.loads((OUT / "recordings.json").read_text())
     files = json.loads((OUT / "engines.json").read_text())
     bodies = requests(files, [r["scenario"] for r in recordings.values()])
     for (name, recording), body in zip(recordings.items(), bodies):
         status, reply = fetch(f"{site}/api/predict", body)
-        reply = json.loads(reply)
+        reply = parsed(reply)
         reply.pop("latency_ms", None)
         check(f"live prediction equals the {name} recording",
               (status, reply) == (200, recording["reply"]))
