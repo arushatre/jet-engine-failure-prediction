@@ -113,6 +113,47 @@ section{margin-top:56px}h2{font-size:21px}
 .grid{gap:4px}#d-form label,#d-form select{width:100%}#d-now{min-height:4.8em}#d-reason{min-height:4.8em}.tile{font-size:12px;border-radius:6px}.tile .m{top:3px;right:3px;width:7px;height:7px}
 #sum{min-height:4.8em}#say{min-height:6.4em}th,td{padding-left:10px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}.tile:hover{transform:none}}
+/* Hard drives */
+[hidden]{display:none!important}
+.box code{font-size:13px;overflow-wrap:anywhere}
+div.drv>*+*,.drv .box>*+*,.drv .detail>*+*{margin-top:14px}
+#p-load:empty{display:none}
+.drv p{max-width:70ch}
+#p-state{font-variant-numeric:tabular-nums}
+.dtab td,.dtab th{vertical-align:top;text-align:left;padding-left:12px}
+.dtab tr>*:first-child{padding-left:0;width:3em}
+.dtab thead th:nth-child(n+3),.dtab td:nth-child(n+3){text-align:right;width:5em}
+.dtab tbody th span{display:block;font-size:13px;line-height:1.45;color:var(--mut)}
+.dtab tbody tr:last-child>*,.hits tbody tr:last-child>*{font-weight:400;border-bottom:0}
+.drv .detail{margin-top:24px}
+#p-sums{margin-bottom:0;font-size:13px}
+#p-sums div+div{margin-top:8px}#p-sums dt{color:var(--mut)}#p-sums dd{margin:0}
+#s-picks+h3{margin-top:22px}
+.hits td{white-space:nowrap}.hits tbody th{padding-right:8px}
+.hits td span{display:inline-block;min-width:2em}
+.hits td>i{display:inline-block;width:clamp(48px,18vw,240px);height:10px;margin-left:10px;border-radius:99px;background:var(--rule);overflow:hidden;text-align:left}
+.hits td>i>i{display:block;height:100%;background:var(--mut)}
+.hits .own>*{font-weight:650}.hits .own td>i>i{background:var(--acc)}
+.hits td:nth-child(2),.hits thead th:nth-child(2){text-align:left}
+#s-after:not(:empty){margin-block:14px 0}
+#s-grid{margin-top:18px}
+.tile.o-f{background:var(--fill);font-weight:600}
+.tile.o-l,.key .sw.k-l{background:transparent;box-shadow:none;border:1px dashed var(--mut)}
+.tile.o-l[aria-pressed=true]{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--acc)}
+.key .sw.k-s{background:var(--page)}
+#s-say{margin-top:16px;min-height:3.2em}
+.costs{display:flex;flex-wrap:wrap;gap:12px 24px}
+.costs label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.costs input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--mut);border-radius:8px;min-height:36px;padding:4px 8px;width:100%}
+.costs input[aria-invalid=true]{border-color:var(--bad);border-width:2px}
+#a-error:not(:empty){margin-top:10px;color:var(--warn);font-weight:600}
+#a-error+.ctl{margin-top:18px}
+#a-rule{margin-top:14px;min-height:3.2em}
+.counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:6px 0 0;padding:0;list-style:none;border-top:1px solid var(--rule)}
+.counts li{padding-top:14px}.counts li+li{padding-left:16px;border-left:1px solid var(--rule)}
+.counts b{display:block;font-size:32px;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.counts span{font-size:13px;color:var(--mut)}
+@media (max-width:640px){.dtab th,.dtab td{padding-left:8px}.dtab td:nth-child(n+3),.dtab thead th:nth-child(n+3){width:auto}.counts b{font-size:24px}.costs label{width:100%}}
 </style>
 </head>
 <body>
@@ -150,6 +191,123 @@ section{margin-top:56px}h2{font-size:21px}
 <li><b>25&nbsp;of&nbsp;25</b><span>caught by the early warning, with 2 false alarms</span></li>
 </ul>
 </div>
+
+<section aria-labelledby="public">
+<h2 id="public">The public forecast</h2>
+<p class="sub">The same idea on real hardware: which hard drives will fail next, written down before the answers came out.</p>
+<div class="box">
+<p id="p-load" role="status">Loading the drive forecast…</p>
+<noscript><p>The forecast, scores and calculator need JavaScript. <a href="https://github.com/arushatre/jet-engine-failure-prediction/blob/forecast-2026-09-30/forecasts/2026-09-30/forecast.json">Read the forecast file on GitHub</a>.</p><style>#p-load{display:none}/* Hard drives */
+[hidden]{display:none!important}
+.box code{font-size:13px;overflow-wrap:anywhere}
+div.drv>*+*,.drv .box>*+*,.drv .detail>*+*{margin-top:14px}
+#p-load:empty{display:none}
+.drv p{max-width:70ch}
+#p-state{font-variant-numeric:tabular-nums}
+.dtab td,.dtab th{vertical-align:top;text-align:left;padding-left:12px}
+.dtab tr>*:first-child{padding-left:0;width:3em}
+.dtab thead th:nth-child(n+3),.dtab td:nth-child(n+3){text-align:right;width:5em}
+.dtab tbody th span{display:block;font-size:13px;line-height:1.45;color:var(--mut)}
+.dtab tbody tr:last-child>*,.hits tbody tr:last-child>*{font-weight:400;border-bottom:0}
+.drv .detail{margin-top:24px}
+#p-sums{margin-bottom:0;font-size:13px}
+#p-sums div+div{margin-top:8px}#p-sums dt{color:var(--mut)}#p-sums dd{margin:0}
+#s-picks+h3{margin-top:22px}
+.hits td{white-space:nowrap}.hits tbody th{padding-right:8px}
+.hits td span{display:inline-block;min-width:2em}
+.hits td>i{display:inline-block;width:clamp(48px,18vw,240px);height:10px;margin-left:10px;border-radius:99px;background:var(--rule);overflow:hidden;text-align:left}
+.hits td>i>i{display:block;height:100%;background:var(--mut)}
+.hits .own>*{font-weight:650}.hits .own td>i>i{background:var(--acc)}
+.hits td:nth-child(2),.hits thead th:nth-child(2){text-align:left}
+#s-after:not(:empty){margin-block:14px 0}
+#s-grid{margin-top:18px}
+.tile.o-f{background:var(--fill);font-weight:600}
+.tile.o-l,.key .sw.k-l{background:transparent;box-shadow:none;border:1px dashed var(--mut)}
+.tile.o-l[aria-pressed=true]{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--acc)}
+.key .sw.k-s{background:var(--page)}
+#s-say{margin-top:16px;min-height:3.2em}
+.costs{display:flex;flex-wrap:wrap;gap:12px 24px}
+.costs label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.costs input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--mut);border-radius:8px;min-height:36px;padding:4px 8px;width:100%}
+.costs input[aria-invalid=true]{border-color:var(--bad);border-width:2px}
+#a-error:not(:empty){margin-top:10px;color:var(--warn);font-weight:600}
+#a-error+.ctl{margin-top:18px}
+#a-rule{margin-top:14px;min-height:3.2em}
+.counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:6px 0 0;padding:0;list-style:none;border-top:1px solid var(--rule)}
+.counts li{padding-top:14px}.counts li+li{padding-left:16px;border-left:1px solid var(--rule)}
+.counts b{display:block;font-size:32px;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.counts span{font-size:13px;color:var(--mut)}
+@media (max-width:640px){.dtab th,.dtab td{padding-left:8px}.dtab td:nth-child(n+3),.dtab thead th:nth-child(n+3){width:auto}.counts b{font-size:24px}.costs label{width:100%}}
+</style></noscript>
+<p id="p-fallback" hidden><a href="https://github.com/arushatre/jet-engine-failure-prediction/blob/forecast-2026-09-30/forecasts/2026-09-30/forecast.json">Read the forecast file on GitHub</a></p>
+<div class="drv" hidden>
+<p id="p-lead"></p>
+<div class="ctl spans" role="group" aria-labelledby="p-span"><span id="p-span">Window</span></div>
+<p id="p-state" aria-live="polite"></p>
+<p id="p-claim"></p>
+<p class="note" id="p-expect"></p>
+<div class="tab"><table class="dtab" id="p-table">
+<thead><tr><th scope="col">Rank</th><th scope="col">Drive and main signals</th><th scope="col">Chance</th><th scope="col">Action</th></tr></thead>
+<tbody id="p-rows"></tbody>
+</table></div>
+<div class="ctl"><button type="button" id="p-more" aria-controls="p-table">Show all</button></div>
+<p class="note">Main signals are what raised the model’s number most. They are not proven causes. Action follows the costs you set under “Replace, watch or leave”.</p>
+<div class="detail">
+<h3>Check that nothing was changed</h3>
+<p class="sub">Download the files from the <a id="p-release">public release</a> into one folder and run this there. Every line should say OK.</p>
+<p><code>shasum -a 256 -c SHA256SUMS</code></p>
+<p class="sub">SHA-256 of each published file:</p>
+<dl id="p-sums"></dl>
+</div>
+</div>
+</div>
+</section>
+
+<section aria-labelledby="score" class="drv" hidden>
+<h2 id="score">The scoreboard</h2>
+<p class="sub">Earlier forecasts whose windows have closed. A hit is a listed drive that failed in the window. The model has no clear lead over watching SMART 187 (reported uncorrectable errors) alone.</p>
+<div class="box">
+<div class="ctl" role="group" aria-labelledby="s-label" id="s-picks"><span id="s-label">Past forecast</span></div>
+<h3 id="s-title" aria-live="polite"></h3>
+<p class="note" id="s-what"></p>
+<div class="tab"><table class="hits">
+<thead><tr><th scope="col">List</th><th scope="col">Hits</th><th scope="col">Survived</th><th scope="col">Left</th></tr></thead>
+<tbody id="s-rows"></tbody>
+</table></div>
+<p id="s-after" aria-live="polite"></p>
+<div class="grid" id="s-grid" role="group" aria-label="The listed drives in rank order. Use the arrow keys to move."></div>
+<div class="key"><span><i class="sw"></i><i class="m miss"></i>Failed (hit)</span><span><i class="sw k-s"></i>Survived (miss)</span><span><i class="sw k-l"></i>Left without a failure (no hit)</span></div>
+<p id="s-say" aria-live="polite"></p>
+</div>
+</section>
+
+<section aria-labelledby="action" class="drv" hidden>
+<h2 id="action">Replace, watch or leave</h2>
+<p class="sub">Swap a drive when its chance of failing times the cost of a failure is above the cost of a swap; watch it when that is above half the swap cost; otherwise leave it.</p>
+<div class="box">
+<div class="costs">
+<label>Cost of an unplanned failure, $ (assumption)<input id="a-fail" type="number" min="0" step="any" inputmode="decimal" value="600" aria-describedby="a-error"></label>
+<label>Cost of an early swap, $ (assumption)<input id="a-swap" type="number" min="0" step="any" inputmode="decimal" value="200" aria-describedby="a-error"></label>
+</div>
+<p class="note">Both costs are made-up starting values. Put in your own.</p>
+<p id="a-error" aria-live="polite"></p>
+<div class="ctl spans" role="group" aria-labelledby="a-span"><span id="a-span">Window</span></div>
+<p id="a-rule" aria-live="polite"></p>
+<ul class="counts" id="a-counts" aria-live="polite"></ul>
+<p class="note">Counts cover every drive in the live forecast. The rule assumes an early swap avoids the whole failure cost, and the chances are estimates that have tended to add up low.</p>
+</div>
+</section>
+
+<section aria-labelledby="source">
+<h2 id="source">Where the drive data comes from</h2>
+<ul class="limits">
+<li><b>Real drives.</b> The data is the <a href="https://www.backblaze.com/cloud-storage/resources/hard-drive-test-data">Backblaze Hard Drive Test Data</a>.</li>
+<li><b>One drive model only.</b> Nothing here says whether a brand or a model is good or bad.</li>
+<li><b>Not for real maintenance decisions.</b> Failcast is a demonstration.</li>
+<li><b>No endorsement.</b> Neither Backblaze nor NASA has reviewed or endorsed this.</li>
+</ul>
+<script type="module" src="drives.js"></script>
+</section>
 
 <section aria-labelledby="fleet">
 <h2 id="fleet">The 100 test engines</h2>
