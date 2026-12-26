@@ -1,4 +1,5 @@
 """Live predictions for one engine at a time. Stateless: nothing sent here is stored."""
+import ctypes
 import json
 import math
 import sys
@@ -13,6 +14,9 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
+
+if sys.platform == "linux":  # LightGBM needs this, and Vercel's production machines lack it
+    ctypes.CDLL(str(Path(__file__).parent / "lib" / "libgomp.so.1"), mode=ctypes.RTLD_GLOBAL)
 
 from rul.artifact import Artifact
 from rul.checks import LIMITS, repeat_lengths

@@ -3,7 +3,7 @@
   "buildCommand": "",
   "outputDirectory": "site",
   "functions": {
-    "api/index.py": {"maxDuration": 10, "includeFiles": "{rul,artifacts}/**"}
+    "api/index.py": {"maxDuration": 10, "includeFiles": "{rul,artifacts,api/lib}/**"}
   },
   "rewrites": [{"source": "/api/(.*)", "destination": "/api/index"}]
 }
