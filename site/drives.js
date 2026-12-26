@@ -6,7 +6,8 @@ const OUTCOME={f:'failed (hit)',s:'survived (miss)',l:'left without a failure (n
 const KINDS={'LOCKED TEST':'Locked test',BACKTEST:'Backtest',LIVE:'Live forecast'};
 const DAY=864e5;
 const utc=iso=>Date.parse(iso+'T00:00:00Z');
-export const date=iso=>new Date(utc(iso)).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; // en-GB says "Sept"
+export const date=iso=>{const [y,m,d]=iso.split('-');return `${+d} ${MONTHS[m-1]} ${y}`};
 export const days=n=>`${num(n)}\u00a0day${n===1?'':'s'}`;
 let data, chances, span='182', all=false, pick=0, mark=0;
 
@@ -34,23 +35,41 @@ export const about=n=>num(Math.round(n));
 export function costs(){
   const read=(id,name)=>{
     const text=$(id).value.trim(), v=Number(text);
-    if(!text)return {error:`Enter the ${name} (a number above zero). The box is empty or not a number.`};
-    if(!(v>0&&v<1e12))return {error:`The ${name} must be above zero and below a trillion.`};
-    return {v};
+    const error=!text?`Enter the ${name} (a number above zero). The box is empty or not a number.`
+      :v>0&&v<1e12?'':`The ${name} must be above zero and below a trillion.`;
+    if($(id+'-e').textContent!==error)$(id+'-e').textContent=error;
+    $(id).setAttribute('aria-invalid',!!error);
+    return {v,error};
   };
   const fail=read('a-fail','cost of an unplanned failure'), swap=read('a-swap','cost of an early replacement');
-  $('a-fail').setAttribute('aria-invalid',!!fail.error); $('a-swap').setAttribute('aria-invalid',!!swap.error);
   if(fail.error||swap.error)return {error:fail.error||swap.error};
   return {fail:fail.v,swap:swap.v,
     note:swap.v>=fail.v?'An early replacement costs at least as much as the failure it prevents, so no drive is worth replacing.':''};
 }
 const action=(p,c)=>{const v=Math.round(p*UNIT);return above(v,c)?'Replace':above(v,c,2)?'Watch':'Leave'};
 
-export function reason([signal,value]){
+function reason([signal,value]){
   const m=signal.match(/^(.*), change over (\d+) days$/);
   if(value===null)return `${signal}: not reported`;
   if(!m)return `${signal}: ${num(value)}`;
   return value?`${m[1]} ${value>0?'up':'down'} ${num(Math.abs(value))} in ${m[2]} days`:`${m[1]} unchanged over ${m[2]} days`;
+}
+
+// A signal and its own change read as one: "uncorrectable errors 191, up 168 in 30 days".
+export function reasons(why){
+  const base=s=>s.replace(/, change over \d+ days$/,''), said=new Set();
+  return why.map(([signal])=>base(signal)).filter(name=>!said.has(name)&&said.add(name)).map(name=>{
+    const own=why.filter(([s])=>base(s)===name).sort(([a],[b])=>a.length-b.length).map(reason);
+    return own[0].startsWith(`${name}: `)
+      ?[own[0].replace(': ',' '),...own.slice(1).map(text=>text.slice(name.length+1).trim())].join(', '):own.join(', ');
+  }).join('; ');
+}
+
+// A share of 1, drawn.
+function bar(share){
+  const node=el('i',{'aria-hidden':'true'},el('i',{}));
+  node.firstChild.style.width=share*100+'%';
+  return node;
 }
 
 function publicView(){
@@ -62,11 +81,15 @@ function publicView(){
   $('p-claim').textContent=`${live.statement} ${after<total/2
     ?`Most of this window had already happened by then: only ${days(after)} of ${num(total)} came after publishing. Only those were still in the future then.`
     :`Part of this window had already happened by then. ${days(after)} of ${num(total)} came after publishing. Only those were still in the future then.`}`;
+  const cutoff=utc(live.data_cutoff);
+  $('p-ahead').style.width=(utc(w.closes)-utc(live.published))/(utc(w.closes)-cutoff)*100+'%';
+  $('p-dates').replaceChildren(...[['Data ends',live.data_cutoff],['Published',live.published],['Window closes',w.closes]]
+    .map(([name,day])=>el('span',{},name,el('br'),date(day))));
   $('p-expect').textContent=`The model expects about ${num(w.expected_failures)} failures among all ${num(live.drives)} drives, about ${num(w.expected_in_top_k)} of them among the ${w.top.length} listed. Expected totals have tended to run low.`;
   const shown=all?w.top:w.top.slice(0,10);
   $('p-rows').replaceChildren(...shown.map(([serial,p,why],i)=>el('tr',{},
     el('td',{},String(i+1)),
-    el('th',{scope:'row'},el('code',{},serial),el('span',{},why.map(reason).join('; '))),
+    el('th',{scope:'row'},el('code',{},serial),bar(p),el('span',{},reasons(why))),
     el('td',{},`${(p*100).toFixed(1)}%`),
     el('td',{},c.error?'Not set':action(p,c)))));
   $('p-more').textContent=all?'Show first 10':`Show all ${w.top.length}`;
@@ -75,7 +98,7 @@ function publicView(){
 
 function actionView(){
   const c=costs();
-  $('a-error').textContent=c.error||c.note;
+  $('a-error').textContent=c.note??'';
   if(c.error){$('a-rule').textContent='No result until both costs are valid.';$('a-counts').replaceChildren();return}
   const count=times=>chances[span].filter(v=>above(v,c,times)).length;
   const swap=count(1), watch=count(2)-swap, r=c.swap/c.fail;
@@ -89,6 +112,7 @@ function proof(){
   const live=data.live;
   $('p-sums').replaceChildren(...Object.entries(live.sha256).map(([name,digest])=>
     el('div',{},el('dt',{},name),el('dd',{},el('code',{},digest)))));
+  $('p-files').textContent=`SHA-256 of the ${Object.keys(live.sha256).length} files`;
   $('p-release').href=live.release; $('p-csv').href=live.csv;
 }
 
@@ -113,10 +137,9 @@ function score(){
       +(s.days===182?' Part of this window had been seen before the test was opened.':''))
     +` The model expected about ${about(s.expected_failures)} failures among ${num(s.drives)} drives; ${num(s.failures)} happened.`;
   $('s-rows').replaceChildren(...['model',SIGNAL,RULE].map(key=>{
-    const l=s.lists[key], bar=el('i',{'aria-hidden':'true'},el('i',{}));
-    bar.firstChild.style.width=l.hits/l.listed*100+'%';
+    const l=s.lists[key];
     return el('tr',key==='model'?{class:'own'}:{},el('th',{scope:'row'},NAMES[key]),
-      el('td',{},el('span',{},String(l.hits)),bar),el('td',{},String(l.misses)),el('td',{},String(l.left_without_a_failure)));
+      el('td',{},el('span',{},String(l.hits)),bar(l.hits/l.listed)),el('td',{},String(l.misses)),el('td',{},String(l.left_without_a_failure)));
   }));
   const a=s.after, got=l=>`${l.hits} of ${l.listed}`;
   $('s-after').textContent=a?`After ${publishing(s)} only: hits out of the drives still on each list were ${got(a.model)} for the model, ${got(a[SIGNAL])} for SMART 187 alone and ${got(a[RULE])} for the warning rule.`:'';
@@ -178,8 +201,8 @@ try{
   $('s-picks').append(...Object.entries(KINDS).flatMap(([kind,name])=>{
     const buttons=data.scored.flatMap((s,i)=>s.kind===kind?[el('button',{type:'button','data-pick':i,
       onclick:()=>{pick=i;score()}},`${date(s.cutoff)}, ${s.days} days`)]:[]);
-    return buttons.length?[el('div',{class:'ctl',role:'group','aria-label':name},
-      el('span',{'aria-hidden':'true'},name),...buttons)]:[];
+    return buttons.length?[el('div',{class:'ctl',role:'group','aria-label':`${name}, data to`},
+      el('span',{'aria-hidden':'true'},`${name}, data to`),...buttons)]:[];
   }));
   $('p-more').addEventListener('click',()=>{all=!all;publicView()});
   for(const id of ['a-fail','a-swap'])$(id).addEventListener('input',()=>{publicView();actionView()});

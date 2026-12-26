@@ -1,5 +1,5 @@
 // The parts drawn from insights.json. If it does not load, they stay hidden.
-import {$,el,num,date,days,costs,reason,load,picked,onScore} from './drives.js';
+import {$,el,num,date,days,costs,reasons,load,picked,onScore} from './drives.js';
 
 let data, win, rise=0;
 
@@ -21,7 +21,8 @@ function tooLate(){
 function rule(){
   const w=data.windows[win], [atLeast,listed,mine,model]=w.rises[rise], c=costs();
   press('r-windows',win); press('r-rises',rise);
-  put('r-what',`Your rule lists every drive whose SMART 187 (read errors it could not fix) rose by at least ${num(atLeast)} in ${days(data.rise_days)}. That is ${num(listed)} drives here, so the model also lists its top ${num(listed)}. ${num(w.no_reading)} ${w.no_reading===1?'drive':'drives'} had no reading ${days(data.rise_days)} earlier, so the rule could not list ${w.no_reading===1?'it':'them'}.`);
+  put('r-lists',`Your rule lists every drive whose SMART 187 (read errors it could not fix) rose by at least ${num(atLeast)} in ${days(data.rise_days)}. That is ${num(listed)} drives here, so the model also lists its top ${num(listed)}.`);
+  put('r-what',`${num(w.no_reading)} ${w.no_reading===1?'drive':'drives'} had no reading ${days(data.rise_days)} earlier, so the rule could not list ${w.no_reading===1?'it':'them'}.`);
   const more=mine[0]-model[0];
   put('r-say',more===0?`A tie: each list caught ${num(mine[0])} of the failures.`
     :`${more>0?'Your rule':'The model'} caught ${num(Math.abs(more))} more: your rule ${num(mine[0])}, the model ${num(model[0])}.`);
@@ -30,8 +31,10 @@ function rule(){
     .map((name,i)=>row(name,num(mine[i]),num(model[i])));
   const spend=c.error?[]:[row('Cost of replacing survivors',money(mine[1]*c.swap),money(model[1]*c.swap))];
   $('r-rows').replaceChildren(row('Drives listed',num(listed),num(listed)),...counts,...spend);
-  put('r-cost',c.error?`No cost shown. ${c.error} Fix it under “Replace, watch or leave”.`
-    :`Uses your cost of ${money(c.swap)} a replacement, set under “Replace, watch or leave”. Drives that left are unknown, not survivors. No savings figure: ${tooLate()}`);
+  const link=el('a',{href:'#action'},'Replace, watch or leave');
+  $('r-cost').replaceChildren(...c.error?[`No cost shown. ${c.error} Fix it under `,link,'.']
+    :[`Uses your cost of ${money(c.swap)} a replacement, set under `,link,'.']);
+  put('r-savings',`Drives that left are unknown, not survivors. No savings figure: ${tooLate()}`);
 }
 
 const svg=(tag,attrs)=>{
@@ -86,7 +89,7 @@ function misses(s,w){
   $('m-sign').textContent=`${num(none)} of these ${num(m.failures)} failures (${percent(share)}) showed no warning sign on the cutoff day: ${counters} all read zero and none had changed in ${days(data.rise_days)}. Among all active drives the share with no sign was ${percent(all)}. ${num(later)} of those ${num(none)} showed one later, before the day they failed. `
     +`${num(seen)} of the ${num(m.failures)} showed a sign on the cutoff day${unknown?` and ${num(unknown)} had a value missing`:''}.`;
   $('m-low').replaceChildren(...m.lowest.map(([rank,serial,p])=>item(serial,rank,`, chance ${(p*100).toFixed(2)}%`)));
-  $('m-survived').replaceChildren(...m.survived.map(([rank,serial,why])=>item(serial,rank,`: ${why.map(reason).join('; ')}`)));
+  $('m-survived').replaceChildren(...m.survived.map(([rank,serial,why])=>item(serial,rank,`: ${reasons(why)}`)));
 }
 
 // The backtest behind the picked window, or the one with the same cutoff and length.
@@ -97,6 +100,7 @@ function scored(s){
 }
 
 function setUp(){
+  data.windows.sort((a,b)=>b.cutoff.localeCompare(a.cutoff)||a.days-b.days); // as the scoreboard
   const windows=data.windows.length, rises=data.windows[0].rises, {wins,ties,losses}=data.tally;
   $('r-windows').append(...data.windows.map((w,i)=>el('button',{type:'button',onclick:()=>{win=i;rule()}},`${date(w.cutoff)}, ${days(w.days)}`)));
   $('r-rises').append(...rises.map(([n],i)=>el('button',{type:'button',onclick:()=>{rise=i;rule()}},num(n))));

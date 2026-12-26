@@ -1,5 +1,5 @@
 // Sabotage demo: break the readings in the browser, ask the live API once, replay its answer.
-import {SIZES, SPREAD, DEFAULTS, DRIFT_CLEAN, body, engineFor, linkFor, parseLink} from './sabotage.js';
+import {SIZES, SPREAD, DEFAULTS, DRIFT_CLEAN, body, engineFor, linkFor, movers, parseLink} from './sabotage.js';
 const $ = id => document.getElementById(id);
 // Plain name, then NASA’s code.
 const NAMES = {
@@ -84,9 +84,10 @@ function sync() {
   size.disabled = !SIZES[kind];
   if (size.dataset.kind !== kind) {
     size.dataset.kind = kind;
-    size.replaceChildren(...(SIZES[kind] ?? [null]).map(n => new Option(n === null ? 'Not used' : KINDS[kind].size(n), n ?? '')));
+    size.replaceChildren(...(SIZES[kind] ?? [null]).map(n => new Option(n === null ? 'Not used' : cap(KINDS[kind].size(n)), n ?? '')));
   }
-  say('d-what', KINDS[kind].what + (SIZES[kind] ? ' One spread is how much that sensor normally wobbles from flight to flight on a healthy engine.' : ''));
+  say('d-what', KINDS[kind].what);
+  $('d-spread').hidden = !SIZES[kind];
   const last = engineFor(files, fields()).cycles.length - 1;
   $('d-from').max = last;
   say('d-hint', swap ? 'not used' : `2 to ${last}`);
@@ -129,6 +130,12 @@ async function ask(scenario, signal) {
   return {error: 'The live API did not give a prediction. Only the example each sabotage button loads has a recording: press one, or press Play to try again.'};
 }
 
+function guide(on) {
+  touring = on;
+  if (document.activeElement === $('d-stop')) document.querySelector('[data-kind]').focus({preventScroll: true}); // it is about to go
+  $('d-stop').hidden = !on;
+}
+
 function clear() {
   cancelAnimationFrame(frame);
   run = null;
@@ -136,13 +143,17 @@ function clear() {
   for (const id of ['d-state', 'd-reason', 'd-flight', 'd-with', 'd-without', 'd-true', 'd-end', 'd-meta', 'd-record', 'd-copied']) say(id, '');
   delete $('d-state').dataset.state;
   $('d-out').hidden = false;
+  $('d-why').hidden = true;
+  $('d-out').classList.remove('stale');
 }
 
-// Drop whatever is running and return the signal of the run that replaces it.
+// End whatever is running and return the signal of the run that replaces it.
 function stop() {
   request?.abort();
-  touring = false;
-  clear();
+  cancelAnimationFrame(frame);
+  guide(false);
+  $('d-out').classList.toggle('stale', !!run); // the last answer stays, greyed, until the next one
+  say('d-copied', '');
   say('d-status', '');
   say('d-caption', '');
   return (request = new AbortController()).signal;
@@ -160,10 +171,13 @@ function put(scenario, {reply, live, ms}) {
 function replay(to, ms, signal) {
   return new Promise(done => {
     const start = run.at, began = performance.now();
+    // Hurry to the fault, then slow down for the part worth watching.
+    const fault = run.sabotage === 'swap' ? 0 : run.from - 1, lead = start < fault && fault < to ? .35 : 0, turn = lead ? fault : start;
     if (still.matches) { show(to); return done(); }
     const tick = now => {
       if (signal.aborted) return;
-      const at = Math.max(1, Math.min(to, start + Math.ceil((now - began) / ms * (to - start))));
+      const t = Math.max(0, Math.min(1, (now - began) / ms)); // the first frame can predate `began`
+      const at = Math.max(1, Math.ceil(t < lead ? start + t / lead * (turn - start) : turn + (t - lead) / (1 - lead) * (to - turn)));
       show(at);
       if (at < to) frame = requestAnimationFrame(tick); else done();
     };
@@ -171,22 +185,32 @@ function replay(to, ms, signal) {
   });
 }
 
-async function play() {
+// Resolves once enough of the chart is on screen to be worth playing.
+function seen(signal) {
+  return new Promise(done => {
+    const watch = new IntersectionObserver(([chart]) => { if (chart.isIntersecting) { watch.disconnect(); done(); } }, {threshold: .4});
+    watch.observe($('d-chart'));
+    signal.addEventListener('abort', () => watch.disconnect());
+  });
+}
+
+async function play(wait = false) {
   const scenario = fields(), signal = stop();
   say('d-status', 'Loading: asking the model…');
   let answer;
   try { answer = await ask(scenario, signal); } catch { return; } // replaced by a newer run
   if (signal.aborted) return;
-  if (answer.error) { $('d-out').hidden = true; return say('d-status', answer.error); }
+  if (answer.error) { clear(); $('d-out').hidden = true; return say('d-status', answer.error); }
   say('d-status', '');
   put(scenario, answer);
+  if (wait && !still.matches) { show(1); await seen(signal); }
   replay(run.reply.trace.length, 4800, signal); // under 5 s, so it needs no pause button
 }
 
 // The guided run: about 20 seconds through the same code as Play. Both setups have recordings.
 async function tour() {
   const {freeze, swap} = DEFAULTS, signal = stop();
-  touring = true;
+  guide(true);
   const select = s => { load(s); history.replaceState(null, '', linkFor(fields())); };
   const step = async (caption, to, ms) => {
     say('d-caption', caption);
@@ -202,7 +226,10 @@ async function tour() {
   if (signal.aborted) return;
   say('d-status', '');
   put(freeze, answers[0]);
-  if (!await step(`1 of 4. Engine ${freeze.engine}, untouched. Both answers are the same, so the lines overlap.`, freeze.from - 1, 5000)) return;
+  const first = `1 of 4. Engine ${freeze.engine}, untouched. Both answers are the same, so the lines overlap.`;
+  say('d-caption', first);
+  reveal('d-caption'); // the caption pushes the chart down
+  if (!await step(first, freeze.from - 1, 5000)) return;
   select(swap);
   put(swap, answers[1]);
   const other = run.reply.trace;
@@ -213,25 +240,25 @@ async function tour() {
   const trace = run.reply.trace, n = trace.length, end = trace[n - 1];
   if (!await step(`3 of 4. Engine ${freeze.engine} again. Its ${NAMES[freeze.sensor][0]} sensor freezes at flight ${freeze.from}. Watch the two lines split.`, n - 1, 5000)) return;
   if (!await step(`4 of 4. The truth: ${run.e.true_left} flights were left. No checks said ${Math.round(end.unprotected)}, Failcast said ${Math.round(end.predicted)}. Your turn: break one.`, n, 5000)) return;
-  touring = false;
+  guide(false);
 }
 
 // Any other control, or Escape, ends the guided run where a Play would have ended.
 function cancel() {
   if (!touring) return;
-  touring = false;
+  guide(false);
   request.abort();
   cancelAnimationFrame(frame);
   say('d-status', '');
   say('d-caption', '');
-  if (run) show(run.reply.trace.length);
+  if (run && !$('d-out').classList.contains('stale')) show(run.reply.trace.length);
   else say('d-note', 'Stopped. Press Play to run these settings.');
 }
 
 // On a small screen the answer is below the form: bring it into view, leaving focus where it is.
 function reveal(id) {
   const box = $('d-chart').getBoundingClientRect();
-  if (Math.min(box.bottom, innerHeight) - Math.max(box.top, 56) < box.height * .6) {
+  if (Math.min(box.bottom, innerHeight) - Math.max(box.top, 56) < box.height * .9) {
     $(id).scrollIntoView({behavior: still.matches ? 'auto' : 'smooth'});
   }
 }
@@ -243,17 +270,45 @@ function show(at) {
   const stopped = step.state === 'DONT_TRUST';
   const named = [...new Set(step.reasons.filter(r => r.sensor).map(r => `sensor ${r.sensor.slice(1)}`))];
   const who = named.length > 3 ? `${named.length} sensors` : named.join(', ');
-  say('d-state', `State: ${STATES[step.state] ?? step.state}${who && ` (${who})`}`); // announced only when it changes
+  say('d-state', `Failcast says: ${STATES[step.state] ?? step.state}${who && ` (${who})`}`); // announced only when it changes
   $('d-state').dataset.state = step.state;
   say('d-reason', explain(step.reasons));
   $('d-flight').textContent = `Flights left, as judged at flight ${step.cycle} of ${n}`;
   $('d-with').textContent = stopped ? 'No number' : step.predicted.toFixed(0);
   $('d-with').classList.toggle('none', stopped);
   $('d-without').textContent = step.unprotected.toFixed(0);
+  $('d-miss').hidden = at < n || !fooled();
   $('d-true').textContent = at === n ? run.e.true_left : '?';
   draw(at);
-  if (at === n) say('d-end', ending());
+  if (at === n) { say('d-end', ending()); why(); }
 }
+
+// Which readings moved the last prediction. The model starts every engine from the same number.
+function why() {
+  const {contributions, predicted, cycle, state} = run.reply;
+  $('d-why').hidden = !contributions && state !== 'DONT_TRUST';
+  if (!contributions) {
+    $('d-moved').replaceChildren();
+    say('d-why-note', '');
+    return say('d-why-say', 'Failcast gave no number at the last flight, so there is no prediction to explain.');
+  }
+  const signed = v => `${v < 0 ? '\u2212' : '+'}${Math.abs(v).toFixed(1)}`, age = contributions.sensors.cycle;
+  say('d-why-say', `The three sensors that moved Failcast’s last prediction most (${Math.round(predicted)} left, at flight ${cycle}):`);
+  $('d-moved').replaceChildren(...movers(contributions).map(([sensor, value]) => {
+    const item = document.createElement('li'), amount = document.createElement('b');
+    amount.textContent = `${signed(value)}\u00a0flights`;
+    item.append(cap(sensorName(sensor)), amount);
+    return item;
+  }));
+  say('d-why-note', `These show how the model reached its number, not what is causing the wear. It starts every engine at ${Math.round(contributions.start)} flights.`
+    + (age ? ` The engine’s age moved it ${signed(age)}; the other sensors make up the rest.` : ''));
+}
+
+// Wrong at the end, and no warning on the way.
+const fooled = () => {
+  const {trace} = run.reply, end = trace.at(-1);
+  return !noticed(trace, run) && end.state === 'TRUST' && Math.abs(Math.round(end.predicted) - run.e.true_left) >= 10;
+};
 
 function ending() {
   const {reply, sabotage, sensor, from, e} = run, trace = reply.trace, n = trace.length, end = trace[n - 1];
@@ -279,8 +334,8 @@ function ending() {
         + (end.reasons.some(r => r.sensor === sensor) ? ' While a sensor looks wrong, Failcast estimates it from the others.' : ' By the last flight it trusted that sensor again.');
   } else {
     text += `It never noticed ${swap ? 'that this is a different engine' : `the ${noun}`} and ended on ${STATES[end.state]}.`;
-    if (end.state === 'TRUST' && Math.abs(Math.round(end.predicted) - truth) >= 10) text += ' This one fools Failcast: the answer is wrong and nothing warned you.';
-    if (same(fields(), DEFAULTS.drift)) text += ` The drift is not the whole error: untouched, the model already says ${DRIFT_CLEAN} here.`;
+    if (fooled()) text += ' This one fools Failcast: the answer is wrong and nothing warned you.';
+    if (Object.entries(DEFAULTS.drift).every(([key, value]) => run[key] === value)) text += ` The drift is not the whole error: untouched, the model already says ${DRIFT_CLEAN} here.`;
   }
   return text;
 }
@@ -294,15 +349,16 @@ function node(tag, attrs, text) {
 function draw(at) {
   const svg = $('d-chart'), {reply, sabotage, from, sensor, e} = run, trace = reply.trace, n = trace.length;
   const swap = sabotage === 'swap';
-  const W = svg.clientWidth, H = svg.clientHeight, L = 30, R = 10, T = 42, B = 38;
-  // The truth's label goes on the far side of its marker from the lines.
-  const above = e.true_left > trace[n - 1].unprotected;
-  const top = Math.ceil(Math.max(e.true_left + (above ? 15 : 0), ...trace.map(s => Math.max(s.unprotected, s.predicted ?? 0))) / 25) * 25;
+  const W = svg.clientWidth, H = svg.clientHeight, narrow = W < 420;
+  const L = 30, R = narrow ? 34 : 96, T = narrow ? 62 : 46, B = 38;
+  const top = Math.ceil(Math.max(e.true_left, ...trace.map(s => Math.max(s.unprotected, s.predicted ?? 0))) / 25) * 25;
+  // Where the two answers first differ. Before that one line stands for both.
+  const split = trace.findIndex(s => s.predicted === null || Math.abs(s.unprotected - s.predicted) >= .5);
   const x = c => L + (c - 1) / (n - 1) * (W - L - R), y = v => H - B - v / top * (H - T - B);
   const add = (...a) => svg.appendChild(node(...a));
-  const path = (key, cls) => {
+  const path = (key, cls, first = 0) => {
     let d = '', pen = 'M';
-    for (const s of trace.slice(0, at)) {
+    for (const s of trace.slice(first, at)) {
       if (s[key] === null) { pen = 'M'; continue; }
       d += `${pen}${x(s.cycle).toFixed(1)} ${y(s[key]).toFixed(1)}`;
       pen = 'L';
@@ -316,29 +372,52 @@ function draw(at) {
     add('text', {x: L - 6, y: y(v) + 4, 'text-anchor': 'end'}, v);
   }
   for (const c of [1, Math.round(n / 2), n]) add('text', {x: x(c), y: H - 20, 'text-anchor': c === 1 ? 'start' : c === n ? 'end' : 'middle'}, c);
-  add('text', {x: (L + W - R) / 2, y: H - 4, 'text-anchor': 'middle'}, 'Flight number (height: flights left)');
+  add('text', {x: (L + W - R) / 2, y: H - 4, 'text-anchor': 'middle'}, 'Flight number');
+  add('text', {x: 0, y: T - (narrow ? 44 : 13)}, 'Predicted flights left');
   const halt = stoppedAt(trace.slice(0, at)), caught = noticed(trace.slice(0, at), run);
-  const label = (up, text) => add('text', {x: W - R, y: T - up, 'text-anchor': 'end', class: 'd-ink'}, text);
+  const label = (up, text) => add('text', {x: W, y: T - up, 'text-anchor': 'end', class: 'd-ink'}, text);
   if (halt) {
     add('rect', {x: x(halt.cycle), y: y(top), width: Math.max(0, x(n) - x(halt.cycle)), height: y(0) - y(top), class: 'd-gap'});
-    label(8, `Failcast stopped at flight ${halt.cycle}: no number`);
+    label(10, `Failcast stopped at flight ${halt.cycle}: no number`);
   } else if (caught) {
-    label(8, `Failcast noticed at flight ${caught.cycle}`);
+    label(10, `Failcast noticed at flight ${caught.cycle}`);
   } else if (at === n) {
-    label(8, 'Failcast never noticed');
+    label(10, 'Failcast never noticed');
   }
-  if (swap) label(24, 'A different kind of engine from flight 1');
+  if (swap) label(26, 'A different kind of engine from flight 1');
   else if (at >= from) {
     add('line', {x1: x(from), x2: x(from), y1: y(top), y2: y(0), class: 'd-cut'});
-    label(24, `Sensor ${sensor.slice(1)} ${KINDS[sabotage].chart(run)} from flight ${from} (dotted line)`);
+    label(26, `Sensor ${sensor.slice(1)} ${KINDS[sabotage].chart(run)} from flight ${from}${narrow ? '' : ' (dotted line)'}`);
   }
+  // The gap the checks close, or leave.
+  let gap = '';
+  for (let i = Math.max(1, split); split >= 0 && i < at; i++) {
+    const a = trace[i - 1], b = trace[i];
+    if (a.predicted === null || b.predicted === null) continue;
+    gap += `M${x(a.cycle)} ${y(a.unprotected)}L${x(b.cycle)} ${y(b.unprotected)}L${x(b.cycle)} ${y(b.predicted)}L${x(a.cycle)} ${y(a.predicted)}Z`;
+  }
+  add('path', {d: gap, class: 'd-split'});
   path('predicted', 'd-safe');
-  path('unprotected', 'd-raw');
-  if (at === n) {
-    add('circle', {cx: x(n) - 1, cy: y(e.true_left), r: 6, class: 'd-truth'});
-    add('text', {x: x(n) - 12, y: y(e.true_left) + (above ? -12 : 18), 'text-anchor': 'end', class: 'd-ink'}, `Truly left: ${e.true_left}`);
-  }
+  if (split >= 0) path('unprotected', 'd-raw', Math.max(0, split - 1));
+  if (at === n) add('circle', {cx: x(n) - 1, cy: y(e.true_left), r: 6, class: 'd-truth'});
+  // Each line's own number at its tip, pushed apart when they are close.
+  const tip = trace[at - 1], tags = [];
+  if (split >= 0 && at > split) tags.push(['No checks', tip.unprotected], ['Failcast', tip.predicted]);
+  else if (at === n) tags.push(['Both', tip.unprotected]);
+  if (at === n) tags.push(['Truth', e.true_left]);
+  const shown = tags.filter(([, v]) => v !== null).sort((a, b) => b[1] - a[1]), ys = [];
+  shown.forEach(([, v], i) => ys.push(Math.max(y(v) + 4, i ? ys[i - 1] + 15 : 0)));
+  for (let i = ys.length - 1, floor = y(0) + 4; i >= 0; i--, floor -= 15) ys[i] = Math.min(ys[i], floor);
+  shown.forEach(([name, v], i) => add('text', {x: x(tip.cycle) + 10, y: ys[i], class: 'd-ink'}, narrow ? Math.round(v) : `${name} ${Math.round(v)}`));
 }
+
+// The header link for the last section whose heading has come into the upper part of the screen.
+function here() {
+  const links = [...document.querySelectorAll('.top nav a')];
+  const now = links.findLast(a => { const h = $(a.hash.slice(1)); return h.offsetParent && h.getBoundingClientRect().top < innerHeight * .4; });
+  for (const a of links) if (a === now) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
+}
+addEventListener('scroll', here, {passive: true});
 
 function fromLink() {
   const {chosen, bad} = parseLink(files, location.search);
@@ -365,6 +444,7 @@ try {
   $('d-form').addEventListener('invalid', () => { $('d-more').open = true; }, true); // or its message has nowhere to show
   $('d-form').addEventListener('change', () => {
     stop();
+    if (run) say('d-status', 'Last run, before your change.');
     say('d-note', '');
     sync();
     const max = +$('d-from').max;
@@ -402,10 +482,12 @@ try {
     if (event.target.closest('button, select, input')) cancel();
   }, true);
   document.addEventListener('keydown', event => { if (event.key === 'Escape') cancel(); });
+  $('d-fields').disabled = false;
   for (const b of document.querySelectorAll('#demo-box button, #d-go')) b.disabled = false;
   new ResizeObserver(() => run && draw(run.at)).observe($('d-chart'));
-  play();
+  play(true);
 } catch (error) {
   console.error(error);
+  $('d-out').hidden = true;
   say('d-status', 'The demo data did not load. Reload the page.');
 }
