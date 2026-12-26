@@ -94,7 +94,7 @@ jobs:
           BRANCH: ${{ github.ref_name }}
         run: |
           python3 scripts/build_drives.py  # the site shows these results
-          git add results site/drives.json site/chances.json
+          git add results site/drives.json site/chances.json site/forecasts.json
           git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

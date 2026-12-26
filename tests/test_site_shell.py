@@ -83,8 +83,12 @@ def test_nothing_is_loaded_from_another_site():
 
 def test_vercel_sends_safe_headers_on_every_route():
     rules = json.loads((ROOT / "vercel.json").read_text())["headers"]
-    assert [r["source"] for r in rules] == ["/((?!api/docs).*)", "/api/docs(.*)"]
-    strict, docs = ({h["key"]: h["value"] for h in r["headers"]} for r in rules)
+    assert [r["source"] for r in rules] == ["/forecasts.json", "/((?!api/docs).*)",
+                                             "/api/docs(.*)"]
+    feed, strict, docs = ({h["key"]: h["value"] for h in r["headers"]} for r in rules)
+    # Only the public feed may be read from other sites. The strict rule matches it too.
+    assert set(feed) == {"Access-Control-Allow-Origin", "Cache-Control"}
+    assert "Access-Control-Allow-Origin" not in strict | docs
     for headers in (strict, docs):
         assert headers["X-Content-Type-Options"] == "nosniff"
         assert headers["Referrer-Policy"] and headers["Permissions-Policy"]

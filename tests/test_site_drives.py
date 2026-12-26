@@ -1,11 +1,20 @@
 """The drive sections of the page must say what forecasts/ and results/ say."""
 import csv
+import hashlib
 import json
 import re
 from itertools import accumulate
 
 from scripts import build_drives
-from scripts.build_drives import CHANCES, OUT, ROOT, build, build_chances
+from scripts.build_drives import (
+    CHANCES,
+    FEED,
+    OUT,
+    ROOT,
+    build,
+    build_chances,
+    build_feed,
+)
 
 DATA = json.loads(OUT.read_text())
 
@@ -48,6 +57,42 @@ def test_scores_match_the_ledger_the_locked_test_and_their_own_marks():
         if s["published"]:
             later = sum(code == "f" and failed > s["published"] for _, code, failed in s["marks"])
             assert s["after"]["model"]["hits"] == later
+
+
+def test_the_feed_is_fresh_and_matches_the_published_files():
+    assert FEED.read_text() == build_feed()
+    feed = json.loads(FEED.read_text())
+    assert feed["schema"] == 1 and feed["disclaimer"] and "Backblaze" in feed["credit"]
+    assert [e["folder"] for e in feed["forecasts"]] == ["2026-09-30"]
+    for entry in feed["forecasts"]:
+        folder = ROOT / "forecasts" / entry["folder"]
+        sums = dict(line.split()[::-1] for line in (folder / "SHA256SUMS").read_text().splitlines())
+        for name, file in entry["files"].items():
+            assert file["sha256"] == hashlib.sha256((folder / name).read_bytes()).hexdigest()
+            assert file["sha256"] == sums.get(name, file["sha256"])
+            assert file["url"].endswith(f"/forecast-{entry['folder']}/forecasts/{entry['folder']}/{name}")
+
+
+def test_the_feed_never_mixes_up_live_and_backtest():
+    feed = json.loads(FEED.read_text())
+    for key, kind, inside in (("forecasts", "LIVE", False), ("backtests", "BACKTEST", True)):
+        assert feed[key]
+        for entry in feed[key]:
+            assert (entry["kind"], entry["folder"].startswith("backtest/")) == (kind, inside)
+            assert ("published" in entry) != inside
+            assert ("simulated_publishing_date" in entry) == inside
+
+
+def test_the_feed_scores_are_the_ledgers():
+    feed = json.loads(FEED.read_text())
+    ledger = {e["folder"]: e for e in read("results/ledger.json")}
+    for entry in feed["forecasts"] + feed["backtests"]:
+        for days, window in entry["windows"].items():
+            saved = ledger[entry["folder"]]["windows"][days]
+            assert window["status"] == saved["status"]
+            assert ("score" in window) == (saved["status"] == "SCORED")
+            if "score" in window:
+                assert window["score"]["lists"] == saved["lists"]
 
 
 def test_the_no_clear_lead_sentence_is_still_true():
