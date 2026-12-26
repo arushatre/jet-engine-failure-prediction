@@ -1,0 +1,58 @@
+{
+  "note": "Post hoc: added after the evaluation was published. Nothing was tuned on it.",
+  "engines": 30,
+  "within_cycles": 20,
+  "reproduced_headline": {
+    "detector": {
+      "detected": 0.8434065934065932,
+      "interval_95": [
+        0.8305860805860805,
+        0.8589743589743588
+      ]
+    },
+    "baseline": {
+      "detected": 0.49157509157509155,
+      "interval_95": [
+        0.46684981684981686,
+        0.5293040293040293
+      ]
+    },
+    "gain": {
+      "detected": 0.35183150183150197,
+      "interval_95": [
+        0.31007326007326014,
+        0.38296703296703305
+      ]
+    }
+  },
+  "no_fault": {
+    "detector": {
+      "flagged": 32,
+      "windows": 420,
+      "share": 0.0761904761904762,
+      "interval_95": [
+        0.014285714285714285,
+        0.1595238095238095
+      ]
+    },
+    "baseline": {
+      "flagged": 24,
+      "windows": 420,
+      "share": 0.05714285714285714,
+      "interval_95": [
+        0.009523809523809525,
+        0.13095238095238096
+      ]
+    }
+  },
+  "copies_wear": {
+    "noticed": 91,
+    "windows": 420,
+    "named_right": 54,
+    "named_first": 0.5934065934065934,
+    "named_first_interval_95": [
+      0.40999590163934424,
+      0.8260869565217391
+    ]
+  }
+}

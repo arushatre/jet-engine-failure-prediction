@@ -143,6 +143,53 @@ Lead over the change in SMART 187 alone: -8 to +9 hits, PR-AUC +0.083 to +0.155.
 - It beat the warning rule in the top 100 in both tests.
 - Most failures were still missed: the top 100 held 33.3% of them at 90 days and 21.7% at 182 days.
 
+### Reliability in the locked tests
+
+**The chances run low.** Added up over all drives, the model expected 124 failures at 90 days and 144
+were seen. At 182 days it expected 218 and 272 were seen.
+
+The tables leave out censored drives (152 at 90 days, 212 at 182 days), because their outcome is not
+known. "Predicted" is the average chance given in the band. "Seen" is the share that failed.
+
+90 days:
+
+| Chance given | Drives | Failures | Predicted | Seen | Seen, 95% interval |
+|---|---|---|---|---|---|
+| 0% to 0.2% | 7,680 | 16 | 0.16% | 0.21% | 0.12% to 0.33% |
+| 0.2% to 0.5% | 8,815 | 24 | 0.28% | 0.27% | 0.17% to 0.39% |
+| 0.5% to 1% | 985 | 10 | 0.66% | 1.02% | 0.41% to 1.62% |
+| 1% to 2% | 287 | 11 | 1.36% | 3.83% | 1.74% to 6.27% |
+| 2% to 5% | 204 | 9 | 3.15% | 4.41% | 1.96% to 7.35% |
+| 5% to 10% | 76 | 12 | 7.27% | 15.79% | 7.89% to 23.68% |
+| 10% to 25% | 63 | 13 | 16.48% | 20.63% | 11.11% to 30.20% |
+| 25% to 50% | 50 | 18 | 35.04% | 36.00% | 23.95% to 48.05% |
+| 50% to 100% | 50 | 31 | 69.62% | 62.00% | 48.00% to 76.00% |
+
+182 days:
+
+| Chance given | Drives | Failures | Predicted | Seen | Seen, 95% interval |
+|---|---|---|---|---|---|
+| 0% to 0.2% | 74 | 0 | 0.19% | 0.00% | 0.00% to 0.00% |
+| 0.2% to 0.5% | 8,529 | 47 | 0.38% | 0.55% | 0.40% to 0.72% |
+| 0.5% to 1% | 6,403 | 44 | 0.66% | 0.69% | 0.50% to 0.89% |
+| 1% to 2% | 2,219 | 27 | 1.31% | 1.22% | 0.81% to 1.67% |
+| 2% to 5% | 528 | 35 | 3.13% | 6.63% | 4.55% to 8.90% |
+| 5% to 10% | 193 | 17 | 7.03% | 8.81% | 5.18% to 13.47% |
+| 10% to 25% | 143 | 34 | 15.19% | 23.78% | 16.78% to 30.77% |
+| 25% to 50% | 66 | 30 | 36.22% | 45.45% | 33.33% to 57.58% |
+| 50% to 100% | 53 | 38 | 66.96% | 71.70% | 60.33% to 83.02% |
+
+- Not every band is low. At 90 days, drives given 50% or more averaged 69.62% and 62.00% failed. The high
+  bands hold few drives, so their intervals are wide. The interval for the 74 drives with no failures
+  is only zero because resampling cannot invent one.
+- **What it means for "replace, watch or leave".** The demo compares the raw chance with a line set by
+  the two costs: replace above early swap cost / failure cost, watch above half of that. With chances
+  that run low, it tends to replace and watch fewer drives than those costs call for. For example, at 182
+  days the 10% to 25% band averaged 15.19%, but 23.78% failed. With the line at
+  20%, a drive given 15% is watched, not replaced.
+- Nothing has been recalibrated. The live forecast uses the same settings fitted on later data, and
+  its chances have not been scored yet.
+
 ## Backtests
 
 The code that makes the live forecast, run on earlier cutoffs. The publishing date is simulated, 87
@@ -166,6 +213,8 @@ hits / drives still on the list, counting only failures after the publishing dat
 
 ## Limitations
 
+- Each window was tested from a single forecast date. The intervals resample drives, so they do not
+  cover how much results change from one quarter to the next.
 - One drive model, in one company's data centres and workloads.
 - Only drives that reported on the forecast date are forecast. Some stop reporting just before a
   failure is recorded and are missed by design: 22 for the 90-day validation, 5 for the 182-day

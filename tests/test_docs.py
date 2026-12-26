@@ -94,6 +94,36 @@ def test_trust_layer_numbers():
     ])
 
 
+def test_repair_and_post_hoc_numbers():
+    e, post = load("trust")["evaluation"], load("trust_posthoc")
+    assert post["reproduced_headline"] == e["headline"] and post["engines"] == e["engines"]
+    found, limits, wear = *post["no_fault"].values(), post["copies_wear"]
+    published = e["faults"]["copies wear"]["detector"]
+    assert wear["named_first"] == published["named_first"]
+    assert wear["noticed"] / wear["windows"] == published["detected"]
+    worse = {}
+    for name, fault in e["faults"].items():
+        caution = fault["answers"]["CAUTION"]
+        without, repaired = (caution[k]["rmse"] for k in ("without_trust_layer", "with_trust_layer"))
+        if repaired > without:
+            worse[name] = f"{without:.2f} | {repaired:.2f} |"
+    labels = {"copies wear": "Drift that copies normal wear", "wrong scale": "Wrong scale",
+              "one reading in three missing": "One reading in three missing",
+              "noise 2 SD": "Added noise, 2 SD"}
+    assert set(worse) == set(labels)
+    check(ENGINE, [f"| {labels[name]} | {cells}" for name, cells in worse.items()] + [
+        f"for {len(worse)} of the {len(e['faults'])} fault settings",
+        (f"left TRUST in {pc(found['share'])} of the same {post['within_cycles']}-cycle windows "
+         f"({found['flagged']} of {found['windows']}, 95% interval {span(found['interval_95'])}), "
+         f"and the fixed limits in {pc(limits['share'])}"),
+        f"part of the {pc(e['headline']['detector']['detected'])}",
+        f"{wear['noticed']} of {wear['windows']} faults were noticed",
+        (f"right one in {wear['named_right']} of those {wear['noticed']} "
+         f"({pc(wear['named_first'], 0)}, 95% interval "
+         f"{span(wear['named_first_interval_95'], lambda x: pc(x, 0))})"),
+    ])
+
+
 def section(title):
     return next(s for s in DRIVES.replace("\n## ", "\n### ").split("### ") if s.startswith(title))
 
@@ -142,6 +172,31 @@ def test_drive_locked_test_numbers():
         f"{recall[0]} of them at 90 days and {recall[1]} at 182 days"])
     check(section("Limitations"), [(f"{test['90'][silent]} for the 90-day test and "
                                    f"{test['182'][silent]} for the 182-day test")])
+
+
+def test_drive_reliability_numbers():
+    test, text = load("drives_test"), section("Reliability in the locked tests")
+    tables = dict(zip(("90", "182"), text.split("\n90 days:\n")[1].split("\n182 days:\n")))
+    expected = {}
+    for window, table in tables.items():
+        v = test[window]
+        expected[window] = f"{v['drives'] * v['models'][v['chosen']]['mean_probability']:.0f}"
+        assert sum(b["drives"] for b in v["reliability"]) == v["drives"] - v["censored"]
+        assert sum(b["failures"] for b in v["reliability"]) == v["failures"]
+        check(table, [
+            f"| {100 * b['from']:g}% to {100 * b['to']:g}% | {b['drives']:,} | {b['failures']} | "
+            f"{pc(b['mean_probability'], 2)} | {pc(b['observed'], 2)} | "
+            f"{span(b['observed_95'], lambda x: pc(x, 2))} |" for b in v["reliability"]])
+    top = test["90"]["reliability"][-1]
+    middle = next(b for b in test["182"]["reliability"] if b["from"] == 0.1)
+    check(text, [
+        f"expected {expected['90']} failures at 90 days and {test['90']['failures']} were seen",
+        f"expected {expected['182']} and {test['182']['failures']} were seen",
+        f"({test['90']['censored']} at 90 days, {test['182']['censored']} at 182 days)",
+        f"averaged {pc(top['mean_probability'], 2)} and {pc(top['observed'], 2)} failed",
+        f"averaged {pc(middle['mean_probability'], 2)}, but {pc(middle['observed'], 2)} failed",
+        f"the {test['182']['reliability'][0]['drives']} drives with no failures",
+    ])
 
 
 def test_drive_backtest_numbers():
@@ -229,6 +284,8 @@ def test_readme_numbers():
     faults = {"offset +3 SD": "Sudden offset, +3 SD", "noise 2 SD": "Added noise, 2 SD",
               "drift +5 SD over 60": "Slow drift, +5 SD over 60 cycles",
               "copies wear": "Drift that copies normal wear"}
+    no_fault = load("trust_posthoc")["no_fault"]["detector"]["share"]
+    expected.append(f"left TRUST in {pc(no_fault)} of the same windows")
     expected.append(f"| All unseen single-sensor faults | {pc(found['detected'])} | "
                     f"{pc(limits['detected'])} |")
     expected += [f"| {label} | {pc(e['faults'][k]['detector']['detected'])} | "

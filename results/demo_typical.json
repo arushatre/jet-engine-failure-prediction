@@ -1,0 +1,56 @@
+{
+ "40": {
+  "runs": 616,
+  "moves_unchecked_answer": {
+   "median": 2.84,
+   "p90": 7.8,
+   "max": 10.2,
+   "max_at": {
+    "sensor": "s2",
+    "from": 110
+   }
+  },
+  "failcast_against_unchecked": {
+   "closer": 0.875,
+   "further": 0.0877,
+   "equal": 0.0373,
+   "no_answer": 0.0
+  }
+ },
+ "77": {
+  "runs": 756,
+  "moves_unchecked_answer": {
+   "median": 4.56,
+   "p90": 15.88,
+   "max": 20.86,
+   "max_at": {
+    "sensor": "s12",
+    "from": 140
+   }
+  },
+  "failcast_against_unchecked": {
+   "closer": 0.4127,
+   "further": 0.5569,
+   "equal": 0.0304,
+   "no_answer": 0.0
+  }
+ },
+ "12": {
+  "runs": 1008,
+  "moves_unchecked_answer": {
+   "median": 1.03,
+   "p90": 11.91,
+   "max": 20.76,
+   "max_at": {
+    "sensor": "s9",
+    "from": 203
+   }
+  },
+  "failcast_against_unchecked": {
+   "closer": 0.1062,
+   "further": 0.8681,
+   "equal": 0.0258,
+   "no_answer": 0.0
+  }
+ }
+}

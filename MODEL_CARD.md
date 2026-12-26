@@ -34,6 +34,8 @@ The licence in this repository covers the code. It does not cover the NASA data.
   the last 30 cycles. Plus the cycle count. Only past and current cycles of the same engine.
 - Settings were chosen by 5-fold cross-validation that keeps each engine in one fold.
 - Features, model and alert cutoff were frozen (commit `ae87e52`) before the test set was scored.
+  Public history cannot prove that order: see [What the public history
+  shows](#what-the-public-history-shows).
 - Trust layer: the 100 training engines were split into 50 to learn normal behaviour, 20 to set
   limits and 30 to evaluate. The plan was written first
   ([docs/PREREGISTRATION.md](docs/PREREGISTRATION.md), section A). The 30 were opened once.
@@ -115,6 +117,17 @@ to the evaluated version.
 83.1% to 85.9%), against 49.2% for fixed per-sensor limits (46.7% to 52.9%). The gain is 35.2
 points (31.0 to 38.3).
 
+**Chance alarms count as noticed.** "Noticed" means any answer other than TRUST, whatever the
+cause. With no fault injected, the trust layer still left TRUST in 7.6% of the same 20-cycle windows
+(32 of 420, 95% interval 1.4% to 16.0%), and the fixed limits in 5.7%. So part of the 84.3%, and
+more of the low rows below, is chance.
+
+**The first sensor named can be wrong.** For drift that copies wear, 91 of 420 faults were noticed,
+and the first sensor named was the right one in 54 of those 91 (59%, 95% interval 41% to 83%).
+
+These two checks are post hoc: added after the evaluation, with nothing tuned
+([results/trust_posthoc.json](results/trust_posthoc.json)).
+
 | Fault (within 20 cycles) | Trust layer | Fixed limits |
 |---|---|---|
 | Sudden offset, +3 SD | 100.0% | 41.2% |
@@ -136,7 +149,17 @@ flagged 0.71% of cycles and 43% of engines.
 | CAUTION | 66.6% | 5.96 | 4.07 |
 | DON'T TRUST | 5.7% | 11.75 | no number |
 
-With four sensors offset at once, the repair in CAUTION did not help: 11.26 against 11.35.
+The repair in CAUTION did not always help. RMSE was higher with it for 4 of the 22 fault settings:
+
+| Fault | Without repair | With repair |
+|---|---|---|
+| Drift that copies normal wear | 2.69 | 3.13 |
+| Wrong scale | 3.62 | 3.86 |
+| One reading in three missing | 3.86 | 3.92 |
+| Added noise, 2 SD | 3.89 | 3.90 |
+
+With four sensors offset at once it made almost no difference: 11.26 against 11.35 without. No
+interval was computed for these differences.
 
 **Range in CAUTION:** it held the true value 96.9% of the time after faults, against a nominal 80%.
 This widening is a rule of thumb. Conformal coverage is not guaranteed once data has shifted.
@@ -151,14 +174,32 @@ This widening is a rule of thumb. Conformal coverage is not guaranteed once data
 The `tune` block in `results/trust.json` holds the numbers used to set the limits. It is not a
 result.
 
+## What the public history shows
+
+- **Engine model: the order cannot be proven.** The repository was first pushed on 2026-12-26 at
+  06:01 UTC, with the test results already in it. The commit times say the freeze came first, but
+  they are set on the author's own computer. The plan for the random forest, early warning and
+  range was also pushed together with its results.
+- **Trust layer: plan first.** The plan was pushed at 07:25 UTC, the limits at 07:36, the last
+  amendment at 07:47 and the results at 07:49.
+- **Drive tests: plan first.** The plan was pushed at 07:44 UTC, the amended plan and frozen models at
+  08:06 and the locked test results at 08:17.
+
+These are GitHub's own push times
+(`gh api "repos/arushatre/jet-engine-failure-prediction/activity?per_page=100" --paginate`). They show
+when things became public. They cannot show that nobody looked at a result earlier.
+
 ## Limitations
 
+- The trust layer's intervals rest on 30 engines, and every injected fault started with 19 to
+  39 cycles left. Nothing here shows how it does with faults early in an engine's life.
 - Simulated data, one operating condition, one failure mode. Nothing here says how it would do on
   a real fleet.
 - 100 test engines, 25 at risk. One engine moves recall by 4 points.
 - Recall is weakest near the alert line: in validation, 62% for engines with 25 to 29 cycles left.
 - The model cannot tell healthy engines apart beyond 125 cycles.
 - The trust layer misses many slow faults, and most drifts that look like wear.
+- It sometimes leaves TRUST with nothing wrong, mostly near the end of life.
 - Test recall (88%) fell just short of the 90% validation target.
 - Validation RMSE is slightly optimistic, because the six rounds were judged on the same folds.
 - On validation, LightGBM did not beat linear regression on the NASA score (both 7.8 million over
@@ -182,7 +223,7 @@ NASA's server can be slow or drop connections. If the download still fails, put
 `train_FD001.txt`, `test_FD001.txt` and `RUL_FD001.txt` from the zip above in `data/raw/`.
 
 To repeat the trust evaluation, move `results/trust.json` aside, then run `trust_eval.py` and
-`trust_eval.py --open`.
+`trust_eval.py --open`. `trust_posthoc.py` reproduces the headline first, then runs the post hoc checks.
 
 ## Version
 
