@@ -221,3 +221,30 @@ scored backtest, a rebuild gives identical files, and Q4 2026 is still not publi
 **Disclosure (2026-12-26).** While the ledger code was being tried, a backtest from 2025-12-31 was scored. Its 182-day window
 closes on 2026-07-01, so that run read one day of Q3 2026 outcomes, in totals only, before the locked tests of section B
 were opened. The models and settings were already frozen and public (tag `drives-freeze`) and did not change.
+
+### Amendment to C (2026-12-26, after a review, before the first forecast was made)
+
+**Scoring.**
+- *Data used.* A window is scored from data up to its closing day and nothing later, so a score does not depend on when it is
+  run. The words "or later" in section B's label do not apply here.
+- *Missing days.* If a released quarter lacks up to 3 daily files inside the window, the window is scored anyway. Those days
+  count as days without reports and are listed in the result. A failure recorded only in a missing file cannot be counted.
+  With more than 3 missing, or without the closing day, the window is not scored and is reported as an error. Other windows
+  and forecasts are still scored. Training still needs every day.
+- *Undefined numbers.* A ratio with nothing to divide by, such as recall when nothing failed, is null. Bootstrap draws where
+  that happens are skipped.
+
+**What a forecast file says.** Whether it is LIVE or BACKTEST, which model made each window (name and SHA-256), and the
+SHA-256 of this document. A backtest's date is called `simulated_publishing_date`. Training failures are given as rows (one
+drive on one forecast date) and as distinct drives.
+
+**Baseline ties.** Exact ties follow the serial number: ascending in the SMART 187 list, descending in the warning rule,
+after its own tie-breaks. SMART 1 and 7 are normalized scores, where lower is worse.
+
+**What makes it tamper evident.** The checksums inside a folder only catch accidents, because whoever edits a file can edit
+them too. The evidence is the pushed tag and the GitHub release. A correction goes in `forecasts/<cutoff>-r2/`, with a
+`corrects` field in its `forecast.json` that names the old folder. Both stay public and both are scored.
+
+**Correction to the disclosure above.** "In totals only" was wrong. For the window closing 2026-07-01 the run also wrote a
+local file, `results/ledger.json`, with the outcome of each of the 100 listed drives. That file was never committed. It and
+the trial forecast have been deleted.

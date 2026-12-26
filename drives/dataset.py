@@ -52,11 +52,14 @@ def features(day, folder=DATA):
     return pd.concat(parts, axis=1)[FEATURES]
 
 
-def outcomes(cutoff, folder=DATA):
-    """When each drive failed and was last seen, reading nothing after `cutoff`."""
+def outcomes(cutoff, folder=DATA, missing=0):
+    """When each drive failed and was last seen, reading nothing after `cutoff`.
+
+    `missing` is how many absent daily files the caller has accepted.
+    """
     days = sorted(d for d in map(date.fromisoformat, (p.stem for p in folder.glob("*.parquet")))
                   if d <= cutoff)
-    if days[-1] != cutoff or (days[-1] - days[0]).days + 1 != len(days):
+    if days[-1] != cutoff or (days[-1] - days[0]).days + 1 != len(days) + missing:
         raise ValueError(f"daily files up to {cutoff} are incomplete")
     rows = pd.concat([_day(d, ["failure"], folder).assign(day=pd.Timestamp(d)) for d in days])
     failed = rows.loc[rows["failure"] == 1, "day"].groupby(level=0).min()
