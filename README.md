@@ -237,6 +237,7 @@ python3.11 -m venv .venv && .venv/bin/pip install -r requirements.txt
 | Rebuild the saved model, then the detector (`git checkout artifacts/` brings the frozen ones back) | `.venv/bin/python -m rul.artifact && .venv/bin/python -m rul.trust` |
 | Rebuild the site's data files | `.venv/bin/python scripts/build_drives.py && .venv/bin/python scripts/build_demo.py` |
 | Repeat the trust evaluation | `mv results/trust.json trust.old.json && .venv/bin/python trust_eval.py && .venv/bin/python trust_eval.py --open` |
+| Rerun the post hoc trust checks (needs `results/trust.json`) | `.venv/bin/python trust_posthoc.py` |
 | Check the published forecast files | `(cd forecasts/2026-09-30 && shasum -a 256 -c SHA256SUMS)` |
 | Check the live site | `.venv/bin/python scripts/verify_live.py` |
 | Measure the live API's speed | `.venv/bin/python scripts/latency.py https://jet-engine-failure-prediction.vercel.app` |
