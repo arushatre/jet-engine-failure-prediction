@@ -1,0 +1,9 @@
+# Upload only what the site and API need.
+/*
+!/api
+!/rul
+!/artifacts
+!/site
+!/vercel.json
+__pycache__
+.env*

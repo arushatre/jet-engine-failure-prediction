@@ -1,0 +1,9 @@
+{
+  "framework": null,
+  "buildCommand": "",
+  "outputDirectory": "site",
+  "functions": {
+    "api/index.py": {"maxDuration": 10, "includeFiles": "{rul,artifacts}/**"}
+  },
+  "rewrites": [{"source": "/api/(.*)", "destination": "/api/index"}]
+}
