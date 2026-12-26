@@ -195,6 +195,8 @@ Besides the weak spots above:
 - One trust check ("jump") was removed because it added nothing on the tuning engines.
 - A trial backtest read one day of later outcomes before the drive tests were opened. Models were
   already frozen. It is [disclosed](docs/PREREGISTRATION.md) in section C.
+- The trust check's fault types were not fully unseen: a reviewer ran them on the tuning engines before
+  the evaluation. No limit, check or rule changed after that.
 - The 182-day drive test was not fully unseen: the 90-day validation had shown outcomes inside it.
 - The API worked on Vercel previews and failed in production, which lacked a library LightGBM needs.
   The repo now ships it.

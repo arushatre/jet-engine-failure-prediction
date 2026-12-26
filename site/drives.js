@@ -6,7 +6,8 @@ const OUTCOME={f:'failed (hit)',s:'survived (miss)',l:'left without a failure (n
 const KINDS={'LOCKED TEST':'Locked test',BACKTEST:'Backtest',LIVE:'Live forecast'};
 const DAY=864e5;
 const utc=iso=>Date.parse(iso+'T00:00:00Z');
-export const date=iso=>new Date(utc(iso)).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; // en-GB says "Sept"
+export const date=iso=>{const [y,m,d]=iso.split('-');return `${+d} ${MONTHS[m-1]} ${y}`};
 export const days=n=>`${num(n)}\u00a0day${n===1?'':'s'}`;
 let data, chances, span='182', all=false, pick=0, mark=0;
 
@@ -189,8 +190,8 @@ try{
   $('s-picks').append(...Object.entries(KINDS).flatMap(([kind,name])=>{
     const buttons=data.scored.flatMap((s,i)=>s.kind===kind?[el('button',{type:'button','data-pick':i,
       onclick:()=>{pick=i;score()}},`${date(s.cutoff)}, ${s.days} days`)]:[]);
-    return buttons.length?[el('div',{class:'ctl',role:'group','aria-label':name},
-      el('span',{'aria-hidden':'true'},name),...buttons)]:[];
+    return buttons.length?[el('div',{class:'ctl',role:'group','aria-label':`${name}, data to`},
+      el('span',{'aria-hidden':'true'},`${name}, data to`),...buttons)]:[];
   }));
   $('p-more').addEventListener('click',()=>{all=!all;publicView()});
   for(const id of ['a-fail','a-swap'])$(id).addEventListener('input',()=>{publicView();actionView()});

@@ -84,9 +84,10 @@ function sync() {
   size.disabled = !SIZES[kind];
   if (size.dataset.kind !== kind) {
     size.dataset.kind = kind;
-    size.replaceChildren(...(SIZES[kind] ?? [null]).map(n => new Option(n === null ? 'Not used' : KINDS[kind].size(n), n ?? '')));
+    size.replaceChildren(...(SIZES[kind] ?? [null]).map(n => new Option(n === null ? 'Not used' : cap(KINDS[kind].size(n)), n ?? '')));
   }
-  say('d-what', KINDS[kind].what + (SIZES[kind] ? ' One spread is how much that sensor normally wobbles from flight to flight on a healthy engine.' : ''));
+  say('d-what', KINDS[kind].what);
+  $('d-spread').hidden = !SIZES[kind];
   const last = engineFor(files, fields()).cycles.length - 1;
   $('d-from').max = last;
   say('d-hint', swap ? 'not used' : `2 to ${last}`);
@@ -243,17 +244,24 @@ function show(at) {
   const stopped = step.state === 'DONT_TRUST';
   const named = [...new Set(step.reasons.filter(r => r.sensor).map(r => `sensor ${r.sensor.slice(1)}`))];
   const who = named.length > 3 ? `${named.length} sensors` : named.join(', ');
-  say('d-state', `State: ${STATES[step.state] ?? step.state}${who && ` (${who})`}`); // announced only when it changes
+  say('d-state', `Failcast says: ${STATES[step.state] ?? step.state}${who && ` (${who})`}`); // announced only when it changes
   $('d-state').dataset.state = step.state;
   say('d-reason', explain(step.reasons));
   $('d-flight').textContent = `Flights left, as judged at flight ${step.cycle} of ${n}`;
   $('d-with').textContent = stopped ? 'No number' : step.predicted.toFixed(0);
   $('d-with').classList.toggle('none', stopped);
   $('d-without').textContent = step.unprotected.toFixed(0);
+  $('d-miss').hidden = at < n || !fooled();
   $('d-true').textContent = at === n ? run.e.true_left : '?';
   draw(at);
   if (at === n) say('d-end', ending());
 }
+
+// Wrong at the end, and no warning on the way.
+const fooled = () => {
+  const {trace} = run.reply, end = trace.at(-1);
+  return !noticed(trace, run) && end.state === 'TRUST' && Math.abs(Math.round(end.predicted) - run.e.true_left) >= 10;
+};
 
 function ending() {
   const {reply, sabotage, sensor, from, e} = run, trace = reply.trace, n = trace.length, end = trace[n - 1];
@@ -279,8 +287,8 @@ function ending() {
         + (end.reasons.some(r => r.sensor === sensor) ? ' While a sensor looks wrong, Failcast estimates it from the others.' : ' By the last flight it trusted that sensor again.');
   } else {
     text += `It never noticed ${swap ? 'that this is a different engine' : `the ${noun}`} and ended on ${STATES[end.state]}.`;
-    if (end.state === 'TRUST' && Math.abs(Math.round(end.predicted) - truth) >= 10) text += ' This one fools Failcast: the answer is wrong and nothing warned you.';
-    if (same(fields(), DEFAULTS.drift)) text += ` The drift is not the whole error: untouched, the model already says ${DRIFT_CLEAN} here.`;
+    if (fooled()) text += ' This one fools Failcast: the answer is wrong and nothing warned you.';
+    if (Object.entries(DEFAULTS.drift).every(([key, value]) => run[key] === value)) text += ` The drift is not the whole error: untouched, the model already says ${DRIFT_CLEAN} here.`;
   }
   return text;
 }

@@ -113,7 +113,7 @@ tbody tr:last-child>*{border-bottom:0;font-weight:650}
 .kinds button,#d-copy{font-size:14px;font-weight:500;min-height:40px;padding:6px 10px;border:1px solid var(--edge);border-radius:8px;background:var(--card)}
 .kinds button:hover,#d-copy:hover{border-color:var(--ink)}
 .kinds button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
-#d-what{margin-block:12px;min-height:3.2em}
+#d-what{margin-block:12px;min-height:4.8em}
 .fields{display:grid;gap:12px;padding-block:8px 4px}
 .fields label{display:grid;gap:4px;font-size:14px;font-weight:600;min-width:0}
 .fields select,.fields input{width:100%;font:inherit;font-size:14px;font-weight:400;color:var(--ink);background:var(--card);border:1px solid var(--mut);border-radius:8px;min-height:40px;padding:4px 8px}
@@ -138,6 +138,7 @@ tbody tr:last-child>*{border-bottom:0;font-weight:650}
 #d-now>div{padding:10px 0}#d-now>div+div{padding-left:20px;border-left:1px solid var(--rule)}
 #d-now dt{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}
 #d-now dd{margin:0;min-height:1.2em;font-size:30px;line-height:1.2;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#d-miss{margin-left:10px;font-size:13px;font-weight:600;letter-spacing:0;white-space:nowrap}#d-miss i{margin-right:5px}
 #d-now .none{font-size:18px;line-height:2;letter-spacing:0}
 #d-chart{display:block;width:100%;height:272px;margin-top:8px;overflow:visible}
 #d-chart text{font-size:12px;fill:var(--mut)}#d-chart .d-ink{font-size:13px;fill:var(--ink);stroke:var(--card);stroke-width:4px;paint-order:stroke}
@@ -214,7 +215,7 @@ div.drv>*+*,.drv .box>*+*,.drv .detail>*+*{margin-top:14px}
 .tile.o-l[aria-pressed=true]{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--acc)}
 .key .sw.k-s{background:var(--page);box-shadow:inset 0 0 0 1px var(--rule)}
 #s-picks>div{flex-basis:100%}
-#s-picks>div>span{min-width:6em}
+#s-picks>div>span{width:100%}
 #s-picks button{padding-inline:10px}
 #s-picks+p{margin-top:12px}
 #s-picks+p+h3{margin-top:22px}
@@ -263,7 +264,8 @@ summary{cursor:pointer;width:fit-content;min-height:24px}
 <label>Engine<select id="d-engine"></select></label>
 <label>Sensor<select id="d-sensor"></select></label>
 <label><span>From flight (<span id="d-hint">2 or later</span>)</span><input id="d-from" type="number" min="2" step="1" required></label>
-<label>Size<select id="d-size"></select></label>
+<div><label>Size<select id="d-size" aria-describedby="d-spread"></select></label>
+<p class="note" id="d-spread" hidden>One spread is how much that sensor normally wobbles from flight to flight on a healthy engine.</p></div>
 </div></details>
 <div class="acts"><button id="d-play" type="submit" disabled>Play</button>
 <button id="d-copy" type="button" disabled>Copy link</button></div>
@@ -280,7 +282,7 @@ summary{cursor:pointer;width:fit-content;min-height:24px}
 <h3 id="d-state" aria-live="polite"></h3><p id="d-reason"></p>
 <p class="note" id="d-flight"></p>
 <dl id="d-now">
-<div><dt><i class="k-safe"></i>Failcast</dt><dd id="d-with"></dd></div>
+<div><dt><i class="k-safe"></i>Failcast</dt><dd><span id="d-with"></span><span id="d-miss" hidden><i class="m miss"></i>miss</span></dd></div>
 <div><dt><i class="k-raw"></i>No checks</dt><dd id="d-without"></dd></div>
 <div><dt><i class="k-t"></i>Truth</dt><dd id="d-true"></dd></div>
 </dl>
@@ -361,7 +363,7 @@ summary{cursor:pointer;width:fit-content;min-height:24px}
 <p class="sub">Windows that have closed and been scored. A hit is a listed drive that failed in the window. The model has no clear lead over watching SMART 187 alone, which is the drive’s own count of read errors it could not fix.</p>
 <div class="box">
 <div class="ctl" id="s-picks"></div>
-<p class="note">A locked test had its settings fixed first and was opened once. A backtest reruns the method on a past date whose outcomes were already known. Neither was published in advance. Each date is the last day of data the model used.</p>
+<p class="note">A locked test had its settings fixed first and was opened once. A backtest reruns the method on a past date whose outcomes were already known. Neither was published in advance.</p>
 <h3 id="s-title" aria-live="polite"></h3>
 <p class="note" id="s-what"></p>
 <div class="tab"><table class="hits">
@@ -405,8 +407,7 @@ summary{cursor:pointer;width:fit-content;min-height:24px}
 <h2 id="yours">Your rule against the model</h2>
 <p class="sub">Pick a simple rule and see what it would have caught in a closed window, next to the model listing the same number of drives. This is one drive model in one company’s data centres, so don’t expect the same counts in your fleet.</p>
 <div class="box">
-<div class="ctl" id="r-windows" role="group" aria-labelledby="r-w"><span id="r-w">Window</span></div>
-<p class="note">Each date is the last day of data used.</p>
+<div class="ctl" id="r-windows" role="group" aria-labelledby="r-w"><span id="r-w">Data to</span></div>
 <div class="ctl" id="r-rises" role="group" aria-labelledby="r-n"><span id="r-n">SMART 187 rose by at least</span></div>
 <p class="note" id="r-lists"></p>
 <p id="r-say" aria-live="polite"></p>
@@ -439,9 +440,9 @@ summary{cursor:pointer;width:fit-content;min-height:24px}
 <h2 id="fleet">The 100 test engines</h2>
 <p class="sub">Each number is how many flights the model thinks an engine has left. Below 30 counts as close to failure. Select an engine to see what really happened.</p>
 <ul class="stats">
-<li><b>11.3</b><span>RMSE in flights (typical miss: 11 flights), 73% lower than always guessing the average</span></li>
+<li><b>11.3</b><span>flights: the typical miss (RMSE), 73% lower than always guessing the average</span></li>
 <li><b>22&nbsp;of&nbsp;25</b><span>engines close to failure caught by the standard alert, with 1 false alarm</span></li>
-<li><b>25&nbsp;of&nbsp;25</b><span>caught by the early warning, with 2 false alarms</span></li>
+<li><b>25&nbsp;of&nbsp;25</b><span>caught by the early warning, with 2 false alarms. Secondary: added after the test engines were opened</span></li>
 </ul>
 <div class="box">
 <div class="ctl" role="group" aria-labelledby="rule"><span id="rule">Alert rule</span>
@@ -479,7 +480,7 @@ summary{cursor:pointer;width:fit-content;min-height:24px}
 <ol class="how">
 <li><b>Whole engines held out.</b> An engine’s flights are never split between training and checking, so the model can’t recognise one it has seen.</li>
 <li><b>Only the past.</b> Each prediction uses 14 sensors over the last 30 flights. Deleting later flights changes nothing.</li>
-<li><b>Choices made first.</b> The main model and the standard alert were fixed before the test engines were scored.</li>
+<li><b>Choices made first.</b> The main model and the standard alert were fixed before the test engines were scored. The repository’s public history can’t prove that order.</li>
 </ol>
 </section>
 
@@ -493,6 +494,7 @@ summary{cursor:pointer;width:fit-content;min-height:24px}
 <li><b>100 engines is a small test.</b> The 95% interval on the error is 9.3 to 13.1 flights. Expect about 13 on new engines.</li>
 <li><b>The early warning came later.</b> I added it, the range and the random forest after the test engines had been opened, so treat those results as secondary.</li>
 <li><b>Healthy engines look alike.</b> The model stops counting at 125 flights left, and errors are measured against that cap.</li>
+<li><b>The fault types were not fully unseen.</b> A reviewer ran them on the tuning engines before the evaluation. No limit, check or rule changed after that.</li>
 </ul>
 </div>
 <div>

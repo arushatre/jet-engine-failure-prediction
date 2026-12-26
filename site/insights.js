@@ -100,6 +100,7 @@ function scored(s){
 }
 
 function setUp(){
+  data.windows.sort((a,b)=>b.cutoff.localeCompare(a.cutoff)||a.days-b.days); // as the scoreboard
   const windows=data.windows.length, rises=data.windows[0].rises, {wins,ties,losses}=data.tally;
   $('r-windows').append(...data.windows.map((w,i)=>el('button',{type:'button',onclick:()=>{win=i;rule()}},`${date(w.cutoff)}, ${days(w.days)}`)));
   $('r-rises').append(...rises.map(([n],i)=>el('button',{type:'button',onclick:()=>{rise=i;rule()}},num(n))));
