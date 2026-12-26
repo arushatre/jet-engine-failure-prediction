@@ -1,0 +1,136 @@
+# Model card: jet engine remaining life, with a trust layer
+
+## What it is
+
+Two parts that run together.
+
+- **Engine model (`fd001-v1`).** LightGBM. It estimates how many flight cycles a turbofan engine
+  has left, capped at 125, with a range. It raises an alert when the estimate is below 30 cycles.
+- **Trust layer (`trust-v1`).** It checks the sensor readings each cycle and answers TRUST,
+  CAUTION or DON'T TRUST. In CAUTION, a suspect sensor is replaced by an estimate from the other
+  sensors and the range is widened. In DON'T TRUST, no number is given.
+
+## Intended use
+
+Learning, demonstration and discussion of how to evaluate a failure model and what to do when its
+inputs go wrong.
+
+**Not for** real maintenance, airworthiness or safety decisions, on any engine. It was built on
+simulated data. NASA has not reviewed or endorsed this project.
+
+## Data and credit
+
+NASA C-MAPSS, subset FD001. The data is **simulated**: one operating condition and one failure
+mode. FD001 has 100 training engines run to failure and 100 test engines that stop earlier.
+Source: [CMAPSSData.zip](https://data.nasa.gov/docs/legacy/CMAPSSData.zip). Reference: Saxena,
+Goebel, Simon and Eklund, "Damage propagation modeling for aircraft engine run-to-failure
+simulation", PHM 2008. The trust layer is also checked against FD002 and FD003.
+
+The licence in this repository covers the code. It does not cover the NASA data.
+
+## Training and splits
+
+- 14 of 21 sensors. For each: the current reading, and its mean, standard deviation and slope over
+  the last 30 cycles. Plus the cycle count. Only past and current cycles of the same engine.
+- Settings were chosen by 5-fold cross-validation that keeps each engine in one fold.
+- Features, model and alert cutoff were frozen (commit `ae87e52`) before the test set was scored.
+- Trust layer: the 100 training engines were split into 50 to learn normal behaviour, 20 to set
+  limits and 30 to evaluate. The plan was written first
+  ([docs/PREREGISTRATION.md](docs/PREREGISTRATION.md), section A). The 30 were opened once.
+
+## Engine model results (100 test engines)
+
+| Model | RMSE, capped at 125 | RMSE, raw | NASA score (lower is better) |
+|---|---|---|---|
+| Mean baseline | 41.94 | 43.07 | 33,629 |
+| Linear regression | 18.17 | 19.47 | 623 |
+| Random forest | 12.05 | 13.39 | 244 |
+| LightGBM (published) | 11.28 | 12.63 | 217 |
+
+- Capped RMSE is 11.28, with a 95% interval of 9.3 to 13.1.
+- The lead over the random forest is small, and 100 engines are not enough to confirm it.
+- In cross-validation the same model scored 13.06 (standard deviation 0.96 between folds). Expect
+  about 13 on new engines, not 11.
+- **Alert:** 25 engines had fewer than 30 cycles left. It caught 22, missed 3 and raised 1 false
+  alarm. Precision 96%, recall 88% (95% interval 74% to 100%).
+- **Early warning** (secondary): caught 25, missed 0, with 2 false alarms.
+- **Range** (secondary): meant to hold the true value 80% of the time. It held it for 85% of test
+  engines and is 30 cycles wide on average. In validation it ranged from 72.2% to 86.5% across folds.
+
+The random forest, early warning and range were added after the test set had been opened.
+
+## Trust layer results (30 held-back engines)
+
+These faults are injected into simulated data. The errors come from a model trained on the other
+70 engines. The live system refits the same detector settings on all 100, so these numbers belong
+to the evaluated version.
+
+**Headline:** 84.3% of unseen single-sensor faults were noticed within 20 cycles (95% interval
+83.1% to 85.9%), against 49.2% for fixed per-sensor limits (46.7% to 52.9%). The gain is 35.2
+points (31.0 to 38.3).
+
+| Fault (within 20 cycles) | Trust layer | Fixed limits |
+|---|---|---|
+| Sudden offset, +3 SD | 100.0% | 41.2% |
+| Added noise, 2 SD | 72.9% | 42.9% |
+| Slow drift, +5 SD over 60 cycles | 51.9% | 14.5% |
+| Slow drift, -5 SD over 60 cycles | 51.7% | 10.0% |
+| Drift that copies normal wear | 21.7% | 11.0% |
+
+**False alarms on clean data:** 0.64% of cycles (95% interval 0.15% to 1.24%), and at least one on
+20% of engines. They cluster at the end of life: 4.5% of cycles with under 20 left. The limits were
+set for 0.5% on the tuning engines, and the evaluation engines came out higher. Fixed limits
+flagged 0.71% of cycles and 43% of engines.
+
+**After a fault** (all fault types pooled, RMSE in cycles, late in life):
+
+| Answer | Share of cycles | Without trust layer | With trust layer |
+|---|---|---|---|
+| TRUST (fault not noticed) | 27.7% | 5.68 | 5.68 |
+| CAUTION | 66.6% | 5.96 | 4.07 |
+| DON'T TRUST | 5.7% | 11.75 | no number |
+
+With four sensors offset at once, the repair in CAUTION did not help: 11.26 against 11.35.
+
+**Range in CAUTION:** it held the true value 96.9% of the time after faults, against a nominal 80%.
+This widening is a rule of thumb. Conformal coverage is not guaranteed once data has shifted.
+
+**Unfamiliar engines:**
+
+- FD002 (six operating conditions, 260 engines): 100.0% of cycles refused. A rule that only looks
+  at the operating settings refused 90.0%.
+- FD003 (an extra failure mode, 100 engines): 44.8% of cycles refused. RMSE on accepted cycles was
+  12.35. FD003 also contains FD001's failure mode, so accepting it is not always wrong.
+
+The `tune` block in `results/trust.json` holds the numbers used to set the limits. It is not a
+result.
+
+## Limitations
+
+- Simulated data, one operating condition, one failure mode. Nothing here says how it would do on
+  a real fleet.
+- 100 test engines, 25 at risk. One engine moves recall by 4 points.
+- Recall is weakest near the alert line: in validation, 62% for engines with 25 to 29 cycles left.
+- The model cannot tell healthy engines apart beyond 125 cycles.
+- The trust layer misses many slow faults, and most drifts that look like wear.
+- The model's settings were chosen with all 100 training engines, the 30 evaluation engines
+  included, so their errors may look slightly better than on new engines.
+
+## Rebuild
+
+Python 3.11. On a Mac, LightGBM also needs `brew install libomp`.
+
+```
+python3.11 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python run.py --test       # data, validation and test scores
+.venv/bin/python -m rul.artifact     # the saved engine model
+.venv/bin/python -m rul.trust        # the live detector, from the limits in results/trust.json
+```
+
+To repeat the trust evaluation, move `results/trust.json` aside, then run `trust_eval.py` and
+`trust_eval.py --open`.
+
+## Version
+
+Engine model `fd001-v1` (LightGBM 4.7.0, built at commit `14e969e`). Trust layer `trust-v1`.
