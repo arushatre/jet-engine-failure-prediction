@@ -55,6 +55,42 @@ def test_engine_model_numbers():
     ])
 
 
+def test_engine_validation_numbers():
+    test, val = load("test"), load("validation")
+    models, alert, warning = val["models"], val["alerts"][0], val["early_warning"]
+    names = {"mean": "Mean baseline", "linear": "Linear regression",
+             "random_forest": "Random forest", "lightgbm": "LightGBM"}
+    expected = [f"| {label} | {models[k]['rmse_capped_fold_mean']:.2f} | "
+                f"{models[k]['rmse_capped_fold_sd']:.2f} |" for k, label in names.items()]
+    for label, saved in (("Alert", alert), ("Early warning", warning)):
+        by_rul = saved.get("recall_by_rul", val["recall_by_rul"])
+        assert by_rul["0-4"] == by_rul["5-9"] == by_rul["10-14"]  # one column in the card
+        cells = [by_rul[k] for k in ("10-14", "15-19", "20-24", "25-29")]
+        cells.append(saved["recall_every_at_risk_cycle"])
+        expected.append(f"| {label} | " + " | ".join(
+            "100%" if x == 1 else pc(x) for x in cells) + " |")
+    low, high = alert["recall_95_interval"]
+    nasa = {f"{models[k]['random_cuts']['nasa_score'] / 1e6:.1f}" for k in ("linear", "lightgbm")}
+    rmse = {k: m["rmse_capped"] for k, m in test["models"].items()}
+    lower = {k: pc(1 - rmse["lightgbm"] / rmse[k], 0) for k in ("mean", "linear")}
+    rounds = (ROOT / "results" / "experiments.txt").read_text()
+    assert (rounds.count("-> KEEP"), rounds.count("-> reject")) == (5, 1)  # "Five were kept"
+    check(ENGINE, expected + [
+        f"{lower['mean']} lower than the mean baseline and {lower['linear']} lower than linear",
+        (f"{val['chosen_cutoff']} catches {pc(alert['recall_every_at_risk_cycle'])} of at-risk "
+         f"cycles in validation (95% interval {100 * low:.1f} to {pc(high)})"),
+        (f"precision drops from {pc(alert['random_cuts']['precision'], 0)} to "
+         f"{pc(warning['random_cuts']['precision'], 0)}"),
+        f"conformal margin of {val['range']['margin']:.1f} cycles",
+        f"about {models['lightgbm']['rmse_capped_fold_mean']:.0f} on new engines, not",
+        (f"{test['at_risk_engines']} at risk. One engine moves recall by "
+         f"{100 / test['at_risk_engines']:.0f} points"),
+        f"Test recall ({pc(test['alerts'][0]['recall'], 0)})",
+        f"(both {nasa.pop()} million over",
+    ])
+    assert not nasa, "the card says both NASA scores round to the same number"
+
+
 def test_trust_layer_numbers():
     e = load("trust")["evaluation"]  # the "tune" block is not a result
     head, alarms, after = e["headline"], e["false_alarms"], e["after_any_fault"]
@@ -278,6 +314,7 @@ def test_readme_numbers():
     expected += [
         f"{test['models']['lightgbm']['rmse_capped']:.2f} is {low:.1f} to {high:.1f}",
         f"scored {val['models']['lightgbm']['rmse_capped_fold_mean']:.2f}",
+        f"about {val['models']['lightgbm']['rmse_capped_fold_mean']:.0f} on new engines",
         (f"(below {alert['cutoff']} cycles) caught {alert['caught']} of {test['at_risk_engines']} "
          f"at-risk engines, with {alert['false_alarms']} false alarm"),
         (f"caught {early['caught']} of {test['at_risk_engines']}, with {early['false_alarms']} false"),
