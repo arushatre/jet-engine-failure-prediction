@@ -140,7 +140,7 @@ Hits are real failures among the 100 highest ranked drives.
 ### Backtests: few hits are in the future
 
 The forecast code run on old cutoffs, with a simulated publishing date 87 days later. These dates
-overlap ones used to pick settings, so they show the loop works and are not new evidence.
+overlap ones used to choose or test settings, so they show the loop works and are not new evidence.
 
 - At 90 days, the three backtests had 46, 47 and 45 hits, but only 1, 1 and 1 came after publishing.
 - At 182 days, the two closed backtests had 65 and 63 hits. After publishing: 19 of 51 and 22 of 59
