@@ -80,10 +80,14 @@ def unfamiliar_engine():
     return row(test, truth[unit - 1], unit, set=SWAP)
 
 
+def fd001_engines():
+    test, truth = data.load_test()
+    return [row(test, truth[unit], unit) for unit in UNITS]
+
+
 def engines():
     """The three FD001 demo engines, then the unfamiliar one."""
-    test, truth = data.load_test()
-    return [*(row(test, truth[unit], unit) for unit in UNITS), unfamiliar_engine()]
+    return [*fd001_engines(), unfamiliar_engine()]
 
 
 def requests(files, scenarios):

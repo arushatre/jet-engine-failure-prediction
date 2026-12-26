@@ -85,10 +85,14 @@ def test_the_other_examples_are_noticed():
     assert recorded("swap")["reply"]["state"] == "DONT_TRUST"
 
 
-@pytest.mark.skipif(not all((data.RAW / f).exists() for f in [*data.FILES, "CMAPSSData.zip"]),
-                    reason="no NASA files")
-def test_demo_data_matches_the_nasa_files():
-    assert load("engines.json") == build_demo.engines()
+@pytest.mark.skipif(not all((data.RAW / f).exists() for f in data.FILES), reason="no NASA files")
+def test_demo_engines_match_the_nasa_files():
+    assert load("engines.json")[:-1] == build_demo.fd001_engines()
+
+
+@pytest.mark.skipif(not build_demo.ARCHIVE.exists(), reason="no NASA archive (FD002)")
+def test_the_unfamiliar_engine_matches_the_nasa_files():
+    assert load("engines.json")[-1] == build_demo.unfamiliar_engine()
 
 
 def test_demo_data_stays_small():
