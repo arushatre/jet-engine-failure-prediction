@@ -2,6 +2,7 @@
 
 Round trips are timed from this machine, so they include its network. Cold starts can only be
 seen when the platform has let every instance sleep, so each run records at most one.
+Every call sends the first 30 flights of a real engine, so it is timed doing the full work.
 """
 import json
 import statistics
@@ -9,8 +10,10 @@ import sys
 import time
 import urllib.request
 from datetime import UTC, datetime
+from pathlib import Path
 
 CALLS = 60
+ENGINES = Path(__file__).parents[1] / "site" / "demo" / "engines.json"
 
 
 def call(url, body=None):
@@ -28,11 +31,12 @@ def summary(values):
 
 def main(host):
     first_ms, health = call(f"{host}/api/health")
-    sensors = call(f"{host}/api/model-info")[1]["sensors"]
-    cycles = list(range(1, 31))
-    body = json.dumps({"cycles": cycles, "sensors": {s: [500 + c for c in cycles]
-                                                    for s in sensors}}).encode()
+    engine = json.loads(ENGINES.read_text())[0]
+    body = json.dumps({"cycles": engine["cycles"][:30], "sensors": {
+        s: values[:30] for s, values in engine["sensors"].items()}}).encode()
     timings = [call(f"{host}/api/predict", body) for _ in range(CALLS)]
+    if any(reply.get("predicted") is None for _, reply in timings):
+        raise SystemExit("a reply has no prediction, so these times would not count the full work")
     print(json.dumps({
         "measured_at": datetime.now(UTC).isoformat(timespec="seconds"), "calls": CALLS,
         "first_call_ms": round(first_ms), "first_call_was_cold": health["instance_age_s"] < 5,
