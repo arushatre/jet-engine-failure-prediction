@@ -180,3 +180,71 @@ among those. Some drives stop reporting shortly before their failure is recorded
 
 **Margin over the best simple signal.** In validation the lead over SMART 187 alone in the top 100 was not clear (95%
 intervals: -1 to +17 hits for 182 days, -1 to +14 for 90 days).
+
+## C. Public drive forecasts (written 2026-12-26, before the first one was made)
+
+**What is published.** One folder per data cutoff, `forecasts/<cutoff>/`: the top 100 drives for each window with
+probability, rank and main signals, the probability of every active ST12000NM0008 drive, the fitted models, two baseline
+lists and a SHA-256 for each file. It is committed, tagged and released on GitHub. A published folder is never edited. A
+correction is a new entry that names the old one.
+
+**First forecast.** Data cutoff 2026-09-30, the last day of the newest public quarter. Two windows: 90 days, closing
+2026-12-29, and 182 days, closing 2027-03-31. Settings are the ones frozen in section B, fitted again on every forecast date
+whose window had closed by the cutoff.
+
+**What can be claimed.** Backblaze releases a quarter some weeks after it ends. When the forecast is published, part of
+each window has already happened, but its results are not public. So it is "published before the results were released".
+Only days after the publishing date are about the future.
+
+**Scoring rule.** A window is PENDING until data to its closing day is public, and is never scored early. Labels are those
+of section B. Then, for each window:
+
+1. *Whole window:* hits / 100 in the published list, a drive that left without a failure counting as no hit, with the same
+   for each baseline list, the lift over the failure rate of all forecast drives, recall, PR-AUC and Brier score.
+2. *After publishing:* the same lists, keeping only drives that had not failed on or before the publishing date and that
+   reported on that date or later. A hit is a failure after the publishing date and inside the window. Hits are given out of
+   the drives still on the list.
+
+For the 182-day window the second part is the headline. For the 90-day window only a few days are left after publishing, so
+its headline is the first part, labelled "published before the results were released".
+
+**Baseline lists,** fixed in the same release: the warning rule of section B, and the 100 drives with the largest 30-day
+increase in SMART 187. Neither depends on the window.
+
+**Backtests** use the same code on an earlier cutoff, with a publishing date 87 days after it, the same delay as the first
+live forecast. They are always labelled BACKTEST. The settings were chosen on 2025-09-29 and 2026-03-31, so a backtest whose
+window overlaps the 182 or 90 days after those dates shows that the loop works. It is not new evidence that the model does.
+
+**Gate.** Nothing is published unless a skeptic and a separate verifier each approve in writing, the same code has produced a
+scored backtest, a rebuild gives identical files, and Q4 2026 is still not public.
+
+**Disclosure (2026-12-26).** While the ledger code was being tried, a backtest from 2025-12-31 was scored. Its 182-day window
+closes on 2026-07-01, so that run read one day of Q3 2026 outcomes, in totals only, before the locked tests of section B
+were opened. The models and settings were already frozen and public (tag `drives-freeze`) and did not change.
+
+### Amendment to C (2026-12-26, after a review, before the first forecast was made)
+
+**Scoring.**
+- *Data used.* A window is scored from data up to its closing day and nothing later, so a score does not depend on when it is
+  run. The words "or later" in section B's label do not apply here.
+- *Missing days.* If a released quarter lacks up to 3 daily files inside the window, the window is scored anyway. Those days
+  count as days without reports and are listed in the result. A failure recorded only in a missing file cannot be counted.
+  With more than 3 missing, or without the closing day, the window is not scored and is reported as an error. Other windows
+  and forecasts are still scored. Training still needs every day.
+- *Undefined numbers.* A ratio with nothing to divide by, such as recall when nothing failed, is null. Bootstrap draws where
+  that happens are skipped.
+
+**What a forecast file says.** Whether it is LIVE or BACKTEST, which model made each window (name and SHA-256), and the
+SHA-256 of this document. A backtest's date is called `simulated_publishing_date`. Training failures are given as rows (one
+drive on one forecast date) and as distinct drives.
+
+**Baseline ties.** Exact ties follow the serial number: ascending in the SMART 187 list, descending in the warning rule,
+after its own tie-breaks. SMART 1 and 7 are normalized scores, where lower is worse.
+
+**What makes it tamper evident.** The checksums inside a folder only catch accidents, because whoever edits a file can edit
+them too. The evidence is the pushed tag and the GitHub release. A correction goes in `forecasts/<cutoff>-r2/`, with a
+`corrects` field in its `forecast.json` that names the old folder. Both stay public and both are scored.
+
+**Correction to the disclosure above.** "In totals only" was wrong. For the window closing 2026-07-01 the run also wrote a
+local file, `results/ledger.json`, with the outcome of each of the 100 listed drives. That file was never committed. It and
+the trial forecast have been deleted.

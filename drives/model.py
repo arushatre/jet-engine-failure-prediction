@@ -124,11 +124,15 @@ def post_hoc():
     return {"30-day change in SMART 187": Learned(make_pipeline(change, LogisticRegression()))}
 
 
+def ratio(a, b):
+    return a / b if b else None
+
+
 def metrics(y, score, probability):
     """`y` is 1 failed, 0 survived, missing if the drive left without a failure (censored).
 
     Every drive is ranked. A censored one in the top K stays there and is no hit. PR-AUC and Brier
-    leave censored drives out.
+    leave censored drives out. A ratio with nothing to divide by is None.
     """
     known, failed = ~np.isnan(y), y == 1
     if np.ptp(score):
@@ -136,12 +140,15 @@ def metrics(y, score, probability):
         hits, censored = float(failed[top].sum()), float((~known[top]).sum())
     else:  # one score for everyone makes the top K a random pick, so give its expected counts
         hits, censored = float(K * failed.mean()), float(K * (~known).mean())
-    return {"pr_auc": float(average_precision_score(y[known], score[known])),
+    any_failed = failed.any()
+    return {"pr_auc": float(average_precision_score(y[known], score[known])) if any_failed else None,
             "hits_at_k": hits, "censored_at_k": censored, "precision_at_k": hits / K,
-            "precision_at_k_without_censored": hits / (K - censored),
-            "lift_at_k": hits / K / float(failed.mean()), "recall_at_k": hits / float(failed.sum()),
-            "brier": float(np.mean((probability[known] - y[known]) ** 2)),
-            "pr_auc_censored_as_0": float(average_precision_score(failed, score)),
+            "precision_at_k_without_censored": ratio(hits, K - censored),
+            "lift_at_k": ratio(hits / K, float(failed.mean())),
+            "recall_at_k": ratio(hits, float(failed.sum())),
+            "brier": float(np.mean((probability[known] - y[known]) ** 2)) if known.any() else None,
+            "pr_auc_censored_as_0": (float(average_precision_score(failed, score))
+                                     if any_failed else None),
             "brier_censored_as_0": float(np.mean((probability - failed) ** 2)),
             "mean_probability": float(probability.mean())}
 
@@ -151,7 +158,7 @@ def bootstrap(y, scores, probabilities, draws=300):
     rng = np.random.default_rng(SEED)
     picks = [rng.integers(0, len(y), len(y)) for _ in range(draws)]
     return {name: pd.DataFrame([metrics(y[p], scores[name][p], probabilities[name][p])
-                                for p in picks]) for name in scores}
+                                for p in picks], dtype=float) for name in scores}
 
 
 def choose(auc, samples):
