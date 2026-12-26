@@ -60,3 +60,19 @@ def test_unreleased_quarter_is_not_public_but_other_errors_are_raised(monkeypatc
     monkeypatch.setattr(source.urllib.request, "urlopen", refuse(403))
     with pytest.raises(urllib.error.HTTPError):
         source.is_public("Q4_2026")
+
+
+def test_a_day_keeps_our_models_and_fills_columns_it_lacks():
+    from drives.extract import MODELS, SMART, read_day
+    header = "date,serial_number,model,capacity_bytes,failure,smart_5_raw\n"
+    rows = f"2025-01-01,Z2,{MODELS[0]},1,1,8\n2025-01-01,A1,{MODELS[0]},1,0,\n2025-01-01,X,Other,1,0,3\n"
+    day = read_day(io.BytesIO((header + rows).encode())).to_pandas()
+    assert day["serial_number"].tolist() == ["A1", "Z2"]
+    assert day["failure"].tolist() == [0, 1] and day["smart_5_raw"].iloc[1] == 8
+    assert day[[c for c in SMART if c != "smart_5_raw"]].isna().all(axis=None)
+
+
+def test_a_day_without_serial_numbers_is_refused():
+    from drives.extract import read_day
+    with pytest.raises(ValueError, match="serial_number"):
+        read_day(io.BytesIO(b"date,model,failure\n2025-01-01,Other,0\n"))
