@@ -27,6 +27,11 @@ def read(path):
     return json.loads((ROOT / path).read_text())
 
 
+def all_drives(folder):
+    with (ROOT / "forecasts" / folder / "all_drives.csv").open() as f:
+        return list(csv.DictReader(f))
+
+
 def test_committed_data_equals_a_fresh_build_and_stays_small():
     assert OUT.read_text() == build()
     assert OUT.stat().st_size < 150_000
@@ -35,15 +40,15 @@ def test_committed_data_equals_a_fresh_build_and_stays_small():
 def test_the_calculator_gets_every_published_chance_exactly():
     assert CHANCES.read_text() == build_chances()
     assert CHANCES.stat().st_size < 150_000
-    with (ROOT / "forecasts" / "2026-09-30" / "all_drives.csv").open() as f:
-        rows = list(csv.DictReader(f))
+    rows = all_drives(build_drives.newest()["folder"])
     for days, gaps in json.loads(CHANCES.read_text()).items():
         chances = list(accumulate(gaps))
         assert len(chances) == DATA["live"]["drives"] == len(rows)
         assert chances == sorted(round(float(r[f"p{days}"]) * 1e8) for r in rows)
-    # The default costs (600 and 200): chances above a sixth but not above a third.
-    ch = list(accumulate(json.loads(CHANCES.read_text())["182"]))
-    assert sum(v * 600 <= 200 * 1e8 < 2 * v * 600 for v in ch) == 115
+    # The default costs (600 and 200): chances above a sixth but not above a third, in the first
+    # live forecast, which never changes.
+    first = [round(float(r["p182"]) * 1e8) for r in all_drives("2026-09-30")]
+    assert sum(v * 600 <= 200 * 1e8 < 2 * v * 600 for v in first) == 115
 
 
 def test_scores_match_the_ledger_the_locked_test_and_their_own_marks():
@@ -120,13 +125,16 @@ def test_no_number_is_typed_into_the_drive_sections():
 
 def test_a_scored_live_window_reaches_the_scoreboard(monkeypatch):
     ledger = read("results/ledger.json")
-    ledger[0]["windows"]["90"] = ledger[1]["windows"]["90"]
+    target = [e for e in ledger if e.get("kind") == "LIVE" and "windows" in e][-1]
+    backtest = next(e for e in ledger if e.get("kind") == "BACKTEST" and "windows" in e)
+    target["windows"]["90"] = backtest["windows"]["90"]
     ledger.append({"folder": "broken", "status": "ERROR"})
     real = build_drives.read
     monkeypatch.setattr(build_drives, "read",
                         lambda path: ledger if path == "results/ledger.json" else real(path))
-    [live] = [s for s in json.loads(build())["scored"] if s["kind"] == "LIVE"]
-    assert (live["days"], live["published"]) == (90, ledger[0]["published"])
+    [live] = [s for s in json.loads(build())["scored"] if s["kind"] == "LIVE"
+              and (s["cutoff"], s["days"]) == (target["data_cutoff"], 90)]
+    assert live["published"] == target["published"]
 
 
 def test_the_noscript_style_only_hides_the_loading_line():
