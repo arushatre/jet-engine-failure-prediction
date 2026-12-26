@@ -420,3 +420,25 @@ def test_the_lead_over_logistic_regression_is_clear_at_90_days_only():
     low = {w: tests[w]["chosen_minus_baseline_95"]["logistic regression"]["pr_auc"][0] for w in ("90", "182")}
     assert low["90"] > 0 > low["182"]
     check((ROOT / "README.md").read_text(), ["Against logistic regression, even that lead is clear at 90 days only."])
+
+
+def search_rows(runs):
+    """The result table of the challenger plan, one line per run."""
+    for r in runs:
+        name = f"| {r['window']} days | {r['change']} |"
+        if r["status"] != "finished":
+            yield f"{name} | | | | {r['decision']} | {r['seconds']:.0f} |"
+            continue
+        gain = (f"{r['difference']:+.4f} ({span(r['difference_95'], '{:+.4f}'.format)})"
+                if "difference" in r else "")
+        folds = ", ".join(f"{f['pr_auc']:.3f}" for f in r["folds"])
+        yield (f"{name} {folds} | {r['pr_auc']:.4f} | "
+               f"{r['brier']:.6f} | {gain} | {r['decision']} | {r['seconds']:.0f} |")
+
+
+def test_challenger_search_result():
+    log, plan = load("challenger_search"), (ROOT / "docs" / "CHALLENGER_PLAN.md").read_text()
+    result = plan.partition("## Result")[2]
+    table = [line for line in result.splitlines() if line.startswith("| ") and "days |" in line]
+    assert table == list(search_rows(log["runs"]))
+    assert "not evidence that any model is better" in " ".join(result.split())

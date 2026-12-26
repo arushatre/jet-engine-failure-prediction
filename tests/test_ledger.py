@@ -104,9 +104,11 @@ def test_challengers_train_only_on_windows_closed_by_the_comparison_date(data, m
     monkeypatch.setattr(quarterly.judge, "__defaults__", (20,))
     monkeypatch.setattr(quarterly, "training_days", lambda last, first: asked.append(last)
                         or dataset.training_days(last, first))
+    listed = {10: quarterly.CHALLENGERS[90], 20: quarterly.CHALLENGERS[182]}
+    monkeypatch.setattr(quarterly, "CHALLENGERS", listed)
     log = quarterly.challenge("Q1_2025", [])
-    assert [(r["window"], r["evaluation_date"], r["decision"]) for r in log] == [
-        (w, str(end - timedelta(w)), "rejected") for w in (10, 20) for _ in quarterly.CHALLENGERS]
+    assert [(r["window"], r["evaluation_date"], r["challenger"], r["decision"]) for r in log] == [
+        (w, str(end - timedelta(w)), name, "rejected") for w in listed for name in listed[w]]
     assert asked == [end - timedelta(20), end - timedelta(40)]
 
 
