@@ -1,0 +1,35 @@
+{
+  "version": "fd001-v1",
+  "git_commit": "14e969e26f81905569eb94cae55ee1b3cb5bda0f",
+  "sensors": [
+    "s2",
+    "s3",
+    "s4",
+    "s7",
+    "s8",
+    "s9",
+    "s11",
+    "s12",
+    "s13",
+    "s14",
+    "s15",
+    "s17",
+    "s20",
+    "s21"
+  ],
+  "features": {
+    "window": 30,
+    "slope": true,
+    "cycle": true
+  },
+  "lightgbm": {
+    "n_estimators": 900,
+    "learning_rate": 0.01,
+    "extra_trees": true
+  },
+  "rul_cap": 125,
+  "alert_below": 30,
+  "conformal_margin": 2.523650990571287,
+  "lightgbm_version": "4.7.0",
+  "training_sha256": "963b5e22825b34d8b21c69e1aeb4af3e647050eb672ee8834ba4b5d91d2de0f8"
+}
