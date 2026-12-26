@@ -102,7 +102,7 @@ function setUp(){
   // The newest of the shortest windows.
   const short=Math.min(...data.windows.map(w=>w.days));
   win=data.windows.reduce((best,w,i)=>w.days===short&&(best<0||w.cutoff>data.windows[best].cutoff)?i:best,-1);
-  $('r-tally').textContent=`Exploratory: made after these outcomes were known. The windows overlap, so they are not ${num(windows)} separate results. Across all ${num(wins+ties+losses)} comparisons (${num(windows)} windows, ${num(rises.length)} values), the simple rule caught more than the model in ${num(wins)}, tied in ${num(ties)} and caught fewer in ${num(losses)}. The locked test found no clear lead for the model over ranking by this same rise.`;
+  $('r-tally').textContent=`Exploratory: made after these outcomes were known. Across all ${num(wins+ties+losses)} comparisons (${num(windows)} windows, ${num(rises.length)} values), the simple rule caught more than the model in ${num(wins)}, tied in ${num(ties)} and caught fewer in ${num(losses)}. The locked test found no clear lead for the model over ranking by this same rise. The lists are nested, and the windows overlap each other and the dates used to choose or test the settings. Most gaps are small enough to be chance, so these are not separate results.`;
   for(const id of ['a-fail','a-swap'])$(id).addEventListener('input',rule);
   rule();
   $('r-section').hidden=false;

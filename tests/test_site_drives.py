@@ -155,6 +155,10 @@ def test_the_rule_tally_is_recounted_from_the_results():
     assert tally == {"wins": sum(d > 0 for d in diff), "ties": diff.count(0),
                      "losses": sum(d < 0 for d in diff)}
     assert sum(tally.values()) == len(diff)
+    # "Most gaps are small enough to be chance": within two standard deviations of a counting gap.
+    small = [abs(d) <= 2 * (r["rule"]["caught"] + r["model"]["caught"]) ** 0.5
+             for d, r in zip(diff, rows)]
+    assert sum(small) > len(small) / 2
 
 
 def test_nearly_all_short_window_hits_had_failed_before_publishing():
@@ -167,7 +171,8 @@ def test_nearly_all_short_window_hits_had_failed_before_publishing():
 
 def test_the_insight_parts_keep_their_labels():
     code = (ROOT / "site" / "insights.js").read_text()
-    for label in ("Exploratory: made after these outcomes were known.", "The windows overlap",
+    for label in ("Exploratory: made after these outcomes were known.", "The lists are nested", "the windows overlap each other",
+                  "small enough to be chance",
                   "no clear lead", "wasted swap", "had no reading",
                   "Most hits came before publishing.", "had no publishing date",
                   "Among all active drives", "on the cutoff day", "showed one later, before the day they failed"):
