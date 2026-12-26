@@ -59,6 +59,52 @@ The licence in this repository covers the code. It does not cover the NASA data.
 
 The random forest, early warning and range were added after the test set had been opened.
 
+LightGBM's capped RMSE is 73% lower than the mean baseline and 38% lower than linear regression.
+
+| Validation, capped RMSE | Mean of 5 folds | SD between folds |
+|---|---|---|
+| Mean baseline | 41.89 | 1.31 |
+| Linear regression | 19.45 | 1.12 |
+| Random forest | 14.30 | 1.46 |
+| LightGBM | 13.06 | 0.96 |
+
+| Recall in validation, by true cycles left | 0-14 | 15-19 | 20-24 | 25-29 | All |
+|---|---|---|---|---|---|
+| Alert | 100% | 99.6% | 89.2% | 62.4% | 91.9% |
+| Early warning | 100% | 100% | 99.2% | 90.0% | 98.2% |
+
+The early warning is the low end of the predicted range falling below 30. Its cost is more false
+alarms: at the validation cut points, precision drops from 94% to 87%.
+
+The test numbers have not changed since the first scoring. The random forest, early warning and
+range had their design and acceptance rule committed before they were scored. The range then
+changed twice: a margin was added after validation, and a bug in its upper end was fixed after a
+first test run ([PLAN.md](PLAN.md)).
+
+![Predicted against true cycles left](results/test_predictions.png)
+
+## Method
+
+1. **Target:** an engine's last cycle minus its current cycle, capped at 125 because healthy
+   engines look alike.
+2. **Sensors:** 7 of 21 are dropped. Six are constant, and s6 has only two values, with one filling
+   98% of rows.
+3. **Features:** as under Training and splits above.
+4. **Validation:** 5 folds that keep engines whole. Sensors and scaling are chosen inside each fold.
+   Each held-out engine is scored at 20 random cut points, because test engines also stop before
+   failure. The mix differs: 27% of cuts have 125 or more cycles left, against 11% of test engines,
+   so validation and test RMSE are not like for like.
+5. **Improvement:** six ideas were listed, with an acceptance rule, before any was run
+   ([PLAN.md](PLAN.md)). Five were kept; stronger regularisation was rejected
+   ([log](results/experiments.txt)).
+6. **Alert cutoff:** 30 catches 91.9% of at-risk cycles in validation (95% interval 90.0 to 93.5%),
+   above the 90% target, so it was not raised.
+7. **Range and early warning:** two more LightGBM models predict the 10th and 90th percentiles. The
+   range is widened by a conformal margin of 2.5 cycles learned from out-of-fold errors. The early
+   warning uses the 10th percentile without that margin.
+
+![Sensor readings as three engines approach failure](results/sensors.png)
+
 ## Trust layer results (30 held-back engines)
 
 These faults are injected into simulated data. The errors come from a model trained on the other
@@ -113,6 +159,10 @@ result.
 - Recall is weakest near the alert line: in validation, 62% for engines with 25 to 29 cycles left.
 - The model cannot tell healthy engines apart beyond 125 cycles.
 - The trust layer misses many slow faults, and most drifts that look like wear.
+- Test recall (88%) fell just short of the 90% validation target.
+- Validation RMSE is slightly optimistic, because the six rounds were judged on the same folds.
+- On validation, LightGBM did not beat linear regression on the NASA score (both 7.8 million over
+  2,000 cuts). Long-lived engines above the cap dominate that score.
 - The model's settings were chosen with all 100 training engines, the 30 evaluation engines
   included, so their errors may look slightly better than on new engines.
 
@@ -127,6 +177,9 @@ python3.11 -m venv .venv
 .venv/bin/python -m rul.artifact     # the saved engine model
 .venv/bin/python -m rul.trust        # the live detector, from the limits in results/trust.json
 ```
+
+NASA's server can be slow or drop connections. If the download still fails, put
+`train_FD001.txt`, `test_FD001.txt` and `RUL_FD001.txt` from the zip above in `data/raw/`.
 
 To repeat the trust evaluation, move `results/trust.json` aside, then run `trust_eval.py` and
 `trust_eval.py --open`.

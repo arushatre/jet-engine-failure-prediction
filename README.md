@@ -1,111 +1,204 @@
-# Predicting jet engine failures
+# Failcast
 
-**[See the results for all 100 test engines](https://jet-engine-failure-prediction.vercel.app)**
+It predicts which machines will die, publishes its guesses before the results are out, and tells
+you when not to trust it.
 
-Estimates how many flight cycles a turbofan engine has left, then flags engines close to
-failure. Data: NASA C-MAPSS FD001, which is simulated: 100 engines run to failure for
-training, and 100 test engines that stop at some point before failure.
+**Live demo: https://jet-engine-failure-prediction.vercel.app**
 
-## Results on the 100 test engines
+Break a simulated engine's sensor in six ways, or browse the drive forecast and its scoreboard.
 
-The test set was first scored after features, model and alert rule were frozen (commit
-`ae87e52`), and nothing was tuned on it. The headline numbers have not changed since.
+![Breaking a sensor in the Failcast demo](docs/demo.gif)
 
-| Model | RMSE, RUL capped at 125 (headline) | RMSE, raw RUL | NASA score (lower is better) |
+## In 10 seconds
+
+| | Jet engines | Hard drives |
+|---|---|---|
+| Data | NASA C-MAPSS, **simulated** | Backblaze Drive Stats, **real** drives |
+| Question | How many flight cycles are left? | Will this drive fail within 90 or 182 days? |
+| Extra | Says TRUST, CAUTION or DON'T TRUST | Forecast published before the results were released |
+
+## The live forecast
+
+[Forecast from data up to 2026-09-30](https://github.com/arushatre/jet-engine-failure-prediction/releases/tag/forecast-2026-09-30),
+published 2026-12-26. It ranks 17,914 active drives of one model, ST12000NM0008, and lists the top
+100 for each window.
+
+| Window | Closes | Status |
+|---|---|---|
+| 90 days | 2026-12-29 | PENDING. Mostly over at publishing, but the results were not public |
+| 182 days | 2027-03-31 | PENDING. The part after publishing is scored separately |
+
+**Nothing has been scored yet.** The scoring rule and two simple comparison lists were fixed in
+advance ([section C](docs/PREREGISTRATION.md)).
+
+Check the files against their SHA-256 hashes:
+
+```
+gh release download forecast-2026-09-30 -R arushatre/jet-engine-failure-prediction -D check && (cd check && shasum -a 256 -c SHA256SUMS)
+```
+
+A matching hash shows your files match the list beside them. It does not show when they were made.
+For that, look at the date on the public release and tag, and keep your own copy of `SHA256SUMS`.
+A repository owner can still delete or replace a release.
+
+## Results
+
+### Engines: 100 test engines
+
+Features, model and alert rule were frozen before the test set was scored.
+
+| Model | RMSE, capped at 125 | RMSE, raw | NASA score (lower is better) |
 |---|---|---|---|
 | Mean baseline | 41.94 | 43.07 | 33,629 |
 | Linear regression | 18.17 | 19.47 | 623 |
-| Random forest (untuned, added later) | 12.05 | 13.39 | 244 |
+| Random forest (added later) | 12.05 | 13.39 | 244 |
 | **LightGBM** | **11.28** | **12.63** | **217** |
 
-LightGBM's headline RMSE is 73% lower than the mean baseline and 38% lower than linear
-regression. With only 100 engines it is uncertain: the 95% bootstrap interval is 9.3 to 13.1.
-The lead over the random forest is small, and 100 engines are not quite enough to confirm it.
+- The 95% interval on 11.28 is 9.3 to 13.1. In cross-validation the model scored 13.06, so expect
+  about 13 on new engines.
+- The alert (below 30 cycles) caught 22 of 25 at-risk engines, with 1 false alarm.
+- A second, more cautious early warning caught 25 of 25, with 2 false alarms. It was added after
+  the test set had been opened.
 
-**Alert (predicted RUL below 30 cycles):** 25 engines truly had fewer than 30 cycles left.
-The alert caught 22, missed 3 and raised 1 false alarm (precision 96%, recall 88%). The
-missed engines had 28 or 29 cycles left. The 95% interval for recall is 74 to 100%.
+### The trust layer: 30 held-back engines, faults injected on purpose
 
-**Early warning (low end of the predicted range below 30):** a second, more cautious tier.
-It caught all 25 at-risk engines, with 2 false alarms.
+| Fault, noticed within 20 cycles | Trust layer | Fixed limits |
+|---|---|---|
+| All unseen single-sensor faults | 84.3% | 49.2% |
+| Sudden offset, +3 SD | 100.0% | 41.2% |
+| Added noise, 2 SD | 72.9% | 42.9% |
+| Slow drift, +5 SD over 60 cycles | 51.9% | 14.5% |
+| Drift that copies normal wear | 21.7% | 11.0% |
 
-| Recall in validation, by true cycles left | 0-14 | 15-19 | 20-24 | 25-29 | All |
-|---|---|---|---|---|---|
-| Alert | 100% | 99.6% | 89.2% | 62.4% | 91.9% |
-| Early warning | 100% | 100% | 99.2% | 90.0% | 98.2% |
+Where it falls short:
 
-The cost is more false alarms: at the validation cut points, precision drops from 94% to 87%.
+- **Slow drift** was noticed only about half the time (52%).
+- **Drift that copies wear** was noticed 22% of the time. It mostly gets through.
+- **FD003**, engines with an extra failure mode: only 44.8% of cycles were refused. (FD002, with
+  different operating conditions: 100.0%.)
+- **The CAUTION range** held the true value 96.9% of the time against a nominal 80%. It is too
+  wide, and it has no guarantee.
+- **False alarms:** 0.64% of clean cycles, but at least one on 20% of engines.
 
-**Range:** each prediction also has a range meant to hold the true value (capped at 125) 80% of
-the time. It did so for 85 of the 100 test engines, and is 30 cycles wide on average.
+### Drives: two locked tests, each opened once
 
-The random forest, early warning and range were added after the test set had been opened, so
-treat their test results as secondary. Their design and acceptance rule were committed before
-they were scored. The range then changed twice: a margin was added after validation, and a bug
-in its upper end was fixed after a first test run ([PLAN.md](PLAN.md)).
+Hits are real failures among the 100 highest ranked drives.
 
-![Predicted against true cycles left](results/test_predictions.png)
+| | 90 days | 182 days |
+|---|---|---|
+| Failures among all drives | 144 of 18,362 | 272 of 18,420 |
+| **LightGBM, hits in top 100** | **48** | **59** |
+| 30-day change in SMART 187 alone | 45 | 59 |
+| Logistic regression | 44 | 57 |
+| Warning rule (count of error counters) | 33 | 42 |
+| Recall of LightGBM's top 100 | 33.3% | 21.7% |
+| PR-AUC, LightGBM | 0.365 | 0.320 |
+| PR-AUC, SMART 187 change | 0.244 | 0.200 |
+
+- **No clear lead in the top 100 over watching SMART 187 alone.** Both 95% intervals for the
+  difference include zero. The model ranks the whole fleet better (PR-AUC), which is a different thing.
+- **Most failures are missed.**
+- The SMART 187 comparison was thought of after validation, before the tests.
+
+### Backtests: few hits are in the future
+
+The forecast code run on old cutoffs, with a simulated publishing date 87 days later. These dates
+overlap ones used to pick settings, so they show the loop works and are not new evidence.
+
+- At 90 days, the three backtests had 46, 47 and 45 hits, but only 1, 1 and 1 came after publishing.
+- At 182 days, the two closed backtests had 65 and 63 hits. After publishing: 19 of 51 and 22 of 59
+  drives still listed.
+
+API speed, 60 warm calls from one machine: median round trip 231 ms, 95th percentile 512 ms. The
+first call, on a cold server, took 5400 ms.
 
 ## Method
 
-1. **Target:** an engine's last cycle minus its current cycle, capped at 125 because
-   healthy engines look alike.
-2. **Sensors:** 7 of 21 are dropped. Six are constant, and s6 has only two values, with one
-   filling 98% of rows.
-3. **Features:** for each of the other 14 sensors, the current reading plus its mean,
-   standard deviation and slope over the last 30 cycles, and the engine's cycle count.
-   Only past and current cycles of the same engine are used.
-4. **Validation:** 5 folds that keep engines whole. Sensors and scaling are chosen inside
-   each fold. Each held-out engine is scored at 20 random cut points, because test
-   engines also stop before failure. The mix differs: 27% of cuts have 125 or more cycles
-   left, against 11% of test engines, so validation and test RMSE are not like for like.
-5. **Improvement:** six ideas were listed, with an acceptance rule, before any was run
-   ([PLAN.md](PLAN.md)).
-   Five were kept; stronger regularisation was rejected ([log](results/experiments.txt)).
-6. **Alert cutoff:** 30 catches 91.9% of at-risk cycles in validation (95% interval 90.0 to
-   93.5%), above the 90% target, so it was not raised.
-7. **Range and early warning:** two more LightGBM models predict the 10th and 90th
-   percentiles. The range is widened by a conformal margin of 2.5 cycles learned from
-   out-of-fold errors. The early warning uses the 10th percentile without that margin.
+- **Engines:** 14 sensors, each with its current value and its mean, spread and slope over the last
+  30 cycles. LightGBM, checked with 5 folds that keep whole engines together.
+- **Trust layer:** estimates each sensor from the others. One or two suspects are replaced and the
+  range widened. Three or more, or an unfamiliar engine, and no number is given.
+- **Drives:** one row per drive per forecast date, features from that day and earlier, split by
+  time. The simplest model within one standard error of the best wins.
+- **Rules first:** each evaluation plan was [written and committed](docs/PREREGISTRATION.md) before
+  its result.
 
-| Validation, capped RMSE | Mean of 5 folds | SD between folds |
-|---|---|---|
-| Mean baseline | 41.89 | 1.31 |
-| Linear regression | 19.45 | 1.12 |
-| Random forest | 14.30 | 1.46 |
-| LightGBM | 13.06 | 0.96 |
+```mermaid
+flowchart LR
+  N[NASA C-MAPSS] --> E[Engine model]
+  N --> T[Trust layer]
+  T -->|TRUST / CAUTION / DON'T TRUST| A[API on Vercel]
+  E --> A --> W[Web demo]
+  B[Backblaze daily files] --> D[Drive models] --> F[Forecast + SHA-256] --> R[GitHub release]
+  B --> S[Scoring, weekly GitHub Action] --> L[results/ledger.json]
+  R --> S
+  F --> W
+```
 
-![Sensor readings as three engines approach failure](results/sensors.png)
+Details: [engine model card](MODEL_CARD.md), [drive model card](docs/MODEL_CARD_DRIVES.md),
+[automation](docs/AUTOMATION.md). Every number on this page is in `results/` or the forecast files.
+
+## What went wrong or did not work
+
+Besides the weak spots above:
+
+- The engine range was changed twice after its design: a margin after validation, and a bug fix after
+  a first test run.
+- One trust check ("jump") was removed because it added nothing on the tuning engines.
+- A trial backtest read one day of later outcomes before the drive tests were opened. Models were
+  already frozen. It is [disclosed](docs/PREREGISTRATION.md) in section C.
+- The 182-day drive test was not fully unseen: the 90-day validation had shown outcomes inside it.
+- The API worked on Vercel previews and failed in production, which lacked a library LightGBM needs.
+  The repo now ships it.
 
 ## Limitations
 
-- FD001 is a simulation with one operating condition and one failure mode. These results
-  say nothing about real fleets or the harder C-MAPSS subsets.
-- The model cannot tell healthy engines apart beyond 125 cycles.
-- 100 test engines, 25 of them at risk, is a small sample: one engine moves recall by 4
-  points. Test recall (88%) fell just short of the 90% validation target.
-- Validation RMSE is slightly optimistic, because the six rounds were judged on the same folds.
-- On validation, LightGBM did not beat linear regression on the NASA score (both 7.8 million
-  over 2,000 cuts). Long-lived engines above the cap dominate that score.
-- Expect an RMSE nearer 13 than 11 on new engines, as in validation. The test draw was kind.
-- The range is less reliable than its average suggests: validation coverage ran from 72% to 87%
-  across folds.
+- The engine data is a simulation with one operating condition and one failure mode. It says nothing
+  about real aircraft.
+- The drive model covers one drive model in one company's data centres. It says nothing about
+  whether any brand or model is good or bad.
+- Not for real maintenance, replacement, purchase or safety decisions.
+- No live forecast has been scored.
 
 ## Run it
 
-Needs Python 3.11. On a Mac, LightGBM also needs `brew install libomp`.
+Python 3.11 (on a Mac, also `brew install libomp`). Set up once:
 
 ```
-python3.11 -m venv .venv
-.venv/bin/pip install -r requirements.txt
-.venv/bin/python run.py --test         # downloads the data; validation, test scores and plots
-.venv/bin/python experiments.py        # reproduces the six improvement rounds
-.venv/bin/python -m pytest -q tests
+python3.11 -m venv .venv && .venv/bin/pip install -r requirements.txt
 ```
 
-NASA's server can be slow or drop connections. If the download still fails, put
-`train_FD001.txt`, `test_FD001.txt` and `RUL_FD001.txt` from
-https://data.nasa.gov/docs/legacy/CMAPSSData.zip in `data/raw/`.
+| To | Command |
+|---|---|
+| Rebuild engine validation and test results | `.venv/bin/python run.py --test` |
+| Replay the six improvement rounds | `.venv/bin/python experiments.py` |
+| Run the tests | `.venv/bin/python -m pytest -q tests` |
+| Rebuild the saved model, then the detector | `.venv/bin/python -m rul.artifact && .venv/bin/python -m rul.trust` |
+| Repeat the trust evaluation | `mv results/trust.json trust.old.json && .venv/bin/python trust_eval.py && .venv/bin/python trust_eval.py --open` |
+| Check the published forecast files | `(cd forecasts/2026-09-30 && shasum -a 256 -c SHA256SUMS)` |
+| Check the live site | `.venv/bin/python scripts/verify_live.py` |
+| Download one quarter of drive data (long) | `.venv/bin/python -m drives.extract Q1_2025` |
+| Score the forecasts (needs the drive data) | `.venv/bin/python -m drives.ledger score` |
+| Handle a new quarter, if one is public | `.venv/bin/python -m drives.quarterly` |
 
-`run.py` without `--test` runs validation only. `rul/` holds the data, features, models,
-metrics and plots. `site/` is the web page; `run.py --test` writes its data.
+If NASA's server drops the download, see Rebuild in the [model card](MODEL_CARD.md).
+
+## Repo map
+
+`rul/` engines and trust layer · `drives/` drive model, forecasts, scoring · `api/`, `site/` live
+demo · `forecasts/` published files · `results/` numbers · `tests/` · `docs/` plans and notes
+
+## Data, credit and licence
+
+- **Engines:** NASA C-MAPSS. Saxena, Goebel, Simon and Eklund, "Damage propagation modeling for
+  aircraft engine run-to-failure simulation", PHM 2008.
+  [Download](https://data.nasa.gov/docs/legacy/CMAPSSData.zip).
+- **Drives:** [Backblaze Hard Drive Test Data](https://www.backblaze.com/cloud-storage/resources/hard-drive-test-data).
+  Backblaze asks users to cite it as the source, accept responsibility for how they use the data,
+  and not sell the data itself. Thank you for releasing it.
+
+Neither NASA nor Backblaze has reviewed or endorsed this project.
+
+The code is [MIT licensed](LICENSE). The licence does not cover NASA's or Backblaze's data.
+
+Built by Arush Atre.
