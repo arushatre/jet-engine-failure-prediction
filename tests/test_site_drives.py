@@ -5,7 +5,15 @@ import re
 from itertools import accumulate
 
 from scripts import build_drives
-from scripts.build_drives import CHANCES, OUT, ROOT, build, build_chances
+from scripts.build_drives import (
+    CHANCES,
+    INSIGHTS,
+    OUT,
+    ROOT,
+    build,
+    build_chances,
+    build_insights,
+)
 
 DATA = json.loads(OUT.read_text())
 
@@ -82,3 +90,25 @@ def test_the_noscript_style_only_hides_the_loading_line():
     page = (ROOT / "site" / "index.html").read_text()
     assert re.findall(r"<noscript>(?:(?!</noscript>).)*?<style>(.*?)</style>", page,
                       re.DOTALL) == ["#p-load{display:none}"]
+
+
+def test_the_insights_equal_a_fresh_build_and_stay_small():
+    assert INSIGHTS.read_text() == build_insights()
+    assert INSIGHTS.stat().st_size < 60_000
+
+
+def test_the_rule_tally_is_recounted_from_the_results():
+    rows = [r for w in read("results/insights.json")["your_rule"]["windows"] for r in w["rises"]]
+    diff = [r["rule"]["caught"] - r["model"]["caught"] for r in rows]
+    tally = json.loads(INSIGHTS.read_text())["tally"]
+    assert tally == {"wins": sum(d > 0 for d in diff), "ties": diff.count(0),
+                     "losses": sum(d < 0 for d in diff)}
+    assert sum(tally.values()) == len(diff)
+
+
+def test_the_insight_parts_keep_their_labels():
+    code = (ROOT / "site" / "insights.js").read_text()
+    for label in ("Exploratory: made after these outcomes were known.", "The windows overlap",
+                  "no clear lead", "wasted swap", "had no reading"):
+        assert label in code
+    assert "innerHTML" not in code

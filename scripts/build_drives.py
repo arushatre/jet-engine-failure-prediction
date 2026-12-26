@@ -1,15 +1,17 @@
-"""Write site/drives.json and site/chances.json from forecasts/ and results/.
+"""Write site/drives.json, chances.json and insights.json from forecasts/ and results/.
 
-`--check` fails if either file is out of date.
+`--check` fails if any of them is out of date.
 """
 import csv
 import json
 import sys
+from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).parents[1]
 OUT = ROOT / "site" / "drives.json"
 CHANCES = ROOT / "site" / "chances.json"
+INSIGHTS = ROOT / "site" / "insights.json"
 REPO = "https://github.com/arushatre/jet-engine-failure-prediction"
 RULE_NAME, SIGNAL = "warning rule", "30-day change in SMART 187"
 CODES = {"failed": "f", "survived": "s", "left without a failure": "l"}
@@ -118,8 +120,51 @@ def build_chances():
     return json.dumps(data, separators=(",", ":")) + "\n"
 
 
+def insight(rule, warn, miss):
+    """One closed backtest window, cut down to what the page draws."""
+    if len({(w["cutoff"], w["days"]) for w in (rule, warn, miss)}) != 1:
+        raise ValueError("results/insights.json: the blocks list different windows")
+    cutoff = date.fromisoformat(rule["cutoff"])
+    day = lambda key: (date.fromisoformat(rule[key]) - cutoff).days
+    counts = lambda c: [c["caught"], c["survived"], c["left"]]
+    hits, never = warn["model"], miss["never_listed"]
+    return {
+        **{k: rule[k] for k in ("cutoff", "days", "published", "no_reading")},
+        # [at_least, listed, rule [caught, survived, left], model [the same]]
+        "rises": [[r["at_least"], r["listed"], counts(r["rule"]), counts(r["model"])]
+                  for r in rule["rises"]],
+        "warning": {"end": day("closes"), "publishing_day": day("published"),
+                    "before": hits["failed_by_publishing"],
+                    "median": hits["median_days_from_cutoff"],
+                    "days": sorted(d for _, d, _ in hits["drives"])},
+        "misses": {
+            **{k: never[k] for k in ("failures", "median_rank", "warning_sign",
+                                     "share_with_no_warning_sign",
+                                     "share_of_all_drives_with_no_warning_sign")},
+            "ranks": [[r["from"], r["to"], r["failures"]] for r in never["ranks"]],
+            "lowest": [[d["rank"], d["serial_number"], d["probability"]]
+                       for d in never["ranked_lowest"][:5]],
+            "survived": [[rank, serial, why]
+                         for rank, serial, _, why in miss["listed_but_survived"]]}}
+
+
+def build_insights():
+    source = read("results/insights.json")
+    blocks = [source[k]["windows"] for k in ("your_rule", "warning_time", "misses")]
+    windows = [insight(*w) for w in zip(*blocks, strict=True)]
+    # The rule against the model at the same list length: caught more, the same or fewer.
+    pairs = [(r[2][0], r[3][0]) for w in windows for r in w["rises"]]
+    counters = blocks[2][0]["never_listed"]["ranked_lowest"][0]["counters"]
+    data = {"rise_days": int(SIGNAL.split("-")[0]),
+            "tally": {"wins": sum(a > b for a, b in pairs), "ties": sum(a == b for a, b in pairs),
+                      "losses": sum(a < b for a, b in pairs)},
+            "counters": [c.split("_")[1] for c in counters if not c.endswith("_change_30")],
+            "windows": windows}
+    return json.dumps(data, separators=(",", ":")) + "\n"
+
+
 if __name__ == "__main__":
-    files = {OUT: build(), CHANCES: build_chances()}
+    files = {OUT: build(), CHANCES: build_chances(), INSIGHTS: build_insights()}
     for path, text in files.items():
         if sys.argv[1:] != ["--check"]:
             path.write_text(text)

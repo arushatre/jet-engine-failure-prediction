@@ -1,16 +1,16 @@
-const $=id=>document.getElementById(id);
-const num=n=>n.toLocaleString('en-US');
+export const $=id=>document.getElementById(id);
+export const num=n=>n.toLocaleString('en-US');
 const RULE='warning rule', SIGNAL='30-day change in SMART 187';
 const NAMES={model:'Failcast model',[SIGNAL]:'30-day rise in SMART 187 alone',[RULE]:'Warning rule'};
 const OUTCOME={f:'failed (hit)',s:'survived (miss)',l:'left without a failure (no hit)'};
 const KINDS={'LOCKED TEST':'Locked test',BACKTEST:'Backtest',LIVE:'Live forecast'};
 const DAY=864e5;
 const utc=iso=>Date.parse(iso+'T00:00:00Z');
-const date=iso=>new Date(utc(iso)).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
-const days=n=>`${num(n)}\u00a0day${n===1?'':'s'}`;
+export const date=iso=>new Date(utc(iso)).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+export const days=n=>`${num(n)}\u00a0day${n===1?'':'s'}`;
 let data, chances, span='182', all=false, pick=0, mark=0;
 
-function el(tag,attrs={},...kids){
+export function el(tag,attrs={},...kids){
   const node=document.createElement(tag);
   for(const [k,v] of Object.entries(attrs))k.startsWith('on')?node.addEventListener(k.slice(2),v):node.setAttribute(k,v);
   node.append(...kids);
@@ -29,9 +29,9 @@ const UNIT=1e8;
 const above=(v,c,times=1)=>v*times*c.fail>c.swap*UNIT;
 // A threshold can round to nothing, which must not read as a zero chance.
 const line=t=>+(t*100).toFixed(2)?`a ${+(t*100).toFixed(2)}% chance`:'a threshold below 0.01%';
-const about=n=>num(Math.round(n));
+export const about=n=>num(Math.round(n));
 
-function costs(){
+export function costs(){
   const read=(id,name)=>{
     const text=$(id).value.trim(), v=Number(text);
     if(!text)return {error:`Enter the ${name} (a number above zero). The box is empty or not a number.`};
@@ -46,7 +46,7 @@ function costs(){
 }
 const action=(p,c)=>{const v=Math.round(p*UNIT);return above(v,c)?'Swap':above(v,c,2)?'Watch':'Leave'};
 
-function reason([signal,value]){
+export function reason([signal,value]){
   const m=signal.match(/^(.*), change over (\d+) days$/);
   if(value===null)return `${signal}: not reported`;
   if(!m)return `${signal}: ${num(value)}`;
@@ -129,7 +129,12 @@ function score(){
   $('s-missed-sum').textContent=`List the misses: ${missed.length} listed drives that survived`;
   $('s-missed').replaceChildren(...missed);
   select(0);
+  onScore.forEach(f=>f(s));
 }
+
+// insights.js adds its parts to the picked window through these.
+export const onScore=[];
+export const picked=()=>data?.scored[pick];
 
 function select(i,focus){
   mark=i;
@@ -152,7 +157,7 @@ function low(){
     +rest.map(s=>`, and ${about(s.expected_failures)} where ${num(s.failures)} happened at ${s.days} days`).join('')+'.';
 }
 
-async function load(url){
+export async function load(url){
   const reply=await fetch(url);
   if(!reply.ok)throw new Error(reply.status);
   return reply.json();
