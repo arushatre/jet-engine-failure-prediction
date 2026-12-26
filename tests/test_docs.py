@@ -94,38 +94,97 @@ def test_trust_layer_numbers():
     ])
 
 
+def section(title):
+    return next(s for s in DRIVES.replace("\n## ", "\n### ").split("### ") if s.startswith(title))
+
+
+def model_rows(v):
+    """The table and the intervals of one validation or test."""
+    names = {"fleet rate": "Fleet failure rate", "age": "Age alone", "warning rule": "Warning rule",
+             "logistic regression": "Logistic regression",
+             "30-day change in SMART 187": "30-day change in SMART 187 (post hoc)",
+             v["chosen"]: "Chosen LightGBM"}
+    chosen = v["models"][v["chosen"]]
+    expected = [(f"hits {span(chosen['precision_at_k_95'], lambda x: f'{100 * x:.0f}')}, recall "
+                f"{span(chosen['recall_at_k_95'])}, PR-AUC "
+                f"{span(chosen['pr_auc_95'], lambda x: f'{x:.3f}')}")]
+    for key, label in names.items():
+        m = v["models"][key]
+        hits = f"{m['hits_at_k']:.1f} (expected)" if key == "fleet rate" else f"{m['hits_at_k']:.0f}"
+        expected.append(f"| {label} | {hits} | {pc(m['recall_at_k'])} | {m['pr_auc']:.3f} | "
+                        f"{m['brier']:.4f} |")
+    return expected
+
+
+def test_drive_locked_test_numbers():
+    test = load("drives_test")
+    silent = "failures_of_drives_silent_on_the_date"
+    signal = "30-day change in SMART 187"
+    hits = {w: [f"{test[w]['models'][m]['hits_at_k']:.0f}" for m in (test[w]["chosen"], signal)]
+            for w in ("90", "182")}
+    for window in hits:
+        v = test[window]
+        lead = v["chosen_minus_baseline_95"]
+        in_hits = span(lead[signal]["precision_at_k"], lambda x: f"{100 * x:+.0f}")
+        in_auc = span(lead[signal]["pr_auc"], lambda x: f"{x:+.3f}")
+        check(section(f"Locked test, {window} days"), [
+            f"(from {v['forecast_date']})", f"{v['drives']:,} drives, {v['failures']} failures.",
+            f"Lead over the change in SMART 187 alone: {in_hits} hits, PR-AUC {in_auc}.",
+        ] + model_rows(v))
+        assert lead[signal]["precision_at_k"][0] < 0 < lead[signal]["precision_at_k"][1]
+        assert lead[signal]["pr_auc"][0] > 0 and lead["warning rule"]["precision_at_k"][0] > 0
+        assert (lead["logistic regression"]["pr_auc"][0] > 0) == (window == "90")
+    recall = [pc(test[w]["models"][test[w]["chosen"]]["recall_at_k"]) for w in hits]
+    check(section("What the tests show"), [
+        "No clear lead in the top 100 over SMART 187 alone",
+        (f"{' hits against '.join(hits['90'])} at 90 days, and {' against '.join(hits['182'])} at "
+         "182 days"),
+        f"{recall[0]} of them at 90 days and {recall[1]} at 182 days"])
+    check(section("Limitations"), [(f"{test['90'][silent]} for the 90-day test and "
+                                   f"{test['182'][silent]} for the 182-day test")])
+
+
+def test_drive_backtest_numbers():
+    order = "model", "30-day change in SMART 187", "warning rule"
+    expected, after = [], {"90": [], "182": []}
+    for forecast in load("ledger"):
+        for window, r in forecast["windows"].items():
+            if forecast["kind"] != "BACKTEST" or r["closes"] > "2026-09-30":
+                continue  # the card covers what had closed at the first live forecast
+            late = r["after_publishing"]["lists"]
+            cells = [r["lists"][n]["hits"] for n in order]
+            cells += [f"{late[n]['hits']} / {late[n]['listed']}" for n in order]
+            expected.append(f"| {forecast['data_cutoff']} | {window} days | "
+                            + " | ".join(map(str, cells)) + " |")
+            after[window].append((late["model"]["hits"], cells[0]))
+    assert len(expected) == 5 and {hits for hits, _ in after["90"]} == {1}
+    check(section("Backtests"), [*expected, "At 90 days it was 1 in each backtest",
+                                 "At 182 days it was " + " and ".join(
+                                     f"{hits} of {total}" for hits, total in after["182"])])
+    live = json.loads((ROOT / "forecasts" / "2026-09-30" / "forecast.json").read_text())["windows"]
+    check(section("Training and splits"), [
+        (f"{live['90']['training_failure_rows']:,} failure rows come from "
+         f"{live['90']['training_failed_drives']} drives (90 days) and "
+         f"{live['182']['training_failure_rows']:,} come from "
+         f"{live['182']['training_failed_drives']} (182 days)")])
+
+
 def test_drive_data_and_validation_numbers():
     d = load("drive_choice")["models"]["ST12000NM0008"]
     check(DRIVES, [
         f"{d['drives']:,} drives, {d['drive_days']:,} drive days and {d['failures']} recorded",
         f"{d['failed_drives_with_a_warning_7_days_before']} had a warning",
         f"So did {d['never_failed_drives_with_a_warning']:,} drives",
-        "Locked test results: added after the test is opened.",
     ])
-    assert "\nLocked test results: added after the test is opened.\n" in DRIVES
-    names = {"fleet rate": "Fleet failure rate", "age": "Age alone", "warning rule": "Warning rule",
-             "logistic regression": "Logistic regression",
-             "30-day change in SMART 187": "30-day change in SMART 187 (post hoc)"}
-    sections = DRIVES.split("### ")
     for window, saved in load("drives").items():
         v = saved["validation"]
-        section = next(s for s in sections if s.startswith(f"Validation, {window} days"))
         chosen = v["models"][v["chosen"]]
         expected = [
             f"(from {v['validation_date']})",
             (f"{v['drives']:,} drives, {v['failures']} failures. Trained on {v['training_rows']:,} "
             f"rows with {v['training_failures']:,} failures"),
-            (f"hits {span(chosen['precision_at_k_95'], lambda x: f'{100 * x:.0f}')}, recall "
-            f"{span(chosen['recall_at_k_95'])}, PR-AUC "
-            f"{span(chosen['pr_auc_95'], lambda x: f'{x:.3f}')}"),
         ]
-        for key, label in (names | {v["chosen"]: "Chosen LightGBM"}).items():
-            m = v["models"][key]
-            hits = (f"{m['hits_at_k']:.1f} (expected)" if key == "fleet rate"
-                    else f"{m['hits_at_k']:.0f}")
-            expected.append(f"| {label} | {hits} | {pc(m['recall_at_k'])} | {m['pr_auc']:.3f} | "
-                            f"{m['brier']:.4f} |")
-        check(section, expected)
+        check(section(f"Validation, {window} days"), expected + model_rows(v))
         leaves = v["chosen"].split()[1]
         check(DRIVES, [
             f"{leaves} leaves for {window} days",
