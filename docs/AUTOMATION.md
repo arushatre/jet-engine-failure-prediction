@@ -78,9 +78,11 @@ If the check fails, go back with `vercel rollback <previous url>`.
 
 `.github/workflows/live.yml` runs `python scripts/verify_live.py --light` from `main` every day, and
 by hand. It checks the home page, the API, the demo predictions and the published forecast files. It does
-not compare the site's files with `main`, because `main` may be ahead until the next deploy. If it
-fails twice in a row, a minute apart, one issue, "The live site check failed", is opened unless one is
-already open.
+not compare the site's files with `main`, because `main` may be ahead until the next deploy.
+
+When GitHub's raw file host is down, the check reads the same tagged files through GitHub's API, and
+they must still match their SHA-256. If the check fails twice in a row, a minute apart, one issue, "The
+live site check failed", is opened unless one is already open.
 
 ## By hand
 

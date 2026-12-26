@@ -6,6 +6,7 @@ the site: it skips comparing the site's files with the local ones, and replays t
 import hashlib
 import http.client
 import json
+import os
 import subprocess
 import sys
 import time
@@ -18,9 +19,10 @@ SITE = "https://jet-engine-failure-prediction.vercel.app"
 WAITS = (10, 30, 60)  # seconds before each new try of a file link
 
 
-def fetch(url, body=None):
+def fetch(url, body=None, headers=None):
     data = None if body is None else json.dumps(body).encode()
-    request = urllib.request.Request(url, data, {"Content-Type": "application/json"})
+    request = urllib.request.Request(url, data,
+                                     {"Content-Type": "application/json", **(headers or {})})
     try:
         with urllib.request.urlopen(request, timeout=30) as response:
             return response.status, response.read(), response.headers
@@ -37,14 +39,24 @@ def described(reply):
 
 
 def fetch_file(url, digest):
-    """A feed file link, on another host that has failed for no known reason, so it is tried again."""
+    """A feed file link. GitHub's raw file host at times answers its own runners with 503 for minutes,
+    so it is tried again, and if it stays down the same tagged file is read through GitHub's API."""
     for wait in WAITS:
         reply = fetch(url)
         if reply[0] == 200 and hashlib.sha256(reply[1]).hexdigest() == digest:
             return reply
         print(f"     {described(reply)}, trying again in {wait} s: {url}")
         time.sleep(wait)
-    return fetch(url)
+    reply = fetch(url)
+    raw = "https://raw.githubusercontent.com/"
+    if url.startswith(raw) and (reply[0] in (0, 429) or reply[0] >= 500):
+        print(f"     {described(reply)}, reading the file through GitHub's API: {url}")
+        owner, repo, refs, tags, tag, path = url.removeprefix(raw).split("/", 5)
+        token = os.environ.get("GITHUB_TOKEN")
+        return fetch(f"https://api.github.com/repos/{owner}/{repo}/contents/{path}?ref={refs}/{tags}/{tag}",
+                     headers={"Accept": "application/vnd.github.raw+json",
+                              **({"Authorization": f"Bearer {token}"} if token else {})})
+    return reply
 
 
 def parsed(raw):

@@ -25,7 +25,9 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       # One retry, so a short network problem opens no issue.
-      - run: python scripts/verify_live.py --light || { sleep 60; python scripts/verify_live.py --light; }
+      - env:
+          GITHUB_TOKEN: ${{ github.token }}  # read only, for when GitHub's raw file host is down
+        run: python scripts/verify_live.py --light || { sleep 60; python scripts/verify_live.py --light; }
 
   issue:
     needs: check
