@@ -62,12 +62,12 @@ try {
     box.innerHTML = '<b></b><h1></h1><div class="box"></div>';
     box.querySelector('b').textContent = 'Failcast';
     box.querySelector('h1').textContent = pitch;
-    box.querySelector('.box').append($('d-chart'), document.querySelector('#demo-box .key'));
+    box.querySelector('.box').append($('d-now'), $('d-chart'));
     document.body.replaceChildren(box);
     const style = document.createElement('style');
     style.textContent = 'html{overflow:hidden}#share{padding:20px 32px}#share>b{font-size:15px}'
       + '#share h1{font-size:28px;max-width:none;margin-top:4px}#share .box{margin-top:14px;padding:10px 20px 14px}'
-      + '#share #d-chart{height:224px;margin:0}#share .key{margin-top:8px}';
+      + '#share #d-now{margin:0;border-top:0}#share #d-chart{height:190px;margin-top:6px}';
     document.head.append(style);
   })()`);
   await wait(500); // the chart redraws to its new size
@@ -84,12 +84,12 @@ try {
   // The guided run, as a visitor sees it, at 5 frames a second.
   await send('Emulation.setEmulatedMedia', {features: [
     {name: 'prefers-color-scheme', value: 'light'}, {name: 'prefers-reduced-motion', value: 'no-preference'}]});
-  await size(900, 760, 1);
+  await size(1000, 640, 1); // wide enough for the controls to sit beside the chart
   await send('Page.navigate', {url: process.argv[2] ?? `http://127.0.0.1:${server.address().port}/`});
   await until('the first replay', () => run("!!document.getElementById('d-end')?.textContent"));
   await run("document.documentElement.style.scrollbarWidth = 'none'; document.querySelector('header.top').remove(); document.getElementById('d-go').click()");
   await wait(300);
-  await run("document.getElementById('d-caption').scrollIntoView({behavior: 'instant'})");
+  await run("scrollTo(0, document.getElementById('demo-box').getBoundingClientRect().top + scrollY - 16)");
   const frames = join(profile, 'frames'), gif = new URL('../docs/demo.gif', import.meta.url).pathname;
   mkdirSync(frames);
   for (let n = 0, start = Date.now(); n < 110; n++) {

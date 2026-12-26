@@ -236,7 +236,7 @@ summary{cursor:pointer;width:fit-content;min-height:24px}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="top"><div class="wrap"><b>Failcast</b><nav aria-label="On this page"><a href="#demo">Break it</a><a href="#public">Forecast</a><a href="#score">Scoreboard</a><a href="#limits">Limits</a></nav><a href="https://github.com/arushatre/jet-engine-failure-prediction">Code on GitHub</a></div></header>
+<header class="top"><div class="wrap"><b>Failcast</b><nav aria-label="On this page"><a href="#demo">Break it</a><a href="#public">Forecast</a><a href="#score">Scoreboard</a><a href="#fleet">Engines</a><a href="#limits">Limits</a></nav><a href="https://github.com/arushatre/jet-engine-failure-prediction">Code on GitHub</a></div></header>
 <main class="wrap" id="main" tabindex="-1">
 <div class="hero">
 <h1>It predicts which machines will die, and tells you when not to trust it.</h1>
@@ -295,11 +295,6 @@ summary{cursor:pointer;width:fit-content;min-height:24px}
 </div>
 </div>
 </section>
-<ul class="stats">
-<li><b>11.3</b><span>RMSE in flights (typical miss: 11 flights), 73% lower than always guessing the average</span></li>
-<li><b>22&nbsp;of&nbsp;25</b><span>engines close to failure caught by the standard alert, with 1 false alarm</span></li>
-<li><b>25&nbsp;of&nbsp;25</b><span>caught by the early warning, with 2 false alarms</span></li>
-</ul>
 </div>
 
 <section aria-labelledby="checks">
@@ -388,6 +383,24 @@ summary{cursor:pointer;width:fit-content;min-height:24px}
 </div>
 </section>
 
+<section aria-labelledby="action" class="drv" hidden>
+<h2 id="action">Replace, watch or leave</h2>
+<p class="sub">Replace a drive when its chance of failing times the cost of a failure is above the cost of replacing it early; watch it when that is above half the replacement cost; otherwise leave it.</p>
+<div class="box">
+<div class="costs">
+<label>Cost of an unplanned failure, $ (assumption)<input id="a-fail" type="number" min="0" step="any" inputmode="decimal" value="600" aria-describedby="a-error"></label>
+<label>Cost of an early replacement, $ (assumption)<input id="a-swap" type="number" min="0" step="any" inputmode="decimal" value="200" aria-describedby="a-error"></label>
+</div>
+<p class="note">Both costs are made-up starting values. Put in your own.</p>
+<p id="a-error" aria-live="polite"></p>
+<div class="ctl spans" role="group" aria-labelledby="a-span"><span id="a-span">Window</span></div>
+<p id="a-rule" aria-live="polite"></p>
+<ul class="counts" id="a-counts" aria-live="polite"></ul>
+<p class="note">Counts cover every drive in the live forecast. Its windows start at the data cutoff, not today. The rule assumes an early replacement avoids the whole failure cost.</p>
+<p class="note"><span id="a-low"></span> <a href="https://github.com/arushatre/jet-engine-failure-prediction/blob/main/docs/MODEL_CARD_DRIVES.md">Read the drive model card</a>.</p>
+</div>
+</section>
+
 <section aria-labelledby="yours" class="vsec" id="r-section" hidden>
 <h2 id="yours">Your rule against the model</h2>
 <p class="sub">Pick a simple rule and see what it would have caught in a closed window, next to the model listing the same number of drives. This is one drive model in one company’s data centres, so don’t expect the same counts in your fleet.</p>
@@ -418,39 +431,14 @@ summary{cursor:pointer;width:fit-content;min-height:24px}
 </div>
 </section>
 
-<section aria-labelledby="action" class="drv" hidden>
-<h2 id="action">Replace, watch or leave</h2>
-<p class="sub">Replace a drive when its chance of failing times the cost of a failure is above the cost of replacing it early; watch it when that is above half the replacement cost; otherwise leave it.</p>
-<div class="box">
-<div class="costs">
-<label>Cost of an unplanned failure, $ (assumption)<input id="a-fail" type="number" min="0" step="any" inputmode="decimal" value="600" aria-describedby="a-error"></label>
-<label>Cost of an early replacement, $ (assumption)<input id="a-swap" type="number" min="0" step="any" inputmode="decimal" value="200" aria-describedby="a-error"></label>
-</div>
-<p class="note">Both costs are made-up starting values. Put in your own.</p>
-<p id="a-error" aria-live="polite"></p>
-<div class="ctl spans" role="group" aria-labelledby="a-span"><span id="a-span">Window</span></div>
-<p id="a-rule" aria-live="polite"></p>
-<ul class="counts" id="a-counts" aria-live="polite"></ul>
-<p class="note">Counts cover every drive in the live forecast. Its windows start at the data cutoff, not today. The rule assumes an early replacement avoids the whole failure cost.</p>
-<p class="note"><span id="a-low"></span> <a href="https://github.com/arushatre/jet-engine-failure-prediction/blob/main/docs/MODEL_CARD_DRIVES.md">Read the drive model card</a>.</p>
-</div>
-</section>
-
-<section aria-labelledby="source">
-<h2 id="source">Where the drive data comes from</h2>
-<ul class="limits">
-<li><b>Real drives.</b> The data is the <a href="https://www.backblaze.com/cloud-storage/resources/hard-drive-test-data">Backblaze Hard Drive Test Data</a>.</li>
-<li><b>One drive model only.</b> Nothing here says whether a brand or a model is good or bad.</li>
-<li><b>Not for real maintenance decisions.</b> Failcast is a demonstration.</li>
-<li><b>No endorsement.</b> Neither Backblaze nor NASA has reviewed or endorsed this.</li>
-</ul>
-<script type="module" src="drives.js"></script>
-<script type="module" src="insights.js"></script>
-</section>
-
 <section aria-labelledby="fleet">
 <h2 id="fleet">The 100 test engines</h2>
 <p class="sub">Each number is how many flights the model thinks an engine has left. Below 30 counts as close to failure. Select an engine to see what really happened.</p>
+<ul class="stats">
+<li><b>11.3</b><span>RMSE in flights (typical miss: 11 flights), 73% lower than always guessing the average</span></li>
+<li><b>22&nbsp;of&nbsp;25</b><span>engines close to failure caught by the standard alert, with 1 false alarm</span></li>
+<li><b>25&nbsp;of&nbsp;25</b><span>caught by the early warning, with 2 false alarms</span></li>
+</ul>
 <div class="box">
 <div class="ctl" role="group" aria-labelledby="rule"><span id="rule">Alert rule</span>
 <button type="button" data-rule="predicted" aria-pressed="true">Standard</button>
@@ -500,6 +488,18 @@ summary{cursor:pointer;width:fit-content;min-height:24px}
 <li><b>Healthy engines look alike.</b> The model stops counting at 125 flights left, and errors are measured against that cap.</li>
 </ul>
 </section>
+
+<section aria-labelledby="source">
+<h2 id="source">Where the drive data comes from</h2>
+<ul class="limits">
+<li><b>Real drives.</b> The data is the <a href="https://www.backblaze.com/cloud-storage/resources/hard-drive-test-data">Backblaze Hard Drive Test Data</a>.</li>
+<li><b>One drive model only.</b> Nothing here says whether a brand or a model is good or bad.</li>
+<li><b>Not for real maintenance decisions.</b> Failcast is a demonstration.</li>
+<li><b>No endorsement.</b> Neither Backblaze nor NASA has reviewed or endorsed this.</li>
+</ul>
+</section>
+<script type="module" src="drives.js"></script>
+<script type="module" src="insights.js"></script>
 </main>
 <footer><div class="wrap">
 <p>Engine data: NASA C-MAPSS, which is simulated. Drive data: <a href="https://www.backblaze.com/cloud-storage/resources/hard-drive-test-data">Backblaze Hard Drive Test Data</a>, from real drives.</p>
