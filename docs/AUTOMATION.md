@@ -48,6 +48,24 @@ will be published:
 
 This uses any promoted settings. `python -m drives.ledger make` does not.
 
+## Deploy and roll back
+
+Note the address of the current production deployment first (`vercel ls --environment production`). Then:
+
+    vercel deploy --prod --skip-domain --yes   # builds, prints a URL, the live site stays as it was
+    vercel promote <url> --yes                 # makes it live
+    python scripts/verify_live.py              # compares the live site with this checkout
+
+If the check fails, go back with `vercel rollback <previous url>`.
+
+## Daily check of the live site
+
+`.github/workflows/live.yml` runs `python scripts/verify_live.py --light` from `main` every day, and
+by hand. It checks the home page, the API, the demo predictions and the published forecast files. It does
+not compare the site's files with `main`, because `main` may be ahead until the next deploy. If it
+fails twice in a row, a minute apart, one issue, "The live site check failed", is opened unless one is
+already open.
+
 ## By hand
 
 In GitHub: Actions, Quarterly, Run workflow. `dry_run` runs everything and keeps the artifacts but
@@ -71,7 +89,8 @@ Rerunning an old run cannot replace newer results: its commit conflicts and fail
   but needs no action. The job has 3 hours.
 - A day that Backblaze never releases blocks training until someone decides what to do.
 - Quarters come about 90 days apart, so in a quiet repo the schedule will often be paused when one
-  arrives. Then no issue is opened either. Check, and run it by hand.
+  arrives. Then no issue is opened either, and the daily check stops too. Check, and run it by
+  hand.
 - Three challengers over two windows, every quarter: at 95%, a lucky promotion will happen now and
   then.
 - No forecast is written from a quarter if the quarter after it is already public.

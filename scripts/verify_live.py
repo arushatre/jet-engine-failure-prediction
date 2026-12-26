@@ -1,4 +1,8 @@
-"""Check the public site: `python scripts/verify_live.py [url]`. Exits non-zero on any failure."""
+"""Check the public site: `python scripts/verify_live.py [--light] [url]`.
+
+Exits non-zero on any failure. `--light` is for the daily check, when this checkout may be newer than
+the site: it skips comparing the site's files with the local ones, and replays the site's own demo.
+"""
 import hashlib
 import json
 import subprocess
@@ -31,9 +35,9 @@ def parsed(raw):
         return {}
 
 
-def main(site):
+def main(site, light=False):
     sys.path.insert(0, str(ROOT))
-    from scripts.build_demo import OUT, requests
+    from scripts.build_demo import requests
 
     site = site.rstrip("/")
     failed = []
@@ -45,7 +49,7 @@ def main(site):
 
     listed = subprocess.run(["git", "-C", str(ROOT), "ls-files", "site"], check=True,
                             capture_output=True, text=True).stdout.split()
-    for path in (ROOT / name for name in listed):
+    for path in (ROOT / name for name in listed if not light):
         name = path.relative_to(ROOT / "site").as_posix()
         status, served, _ = fetch(f"{site}/{name}")
         ok = status in ((200, 404) if name == "404.html" else (200,))
@@ -64,9 +68,11 @@ def main(site):
                   == file["sha256"] == local.hexdigest())
     check("home page", fetch(site)[0] == 200)
     check("health", parsed(fetch(f"{site}/api/health")[1]).get("status") == "ok")
-    recordings = json.loads((OUT / "recordings.json").read_text())
-    files = json.loads((OUT / "engines.json").read_text())
-    bodies = requests(files, [r["scenario"] for r in recordings.values()])
+    recordings, files = (
+        parsed(fetch(f"{site}/{name}")[1] if light else (ROOT / "site" / name).read_bytes())
+        for name in ("demo/recordings.json", "demo/engines.json"))
+    check("demo data", recordings and files)
+    bodies = requests(files, [r["scenario"] for r in recordings.values()]) if files else []
     for (name, recording), body in zip(recordings.items(), bodies):
         status, reply, _ = fetch(f"{site}/api/predict", body)
         reply = parsed(reply)
@@ -78,4 +84,5 @@ def main(site):
 
 
 if __name__ == "__main__":
-    sys.exit(1 if main(*(sys.argv[1:] or [SITE])) else 0)
+    urls = [a for a in sys.argv[1:] if a != "--light"]
+    sys.exit(1 if main(*(urls or [SITE]), light="--light" in sys.argv) else 0)
