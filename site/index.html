@@ -224,6 +224,7 @@ div.drv>*+*,.drv .box>*+*,.drv .detail>*+*{margin-top:14px}
 .tile.o-l,.key .sw.k-l{background:transparent;box-shadow:none;border:1px dashed var(--mut)}
 .tile.o-l[aria-pressed=true]{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--acc)}
 .key .sw.k-s{background:var(--page);box-shadow:inset 0 0 0 1px var(--rule)}
+main:has(#r-section[hidden],#pairs[hidden]) #s-next{display:none} /* its links would go nowhere */
 #s-picks>div{flex-basis:100%}
 #s-picks>div>span{width:100%}
 #s-picks button{padding-inline:10px}
@@ -374,12 +375,12 @@ html{scroll-padding-top:56px}
 <div><label>Cost of an unplanned failure, $ (assumption)<input id="a-fail" type="number" min="0" step="any" inputmode="decimal" value="600" aria-describedby="a-fail-e"></label><p class="err" id="a-fail-e" aria-live="polite"></p></div>
 <div><label>Cost of an early replacement, $ (assumption)<input id="a-swap" type="number" min="0" step="any" inputmode="decimal" value="200" aria-describedby="a-swap-e a-error"></label><p class="err" id="a-swap-e" aria-live="polite"></p></div>
 </div>
-<p class="note">Both costs are made-up starting values. Put in your own.</p>
+<p class="note">Both start at made-up values<span id="a-start"></span>. Put in your own.</p>
 <p id="a-error" aria-live="polite"></p>
 <div class="ctl spans" role="group" aria-labelledby="a-span"><span id="a-span">Window</span></div>
 <p id="a-rule" aria-live="polite"></p>
 <ul class="counts" id="a-counts" aria-live="polite"></ul>
-<p class="note">Counts cover every drive in the live forecast. Its windows start at the data cutoff, not today. The rule assumes an early replacement avoids the whole failure cost.</p>
+<p class="note">The window also sets the forecast table above. Counts cover every drive in the live forecast. Its windows start at the data cutoff, not today. The rule assumes an early replacement avoids the whole failure cost.</p>
 <p class="note"><span id="a-low"></span> <a href="https://github.com/arushatre/jet-engine-failure-prediction/blob/main/docs/MODEL_CARD_DRIVES.md">Read the drive model card</a>.</p>
 </div>
 </section>
@@ -387,9 +388,10 @@ html{scroll-padding-top:56px}
 <section aria-labelledby="score" class="drv" hidden>
 <h2 id="score">The scoreboard</h2>
 <p class="sub">Windows that have closed and been scored. A hit is a listed drive that failed in the window. The model has no clear lead over watching SMART 187 alone, which is the drive’s own count of read errors it could not fix.</p>
+<p class="sub" id="s-next">Then <a href="#yours">try your own rule</a> or <a href="#beat">beat the model</a>.</p>
 <div class="box">
 <div class="ctl" id="s-picks"></div>
-<p class="note">A locked test had its settings fixed first and was opened once. A backtest reruns the method on a past date whose outcomes were already known. Neither was published in advance.</p>
+<p class="note">A locked test had its settings fixed first and was opened once. A backtest reruns the method on a past date whose outcomes were already known. Neither was published in advance. The warning rule ranks drives by how many of five SMART error counters<span id="s-counters"></span> are above zero.</p>
 <h3 id="s-title" aria-live="polite"></h3>
 <p class="note" id="s-what"></p>
 <div class="tab"><table class="hits">
@@ -398,7 +400,7 @@ html{scroll-padding-top:56px}
 </table></div>
 <p id="s-after" aria-live="polite"></p>
 <div class="grid" id="s-grid" role="group" aria-label="The listed drives in rank order. Use the arrow keys to move."></div>
-<div class="key"><span><i class="sw k-f"></i>Failed (hit)</span><span><i class="sw k-s"></i><i class="m miss"></i>Survived (miss)</span><span><i class="sw k-l"></i>Left without a failure (no hit)</span></div>
+<div class="key"><span>Number = the model’s rank</span><span><i class="sw k-f"></i>Failed (hit)</span><span><i class="sw k-s"></i><i class="m miss"></i>Survived (miss)</span><span><i class="sw k-l"></i>Left without a failure (no hit)</span></div>
 <p id="s-say" aria-live="polite"></p>
 <details id="s-bare"><summary id="s-missed-sum"></summary><ul id="s-missed"></ul></details>
 <div id="w-box" hidden>

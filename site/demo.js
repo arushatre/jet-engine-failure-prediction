@@ -23,6 +23,7 @@ const sensorName = s => `${NAMES[s][0]} (sensor ${s.slice(1)}, ${NAMES[s][1]})`;
 const SEVERAL = {missing: 'have no reading now, or too many missing lately',
   frozen: 'have repeated one value for longer than sensors normally do',
   noisy: 'are jumping around more than normal',
+  jump: 'have moved away from what the other sensors imply',
   drift: 'have been sitting away from what the other sensors imply'};
 const cap = t => t[0].toUpperCase() + t.slice(1);
 const flights = n => `${n} flight${n === 1 ? '' : 's'}`;
@@ -48,10 +49,11 @@ function explain(reasons) {
   if (!reasons.length) return 'No sensor looks wrong.';
   const flagged = reasons.filter(r => r.sensor), many = flagged.length > 3;
   const lines = reasons.filter(r => !many || !r.sensor).map(r => `${cap(r.sensor ? sensorName(r.sensor) : r.problem)}: `
-    + `${r.sensor ? `${r.problem}, ` : ''}${r.detail.replace(/cycle/g, 'flight')}.`);
+    + `${r.detail.replace(/cycle/g, 'flight')}.`);
   if (!many) return lines.join(' ');
-  const counts = Object.entries(Object.groupBy(flagged, r => r.problem))
-    .map(([problem, list]) => `${list.length} ${list.length > 1 ? SEVERAL[problem] ?? problem : list[0].detail}`);
+  const groups = Object.entries(Object.groupBy(flagged, r => r.problem)), [[only]] = groups;
+  if (groups.length === 1) return [`${flagged.length} sensors at once ${SEVERAL[only]}.`, ...lines].join(' ');
+  const counts = groups.map(([problem, list]) => `${list.length} ${list.length > 1 ? SEVERAL[problem] ?? problem : list[0].detail}`);
   return [`${flagged.length} sensors look wrong at once: ${counts.join(', ')}.`, ...lines].join(' ');
 }
 // The first flight where the detector pointed at this sabotage.
@@ -226,7 +228,7 @@ async function tour() {
   if (signal.aborted) return;
   say('d-status', '');
   put(freeze, answers[0]);
-  const first = `1 of 4. Engine ${freeze.engine}, untouched. Both answers are the same, so the lines overlap.`;
+  const first = `1 of 4. Engine ${freeze.engine}, before the freeze. Both answers are the same, so the lines overlap.`;
   say('d-caption', first);
   reveal('d-caption'); // the caption pushes the chart down
   if (!await step(first, freeze.from - 1, 5000)) return;

@@ -197,6 +197,7 @@ try{
   chances=Object.fromEntries(Object.entries(gaps).map(([days,list])=>{let v=0;return [days,list.map(step=>v+=step)]}));
   const live=data.live;
   $('a-low').textContent=low();
+  $('a-start').textContent=`, ${['a-fail','a-swap'].map(id=>`$${num(+$(id).defaultValue)}`).join(' and ')}`;
   if(data.scored.some(s=>s.kind==='LIVE'))$('p-unscored').textContent='Part of it has been scored: see the scoreboard.';
   $('p-lead').textContent=`Published ${date(live.published)} from data up to ${date(live.data_cutoff)}. It ranks ${num(live.drives)} hard drives of one model (${live.drive_model}) by the chance that each fails, and lists the highest.`;
   for(const group of document.querySelectorAll('.spans'))
