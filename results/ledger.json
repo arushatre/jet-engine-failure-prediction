@@ -1,0 +1,2895 @@
+[
+ {
+  "folder": "2026-09-30",
+  "kind": "LIVE",
+  "statement": "Published before the results were released.",
+  "data_cutoff": "2026-09-30",
+  "published": "2026-12-26",
+  "windows": {
+   "90": {
+    "closes": "2026-12-29",
+    "status": "PENDING"
+   },
+   "182": {
+    "closes": "2027-03-31",
+    "status": "PENDING"
+   }
+  }
+ },
+ {
+  "folder": "backtest/2025-12-31",
+  "kind": "BACKTEST",
+  "statement": "Made after the outcomes were known. The publishing date is simulated.",
+  "data_cutoff": "2025-12-31",
+  "simulated_publishing_date": "2026-03-28",
+  "windows": {
+   "90": {
+    "closes": "2026-03-31",
+    "status": "SCORED",
+    "pr_auc": 0.37558607365009156,
+    "hits_at_k": 46.0,
+    "censored_at_k": 3.0,
+    "precision_at_k": 0.46,
+    "precision_at_k_without_censored": 0.4742268041237113,
+    "lift_at_k": 74.20400000000001,
+    "recall_at_k": 0.4,
+    "brier": 0.004651967354825457,
+    "pr_auc_censored_as_0": 0.35457762664790066,
+    "brier_censored_as_0": 0.004728639793207491,
+    "mean_probability": 0.00602037476092933,
+    "precision_at_k_95": [
+     0.3395,
+     0.55
+    ],
+    "drives": 18551,
+    "failures": 115,
+    "censored": 6,
+    "lists": {
+     "model": {
+      "listed": 100,
+      "hits": 46,
+      "misses": 51,
+      "left_without_a_failure": 3
+     },
+     "warning rule": {
+      "listed": 100,
+      "hits": 25,
+      "misses": 73,
+      "left_without_a_failure": 2
+     },
+     "30-day change in SMART 187": {
+      "listed": 100,
+      "hits": 38,
+      "misses": 59,
+      "left_without_a_failure": 3
+     }
+    },
+    "after_publishing": {
+     "drives": 18429,
+     "failures": 2,
+     "lists": {
+      "model": {
+       "listed": 52,
+       "hits": 1,
+       "misses": 51,
+       "left_without_a_failure": 0
+      },
+      "warning rule": {
+       "listed": 73,
+       "hits": 0,
+       "misses": 73,
+       "left_without_a_failure": 0
+      },
+      "30-day change in SMART 187": {
+       "listed": 59,
+       "hits": 0,
+       "misses": 59,
+       "left_without_a_failure": 0
+      }
+     }
+    },
+    "outcomes": [
+     {
+      "serial_number": "ZHZ3X3YY",
+      "outcome": "failed",
+      "failed_on": "2026-01-01"
+     },
+     {
+      "serial_number": "ZHZ4Q8DC",
+      "outcome": "failed",
+      "failed_on": "2026-01-08"
+     },
+     {
+      "serial_number": "ZHZ50XFN",
+      "outcome": "failed",
+      "failed_on": "2026-01-28"
+     },
+     {
+      "serial_number": "ZHZ62X06",
+      "outcome": "failed",
+      "failed_on": "2026-01-31"
+     },
+     {
+      "serial_number": "ZHZ6687T",
+      "outcome": "failed",
+      "failed_on": "2026-01-04"
+     },
+     {
+      "serial_number": "ZHZ50X5F",
+      "outcome": "failed",
+      "failed_on": "2026-02-13"
+     },
+     {
+      "serial_number": "ZL0051TM",
+      "outcome": "left without a failure",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3N9AE",
+      "outcome": "failed",
+      "failed_on": "2026-01-23"
+     },
+     {
+      "serial_number": "ZL005CTF",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ4X8MP",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3LVDE",
+      "outcome": "left without a failure",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3MNBE",
+      "outcome": "failed",
+      "failed_on": "2026-01-12"
+     },
+     {
+      "serial_number": "ZL005BR9",
+      "outcome": "failed",
+      "failed_on": "2026-03-04"
+     },
+     {
+      "serial_number": "ZL0051EZ",
+      "outcome": "failed",
+      "failed_on": "2026-01-07"
+     },
+     {
+      "serial_number": "ZHZ50QVE",
+      "outcome": "failed",
+      "failed_on": "2026-02-05"
+     },
+     {
+      "serial_number": "ZHZ3XQCG",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ4M6YN",
+      "outcome": "failed",
+      "failed_on": "2026-03-03"
+     },
+     {
+      "serial_number": "ZHZ6373J",
+      "outcome": "failed",
+      "failed_on": "2026-01-10"
+     },
+     {
+      "serial_number": "ZL005610",
+      "outcome": "failed",
+      "failed_on": "2026-03-03"
+     },
+     {
+      "serial_number": "ZHZ4EC9W",
+      "outcome": "failed",
+      "failed_on": "2026-01-15"
+     },
+     {
+      "serial_number": "ZHZ42VYC",
+      "outcome": "failed",
+      "failed_on": "2026-01-21"
+     },
+     {
+      "serial_number": "ZL0022G7",
+      "outcome": "failed",
+      "failed_on": "2026-01-09"
+     },
+     {
+      "serial_number": "ZHZ4TZFT",
+      "outcome": "failed",
+      "failed_on": "2026-01-19"
+     },
+     {
+      "serial_number": "ZHZ62BX6",
+      "outcome": "failed",
+      "failed_on": "2026-01-03"
+     },
+     {
+      "serial_number": "ZL0055ZG",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZL005510",
+      "outcome": "failed",
+      "failed_on": "2026-03-12"
+     },
+     {
+      "serial_number": "ZHZ65FMX",
+      "outcome": "failed",
+      "failed_on": "2026-01-25"
+     },
+     {
+      "serial_number": "ZL005199",
+      "outcome": "failed",
+      "failed_on": "2026-01-03"
+     },
+     {
+      "serial_number": "ZL004L16",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ62FP0",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ4VRAA",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZL0051T4",
+      "outcome": "failed",
+      "failed_on": "2026-03-20"
+     },
+     {
+      "serial_number": "ZHZ3QGK8",
+      "outcome": "failed",
+      "failed_on": "2026-01-28"
+     },
+     {
+      "serial_number": "ZHZ511V0",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ635NV",
+      "outcome": "failed",
+      "failed_on": "2026-02-10"
+     },
+     {
+      "serial_number": "ZHZ4WMBD",
+      "outcome": "failed",
+      "failed_on": "2026-02-09"
+     },
+     {
+      "serial_number": "ZHZ4WE4Q",
+      "outcome": "failed",
+      "failed_on": "2026-01-27"
+     },
+     {
+      "serial_number": "ZL005C9J",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3REF4",
+      "outcome": "failed",
+      "failed_on": "2026-01-23"
+     },
+     {
+      "serial_number": "ZL005CV0",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ50QVQ",
+      "outcome": "failed",
+      "failed_on": "2026-01-22"
+     },
+     {
+      "serial_number": "ZHZ50LWL",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ62GHQ",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ49H8Q",
+      "outcome": "failed",
+      "failed_on": "2026-02-10"
+     },
+     {
+      "serial_number": "ZHZ43BX5",
+      "outcome": "left without a failure",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3R0VY",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ67NPJ",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ4DG46",
+      "outcome": "failed",
+      "failed_on": "2026-03-10"
+     },
+     {
+      "serial_number": "ZHZ6572F",
+      "outcome": "failed",
+      "failed_on": "2026-01-17"
+     },
+     {
+      "serial_number": "ZHZ4WKKT",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ64JRX",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3BKT4",
+      "outcome": "failed",
+      "failed_on": "2026-02-23"
+     },
+     {
+      "serial_number": "ZHZ3QG1B",
+      "outcome": "failed",
+      "failed_on": "2026-03-04"
+     },
+     {
+      "serial_number": "ZHZ4PYK8",
+      "outcome": "failed",
+      "failed_on": "2026-01-29"
+     },
+     {
+      "serial_number": "ZHZ50G58",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZL0051HX",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ4XK98",
+      "outcome": "failed",
+      "failed_on": "2026-01-24"
+     },
+     {
+      "serial_number": "ZHZ62PZQ",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ4RPT3",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3VFZE",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ60D5X",
+      "outcome": "failed",
+      "failed_on": "2026-02-25"
+     },
+     {
+      "serial_number": "ZHZ4VBKG",
+      "outcome": "failed",
+      "failed_on": "2026-01-26"
+     },
+     {
+      "serial_number": "ZHZ4A4WY",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZL005DH0",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZL005DP8",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ632ME",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3RANQ",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3PXGC",
+      "outcome": "failed",
+      "failed_on": "2026-01-21"
+     },
+     {
+      "serial_number": "ZHZ50RDG",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3QV72",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ42SZ7",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ50MA3",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZL0051MY",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZL00516Z",
+      "outcome": "failed",
+      "failed_on": "2026-03-08"
+     },
+     {
+      "serial_number": "ZHZ3NRS8",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ31Y8C",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ4S58F",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ661FK",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZL0051F0",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ63HMV",
+      "outcome": "failed",
+      "failed_on": "2026-02-09"
+     },
+     {
+      "serial_number": "ZL0050TG",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ4Q8MM",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ65PWT",
+      "outcome": "failed",
+      "failed_on": "2026-02-14"
+     },
+     {
+      "serial_number": "ZL005K08",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ0QQBK",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3XQ4S",
+      "outcome": "failed",
+      "failed_on": "2026-02-23"
+     },
+     {
+      "serial_number": "ZL005DAE",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ50QQX",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ4Q6VF",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ4T0JH",
+      "outcome": "failed",
+      "failed_on": "2026-01-10"
+     },
+     {
+      "serial_number": "ZHZ44T9W",
+      "outcome": "failed",
+      "failed_on": "2026-03-30"
+     },
+     {
+      "serial_number": "ZHZ62KM2",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3S4TW",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZL005376",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3QF8T",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ5YDKS",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ50RCL",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ63H3J",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZL005E3G",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ63RLY",
+      "outcome": "failed",
+      "failed_on": "2026-01-04"
+     }
+    ],
+    "missing_days": []
+   },
+   "182": {
+    "closes": "2026-07-01",
+    "status": "SCORED",
+    "pr_auc": 0.3619710615375288,
+    "hits_at_k": 65.0,
+    "censored_at_k": 3.0,
+    "precision_at_k": 0.65,
+    "precision_at_k_without_censored": 0.6701030927835051,
+    "lift_at_k": 47.473031496062994,
+    "recall_at_k": 0.2559055118110236,
+    "brier": 0.010470197663965385,
+    "pr_auc_censored_as_0": 0.3499345970742504,
+    "brier_censored_as_0": 0.01057165321641035,
+    "mean_probability": 0.012762397703627837,
+    "precision_at_k_95": [
+     0.55,
+     0.75
+    ],
+    "drives": 18551,
+    "failures": 254,
+    "censored": 6,
+    "lists": {
+     "model": {
+      "listed": 100,
+      "hits": 65,
+      "misses": 32,
+      "left_without_a_failure": 3
+     },
+     "warning rule": {
+      "listed": 100,
+      "hits": 39,
+      "misses": 60,
+      "left_without_a_failure": 1
+     },
+     "30-day change in SMART 187": {
+      "listed": 100,
+      "hits": 54,
+      "misses": 43,
+      "left_without_a_failure": 3
+     }
+    },
+    "after_publishing": {
+     "drives": 18435,
+     "failures": 141,
+     "lists": {
+      "model": {
+       "listed": 51,
+       "hits": 19,
+       "misses": 32,
+       "left_without_a_failure": 0
+      },
+      "warning rule": {
+       "listed": 74,
+       "hits": 14,
+       "misses": 60,
+       "left_without_a_failure": 0
+      },
+      "30-day change in SMART 187": {
+       "listed": 59,
+       "hits": 16,
+       "misses": 43,
+       "left_without_a_failure": 0
+      }
+     }
+    },
+    "outcomes": [
+     {
+      "serial_number": "ZHZ50XFN",
+      "outcome": "failed",
+      "failed_on": "2026-01-28"
+     },
+     {
+      "serial_number": "ZHZ50QVE",
+      "outcome": "failed",
+      "failed_on": "2026-02-05"
+     },
+     {
+      "serial_number": "ZHZ6687T",
+      "outcome": "failed",
+      "failed_on": "2026-01-04"
+     },
+     {
+      "serial_number": "ZHZ4X8MP",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3X3YY",
+      "outcome": "failed",
+      "failed_on": "2026-01-01"
+     },
+     {
+      "serial_number": "ZHZ50X5F",
+      "outcome": "failed",
+      "failed_on": "2026-02-13"
+     },
+     {
+      "serial_number": "ZHZ4Q8DC",
+      "outcome": "failed",
+      "failed_on": "2026-01-08"
+     },
+     {
+      "serial_number": "ZHZ4M6YN",
+      "outcome": "failed",
+      "failed_on": "2026-03-03"
+     },
+     {
+      "serial_number": "ZHZ4TZFT",
+      "outcome": "failed",
+      "failed_on": "2026-01-19"
+     },
+     {
+      "serial_number": "ZHZ3N9AE",
+      "outcome": "failed",
+      "failed_on": "2026-01-23"
+     },
+     {
+      "serial_number": "ZL0022G7",
+      "outcome": "failed",
+      "failed_on": "2026-01-09"
+     },
+     {
+      "serial_number": "ZHZ3LVDE",
+      "outcome": "left without a failure",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ62X06",
+      "outcome": "failed",
+      "failed_on": "2026-01-31"
+     },
+     {
+      "serial_number": "ZHZ3XQCG",
+      "outcome": "failed",
+      "failed_on": "2026-04-15"
+     },
+     {
+      "serial_number": "ZL005BR9",
+      "outcome": "failed",
+      "failed_on": "2026-03-04"
+     },
+     {
+      "serial_number": "ZHZ65FMX",
+      "outcome": "failed",
+      "failed_on": "2026-01-25"
+     },
+     {
+      "serial_number": "ZL005199",
+      "outcome": "failed",
+      "failed_on": "2026-01-03"
+     },
+     {
+      "serial_number": "ZHZ42VYC",
+      "outcome": "failed",
+      "failed_on": "2026-01-21"
+     },
+     {
+      "serial_number": "ZHZ3MNBE",
+      "outcome": "failed",
+      "failed_on": "2026-01-12"
+     },
+     {
+      "serial_number": "ZHZ4WKKT",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZL005510",
+      "outcome": "failed",
+      "failed_on": "2026-03-12"
+     },
+     {
+      "serial_number": "ZHZ62BX6",
+      "outcome": "failed",
+      "failed_on": "2026-01-03"
+     },
+     {
+      "serial_number": "ZHZ4DG46",
+      "outcome": "failed",
+      "failed_on": "2026-03-10"
+     },
+     {
+      "serial_number": "ZHZ4WMBD",
+      "outcome": "failed",
+      "failed_on": "2026-02-09"
+     },
+     {
+      "serial_number": "ZL0051EZ",
+      "outcome": "failed",
+      "failed_on": "2026-01-07"
+     },
+     {
+      "serial_number": "ZHZ4EC9W",
+      "outcome": "failed",
+      "failed_on": "2026-01-15"
+     },
+     {
+      "serial_number": "ZHZ62FP0",
+      "outcome": "failed",
+      "failed_on": "2026-05-04"
+     },
+     {
+      "serial_number": "ZHZ49H8Q",
+      "outcome": "failed",
+      "failed_on": "2026-02-10"
+     },
+     {
+      "serial_number": "ZHZ511V0",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ6373J",
+      "outcome": "failed",
+      "failed_on": "2026-01-10"
+     },
+     {
+      "serial_number": "ZL0051TM",
+      "outcome": "left without a failure",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ4S58F",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZL004L16",
+      "outcome": "failed",
+      "failed_on": "2026-04-15"
+     },
+     {
+      "serial_number": "ZHZ3QGK8",
+      "outcome": "failed",
+      "failed_on": "2026-01-28"
+     },
+     {
+      "serial_number": "ZL005C9J",
+      "outcome": "failed",
+      "failed_on": "2026-06-04"
+     },
+     {
+      "serial_number": "ZL0055ZG",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3REF4",
+      "outcome": "failed",
+      "failed_on": "2026-01-23"
+     },
+     {
+      "serial_number": "ZL005CTF",
+      "outcome": "failed",
+      "failed_on": "2026-05-10"
+     },
+     {
+      "serial_number": "ZHZ43BX5",
+      "outcome": "left without a failure",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZL005CV0",
+      "outcome": "failed",
+      "failed_on": "2026-06-19"
+     },
+     {
+      "serial_number": "ZHZ4VRAA",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ635NV",
+      "outcome": "failed",
+      "failed_on": "2026-02-10"
+     },
+     {
+      "serial_number": "ZHZ50QVQ",
+      "outcome": "failed",
+      "failed_on": "2026-01-22"
+     },
+     {
+      "serial_number": "ZL0051T4",
+      "outcome": "failed",
+      "failed_on": "2026-03-20"
+     },
+     {
+      "serial_number": "ZHZ50G58",
+      "outcome": "failed",
+      "failed_on": "2026-05-27"
+     },
+     {
+      "serial_number": "ZHZ50LWL",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ4W2SR",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ62GHQ",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZL005610",
+      "outcome": "failed",
+      "failed_on": "2026-03-03"
+     },
+     {
+      "serial_number": "ZHZ3BKT4",
+      "outcome": "failed",
+      "failed_on": "2026-02-23"
+     },
+     {
+      "serial_number": "ZHZ60D5X",
+      "outcome": "failed",
+      "failed_on": "2026-02-25"
+     },
+     {
+      "serial_number": "ZHZ4PYK8",
+      "outcome": "failed",
+      "failed_on": "2026-01-29"
+     },
+     {
+      "serial_number": "ZHZ3QG1B",
+      "outcome": "failed",
+      "failed_on": "2026-03-04"
+     },
+     {
+      "serial_number": "ZHZ4WE4Q",
+      "outcome": "failed",
+      "failed_on": "2026-01-27"
+     },
+     {
+      "serial_number": "ZL0051F0",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ63HMV",
+      "outcome": "failed",
+      "failed_on": "2026-02-09"
+     },
+     {
+      "serial_number": "ZHZ4RPT3",
+      "outcome": "failed",
+      "failed_on": "2026-04-22"
+     },
+     {
+      "serial_number": "ZHZ4XK98",
+      "outcome": "failed",
+      "failed_on": "2026-01-24"
+     },
+     {
+      "serial_number": "ZHZ64JRX",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ4VQBR",
+      "outcome": "failed",
+      "failed_on": "2026-06-21"
+     },
+     {
+      "serial_number": "ZHZ4QNDC",
+      "outcome": "failed",
+      "failed_on": "2026-05-29"
+     },
+     {
+      "serial_number": "ZHZ3VFZE",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ6572F",
+      "outcome": "failed",
+      "failed_on": "2026-01-17"
+     },
+     {
+      "serial_number": "ZHZ44T9W",
+      "outcome": "failed",
+      "failed_on": "2026-03-30"
+     },
+     {
+      "serial_number": "ZHZ3R0VY",
+      "outcome": "failed",
+      "failed_on": "2026-04-16"
+     },
+     {
+      "serial_number": "ZHZ4T0JH",
+      "outcome": "failed",
+      "failed_on": "2026-01-10"
+     },
+     {
+      "serial_number": "ZHZ67NPJ",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZL00516Z",
+      "outcome": "failed",
+      "failed_on": "2026-03-08"
+     },
+     {
+      "serial_number": "ZHZ3QCHD",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ50RDG",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ4Q8MM",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ62PZQ",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ42SZ7",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZL005DH0",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ4VBKG",
+      "outcome": "failed",
+      "failed_on": "2026-01-26"
+     },
+     {
+      "serial_number": "ZHZ3NRS8",
+      "outcome": "failed",
+      "failed_on": "2026-05-03"
+     },
+     {
+      "serial_number": "ZL0051MY",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ31Y8C",
+      "outcome": "failed",
+      "failed_on": "2026-04-15"
+     },
+     {
+      "serial_number": "ZHZ661FK",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZL005DP8",
+      "outcome": "failed",
+      "failed_on": "2026-05-03"
+     },
+     {
+      "serial_number": "ZHZ65PWT",
+      "outcome": "failed",
+      "failed_on": "2026-02-14"
+     },
+     {
+      "serial_number": "ZHZ632ME",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZL0050TG",
+      "outcome": "failed",
+      "failed_on": "2026-04-10"
+     },
+     {
+      "serial_number": "ZHZ62KM2",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ65FE2",
+      "outcome": "failed",
+      "failed_on": "2026-04-22"
+     },
+     {
+      "serial_number": "ZHZ50MA3",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3QV72",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ60297",
+      "outcome": "failed",
+      "failed_on": "2026-03-04"
+     },
+     {
+      "serial_number": "ZL005K08",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ46SSW",
+      "outcome": "failed",
+      "failed_on": "2026-05-22"
+     },
+     {
+      "serial_number": "ZHZ3VNR8",
+      "outcome": "failed",
+      "failed_on": "2026-03-25"
+     },
+     {
+      "serial_number": "ZHZ3S4TW",
+      "outcome": "failed",
+      "failed_on": "2026-04-20"
+     },
+     {
+      "serial_number": "ZL005376",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3PT4H",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZL00528F",
+      "outcome": "failed",
+      "failed_on": "2026-02-03"
+     },
+     {
+      "serial_number": "ZL0052EV",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ50RA2",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3PXGC",
+      "outcome": "failed",
+      "failed_on": "2026-01-21"
+     },
+     {
+      "serial_number": "ZL0051HX",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ4Q6VF",
+      "outcome": "survived",
+      "failed_on": null
+     }
+    ],
+    "missing_days": []
+   }
+  }
+ },
+ {
+  "folder": "backtest/2026-03-31",
+  "kind": "BACKTEST",
+  "statement": "Made after the outcomes were known. The publishing date is simulated.",
+  "data_cutoff": "2026-03-31",
+  "simulated_publishing_date": "2026-06-26",
+  "windows": {
+   "90": {
+    "closes": "2026-06-29",
+    "status": "SCORED",
+    "pr_auc": 0.3710775047077842,
+    "hits_at_k": 47.0,
+    "censored_at_k": 1.0,
+    "precision_at_k": 0.47,
+    "precision_at_k_without_censored": 0.47474747474747475,
+    "lift_at_k": 70.96229508196721,
+    "recall_at_k": 0.38524590163934425,
+    "brier": 0.005090458531462361,
+    "pr_auc_censored_as_0": 0.3701983465663539,
+    "brier_censored_as_0": 0.005087959146922084,
+    "mean_probability": 0.005741155896308361,
+    "precision_at_k_95": [
+     0.34,
+     0.57
+    ],
+    "drives": 18420,
+    "failures": 122,
+    "censored": 24,
+    "lists": {
+     "model": {
+      "listed": 100,
+      "hits": 47,
+      "misses": 52,
+      "left_without_a_failure": 1
+     },
+     "warning rule": {
+      "listed": 100,
+      "hits": 29,
+      "misses": 71,
+      "left_without_a_failure": 0
+     },
+     "30-day change in SMART 187": {
+      "listed": 100,
+      "hits": 40,
+      "misses": 59,
+      "left_without_a_failure": 1
+     }
+    },
+    "after_publishing": {
+     "drives": 18271,
+     "failures": 2,
+     "lists": {
+      "model": {
+       "listed": 52,
+       "hits": 1,
+       "misses": 51,
+       "left_without_a_failure": 0
+      },
+      "warning rule": {
+       "listed": 71,
+       "hits": 1,
+       "misses": 70,
+       "left_without_a_failure": 0
+      },
+      "30-day change in SMART 187": {
+       "listed": 59,
+       "hits": 1,
+       "misses": 58,
+       "left_without_a_failure": 0
+      }
+     }
+    },
+    "outcomes": [
+     {
+      "serial_number": "ZL005C6Q",
+      "outcome": "failed",
+      "failed_on": "2026-04-14"
+     },
+     {
+      "serial_number": "ZHZ62FP0",
+      "outcome": "failed",
+      "failed_on": "2026-05-04"
+     },
+     {
+      "serial_number": "ZHZ2AP9A",
+      "outcome": "failed",
+      "failed_on": "2026-04-07"
+     },
+     {
+      "serial_number": "ZHZ3R18R",
+      "outcome": "failed",
+      "failed_on": "2026-05-15"
+     },
+     {
+      "serial_number": "ZHZ31Y8C",
+      "outcome": "failed",
+      "failed_on": "2026-04-15"
+     },
+     {
+      "serial_number": "ZHZ3XQCG",
+      "outcome": "failed",
+      "failed_on": "2026-04-15"
+     },
+     {
+      "serial_number": "ZHZ4YRM5",
+      "outcome": "failed",
+      "failed_on": "2026-04-24"
+     },
+     {
+      "serial_number": "ZHZ60NYK",
+      "outcome": "failed",
+      "failed_on": "2026-05-20"
+     },
+     {
+      "serial_number": "ZHZ623ZZ",
+      "outcome": "failed",
+      "failed_on": "2026-06-27"
+     },
+     {
+      "serial_number": "ZHZ62N3X",
+      "outcome": "failed",
+      "failed_on": "2026-04-13"
+     },
+     {
+      "serial_number": "ZL005BMH",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZL005BA3",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3QCQ3",
+      "outcome": "failed",
+      "failed_on": "2026-04-16"
+     },
+     {
+      "serial_number": "ZL005CTF",
+      "outcome": "failed",
+      "failed_on": "2026-05-10"
+     },
+     {
+      "serial_number": "ZHZ50XDZ",
+      "outcome": "failed",
+      "failed_on": "2026-05-08"
+     },
+     {
+      "serial_number": "ZL005DP8",
+      "outcome": "failed",
+      "failed_on": "2026-05-03"
+     },
+     {
+      "serial_number": "ZHZ4MSNR",
+      "outcome": "failed",
+      "failed_on": "2026-04-21"
+     },
+     {
+      "serial_number": "ZHZ4N4WW",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3PTHW",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ60DPM",
+      "outcome": "failed",
+      "failed_on": "2026-04-29"
+     },
+     {
+      "serial_number": "ZL004L16",
+      "outcome": "failed",
+      "failed_on": "2026-04-15"
+     },
+     {
+      "serial_number": "ZHZ6A7H5",
+      "outcome": "failed",
+      "failed_on": "2026-05-24"
+     },
+     {
+      "serial_number": "ZHZ3QCH8",
+      "outcome": "failed",
+      "failed_on": "2026-05-10"
+     },
+     {
+      "serial_number": "ZHZ3NPB2",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ4RL9S",
+      "outcome": "failed",
+      "failed_on": "2026-04-15"
+     },
+     {
+      "serial_number": "ZHZ65Y63",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ4QNDC",
+      "outcome": "failed",
+      "failed_on": "2026-05-29"
+     },
+     {
+      "serial_number": "ZHZ4WKKT",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ615A5",
+      "outcome": "failed",
+      "failed_on": "2026-06-16"
+     },
+     {
+      "serial_number": "ZL005D6G",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3RBJH",
+      "outcome": "failed",
+      "failed_on": "2026-05-16"
+     },
+     {
+      "serial_number": "ZHZ50RC2",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ622Y3",
+      "outcome": "failed",
+      "failed_on": "2026-05-20"
+     },
+     {
+      "serial_number": "ZL005117",
+      "outcome": "failed",
+      "failed_on": "2026-04-28"
+     },
+     {
+      "serial_number": "ZL005C9J",
+      "outcome": "failed",
+      "failed_on": "2026-06-04"
+     },
+     {
+      "serial_number": "ZHZ5TE00",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZL0050TG",
+      "outcome": "failed",
+      "failed_on": "2026-04-10"
+     },
+     {
+      "serial_number": "ZHZ3VFZE",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZL0055ZG",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3T4ZD",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZL0051R9",
+      "outcome": "failed",
+      "failed_on": "2026-05-15"
+     },
+     {
+      "serial_number": "ZHZ4XC02",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3QCHD",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZL005D2P",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ657J5",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZL0052C1",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZL0051AR",
+      "outcome": "failed",
+      "failed_on": "2026-05-12"
+     },
+     {
+      "serial_number": "ZHZ4W2SR",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ62DSR",
+      "outcome": "failed",
+      "failed_on": "2026-04-22"
+     },
+     {
+      "serial_number": "ZL005BB7",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ4X8MP",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3M2BB",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ4VPF7",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ63RN4",
+      "outcome": "failed",
+      "failed_on": "2026-04-14"
+     },
+     {
+      "serial_number": "ZHZ4BPS3",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZL0052F8",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ60T5R",
+      "outcome": "failed",
+      "failed_on": "2026-05-09"
+     },
+     {
+      "serial_number": "ZHZ62KM2",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ6ATEK",
+      "outcome": "failed",
+      "failed_on": "2026-04-18"
+     },
+     {
+      "serial_number": "ZHZ4CZ4T",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3XQH6",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ6579S",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3J4V7",
+      "outcome": "failed",
+      "failed_on": "2026-04-15"
+     },
+     {
+      "serial_number": "ZHZ3NRS8",
+      "outcome": "failed",
+      "failed_on": "2026-05-03"
+     },
+     {
+      "serial_number": "ZHZ4WBXS",
+      "outcome": "failed",
+      "failed_on": "2026-04-08"
+     },
+     {
+      "serial_number": "ZL005CV0",
+      "outcome": "failed",
+      "failed_on": "2026-06-19"
+     },
+     {
+      "serial_number": "ZHZ50G58",
+      "outcome": "failed",
+      "failed_on": "2026-05-27"
+     },
+     {
+      "serial_number": "ZL005D7N",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZL0051HX",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ50M2H",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ50LWL",
+      "outcome": "left without a failure",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3NT1M",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ666QR",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ4XS47",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3WRDA",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3RANQ",
+      "outcome": "failed",
+      "failed_on": "2026-06-09"
+     },
+     {
+      "serial_number": "ZHZ1Y171",
+      "outcome": "failed",
+      "failed_on": "2026-05-17"
+     },
+     {
+      "serial_number": "ZHZ3QD3K",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ6D400",
+      "outcome": "failed",
+      "failed_on": "2026-06-26"
+     },
+     {
+      "serial_number": "ZL005CV7",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3R0VY",
+      "outcome": "failed",
+      "failed_on": "2026-04-16"
+     },
+     {
+      "serial_number": "ZHZ19TGW",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZL00539T",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3P4ET",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ4ERQF",
+      "outcome": "failed",
+      "failed_on": "2026-06-01"
+     },
+     {
+      "serial_number": "ZHZ63HA6",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3SZ6B",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ4Q6VF",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ5X7R2",
+      "outcome": "failed",
+      "failed_on": "2026-05-23"
+     },
+     {
+      "serial_number": "ZL0051DE",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3REQX",
+      "outcome": "failed",
+      "failed_on": "2026-05-07"
+     },
+     {
+      "serial_number": "ZHZ65CEA",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ62B5G",
+      "outcome": "failed",
+      "failed_on": "2026-05-20"
+     },
+     {
+      "serial_number": "ZHZ4VJ33",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3MT7H",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ64K0A",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ632ME",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ4WNPE",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3SRNL",
+      "outcome": "failed",
+      "failed_on": "2026-04-07"
+     },
+     {
+      "serial_number": "ZL0056B0",
+      "outcome": "survived",
+      "failed_on": null
+     }
+    ],
+    "missing_days": []
+   },
+   "182": {
+    "closes": "2026-09-29",
+    "status": "SCORED",
+    "pr_auc": 0.3399489139823732,
+    "hits_at_k": 63.0,
+    "censored_at_k": 2.0,
+    "precision_at_k": 0.63,
+    "precision_at_k_without_censored": 0.6428571428571429,
+    "lift_at_k": 42.663970588235294,
+    "recall_at_k": 0.23161764705882354,
+    "brier": 0.011713290017230704,
+    "pr_auc_censored_as_0": 0.3344029661573934,
+    "brier_censored_as_0": 0.011621664306519,
+    "mean_probability": 0.013135668355591748,
+    "precision_at_k_95": [
+     0.52,
+     0.72
+    ],
+    "drives": 18420,
+    "failures": 272,
+    "censored": 212,
+    "lists": {
+     "model": {
+      "listed": 100,
+      "hits": 63,
+      "misses": 35,
+      "left_without_a_failure": 2
+     },
+     "warning rule": {
+      "listed": 100,
+      "hits": 42,
+      "misses": 57,
+      "left_without_a_failure": 1
+     },
+     "30-day change in SMART 187": {
+      "listed": 100,
+      "hits": 59,
+      "misses": 38,
+      "left_without_a_failure": 3
+     }
+    },
+    "after_publishing": {
+     "drives": 18299,
+     "failures": 152,
+     "lists": {
+      "model": {
+       "listed": 59,
+       "hits": 22,
+       "misses": 35,
+       "left_without_a_failure": 2
+      },
+      "warning rule": {
+       "listed": 72,
+       "hits": 14,
+       "misses": 57,
+       "left_without_a_failure": 1
+      },
+      "30-day change in SMART 187": {
+       "listed": 61,
+       "hits": 20,
+       "misses": 38,
+       "left_without_a_failure": 3
+      }
+     }
+    },
+    "outcomes": [
+     {
+      "serial_number": "ZL005C6Q",
+      "outcome": "failed",
+      "failed_on": "2026-04-14"
+     },
+     {
+      "serial_number": "ZL005DP8",
+      "outcome": "failed",
+      "failed_on": "2026-05-03"
+     },
+     {
+      "serial_number": "ZL005BA3",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3R18R",
+      "outcome": "failed",
+      "failed_on": "2026-05-15"
+     },
+     {
+      "serial_number": "ZHZ3XQCG",
+      "outcome": "failed",
+      "failed_on": "2026-04-15"
+     },
+     {
+      "serial_number": "ZHZ2AP9A",
+      "outcome": "failed",
+      "failed_on": "2026-04-07"
+     },
+     {
+      "serial_number": "ZHZ62FP0",
+      "outcome": "failed",
+      "failed_on": "2026-05-04"
+     },
+     {
+      "serial_number": "ZHZ31Y8C",
+      "outcome": "failed",
+      "failed_on": "2026-04-15"
+     },
+     {
+      "serial_number": "ZHZ3RBJH",
+      "outcome": "failed",
+      "failed_on": "2026-05-16"
+     },
+     {
+      "serial_number": "ZHZ4YRM5",
+      "outcome": "failed",
+      "failed_on": "2026-04-24"
+     },
+     {
+      "serial_number": "ZHZ3QCH8",
+      "outcome": "failed",
+      "failed_on": "2026-05-10"
+     },
+     {
+      "serial_number": "ZL005BMH",
+      "outcome": "failed",
+      "failed_on": "2026-07-13"
+     },
+     {
+      "serial_number": "ZHZ4QNDC",
+      "outcome": "failed",
+      "failed_on": "2026-05-29"
+     },
+     {
+      "serial_number": "ZHZ60NYK",
+      "outcome": "failed",
+      "failed_on": "2026-05-20"
+     },
+     {
+      "serial_number": "ZHZ60DPM",
+      "outcome": "failed",
+      "failed_on": "2026-04-29"
+     },
+     {
+      "serial_number": "ZHZ62N3X",
+      "outcome": "failed",
+      "failed_on": "2026-04-13"
+     },
+     {
+      "serial_number": "ZHZ3PTHW",
+      "outcome": "failed",
+      "failed_on": "2026-09-07"
+     },
+     {
+      "serial_number": "ZL005C9J",
+      "outcome": "failed",
+      "failed_on": "2026-06-04"
+     },
+     {
+      "serial_number": "ZL005CTF",
+      "outcome": "failed",
+      "failed_on": "2026-05-10"
+     },
+     {
+      "serial_number": "ZL0051R9",
+      "outcome": "failed",
+      "failed_on": "2026-05-15"
+     },
+     {
+      "serial_number": "ZL005BB7",
+      "outcome": "left without a failure",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3NPB2",
+      "outcome": "failed",
+      "failed_on": "2026-07-15"
+     },
+     {
+      "serial_number": "ZHZ6ATEK",
+      "outcome": "failed",
+      "failed_on": "2026-04-18"
+     },
+     {
+      "serial_number": "ZHZ3QCHD",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3NT1M",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3QCQ3",
+      "outcome": "failed",
+      "failed_on": "2026-04-16"
+     },
+     {
+      "serial_number": "ZHZ3M2BB",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ62KM2",
+      "outcome": "failed",
+      "failed_on": "2026-07-08"
+     },
+     {
+      "serial_number": "ZHZ6A7H5",
+      "outcome": "failed",
+      "failed_on": "2026-05-24"
+     },
+     {
+      "serial_number": "ZL005D6G",
+      "outcome": "failed",
+      "failed_on": "2026-07-13"
+     },
+     {
+      "serial_number": "ZHZ63RN4",
+      "outcome": "failed",
+      "failed_on": "2026-04-14"
+     },
+     {
+      "serial_number": "ZHZ50XDZ",
+      "outcome": "failed",
+      "failed_on": "2026-05-08"
+     },
+     {
+      "serial_number": "ZHZ623ZZ",
+      "outcome": "failed",
+      "failed_on": "2026-06-27"
+     },
+     {
+      "serial_number": "ZHZ4RL9S",
+      "outcome": "failed",
+      "failed_on": "2026-04-15"
+     },
+     {
+      "serial_number": "ZHZ4WKKT",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ4N4WW",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ615A5",
+      "outcome": "failed",
+      "failed_on": "2026-06-16"
+     },
+     {
+      "serial_number": "ZHZ3XQH6",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3QD3K",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3VFZE",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ622Y3",
+      "outcome": "failed",
+      "failed_on": "2026-05-20"
+     },
+     {
+      "serial_number": "ZHZ50RC2",
+      "outcome": "failed",
+      "failed_on": "2026-08-08"
+     },
+     {
+      "serial_number": "ZL005CV0",
+      "outcome": "failed",
+      "failed_on": "2026-06-19"
+     },
+     {
+      "serial_number": "ZHZ4XC02",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ5TE00",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ4X8MP",
+      "outcome": "failed",
+      "failed_on": "2026-07-08"
+     },
+     {
+      "serial_number": "ZHZ4ERQF",
+      "outcome": "failed",
+      "failed_on": "2026-06-01"
+     },
+     {
+      "serial_number": "ZL0050TG",
+      "outcome": "failed",
+      "failed_on": "2026-04-10"
+     },
+     {
+      "serial_number": "ZL0055ZG",
+      "outcome": "failed",
+      "failed_on": "2026-07-03"
+     },
+     {
+      "serial_number": "ZL005117",
+      "outcome": "failed",
+      "failed_on": "2026-04-28"
+     },
+     {
+      "serial_number": "ZHZ63HA6",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ4VPF7",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZL004L16",
+      "outcome": "failed",
+      "failed_on": "2026-04-15"
+     },
+     {
+      "serial_number": "ZHZ3J4V7",
+      "outcome": "failed",
+      "failed_on": "2026-04-15"
+     },
+     {
+      "serial_number": "ZHZ3T4ZD",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ4XS47",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3WRDA",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZL0052F8",
+      "outcome": "failed",
+      "failed_on": "2026-08-29"
+     },
+     {
+      "serial_number": "ZHZ50M2H",
+      "outcome": "failed",
+      "failed_on": "2026-07-16"
+     },
+     {
+      "serial_number": "ZHZ4MSNR",
+      "outcome": "failed",
+      "failed_on": "2026-04-21"
+     },
+     {
+      "serial_number": "ZL005CV7",
+      "outcome": "failed",
+      "failed_on": "2026-08-10"
+     },
+     {
+      "serial_number": "ZHZ62B5G",
+      "outcome": "failed",
+      "failed_on": "2026-05-20"
+     },
+     {
+      "serial_number": "ZHZ4W2SR",
+      "outcome": "failed",
+      "failed_on": "2026-09-25"
+     },
+     {
+      "serial_number": "ZHZ1Y171",
+      "outcome": "failed",
+      "failed_on": "2026-05-17"
+     },
+     {
+      "serial_number": "ZHZ3MT7H",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ4BPS3",
+      "outcome": "failed",
+      "failed_on": "2026-07-28"
+     },
+     {
+      "serial_number": "ZL0052C1",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ65Y63",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ60T5R",
+      "outcome": "failed",
+      "failed_on": "2026-05-09"
+     },
+     {
+      "serial_number": "ZHZ657J5",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ6D400",
+      "outcome": "failed",
+      "failed_on": "2026-06-26"
+     },
+     {
+      "serial_number": "ZHZ4Q6VF",
+      "outcome": "failed",
+      "failed_on": "2026-07-11"
+     },
+     {
+      "serial_number": "ZL005D2P",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ50LWL",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ4Q1PG",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ4CZ4T",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ636L0",
+      "outcome": "failed",
+      "failed_on": "2026-08-31"
+     },
+     {
+      "serial_number": "ZHZ3T5G3",
+      "outcome": "failed",
+      "failed_on": "2026-08-22"
+     },
+     {
+      "serial_number": "ZL0051HX",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ632ME",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZL0051AR",
+      "outcome": "failed",
+      "failed_on": "2026-05-12"
+     },
+     {
+      "serial_number": "ZHZ3SZ6B",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZL0051DE",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3P4ET",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZL005CK1",
+      "outcome": "failed",
+      "failed_on": "2026-05-05"
+     },
+     {
+      "serial_number": "ZL005D7N",
+      "outcome": "failed",
+      "failed_on": "2026-07-29"
+     },
+     {
+      "serial_number": "ZHZ3R0VY",
+      "outcome": "failed",
+      "failed_on": "2026-04-16"
+     },
+     {
+      "serial_number": "ZL005CTV",
+      "outcome": "failed",
+      "failed_on": "2026-09-23"
+     },
+     {
+      "serial_number": "ZHZ50G58",
+      "outcome": "failed",
+      "failed_on": "2026-05-27"
+     },
+     {
+      "serial_number": "ZL005K08",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ661FK",
+      "outcome": "failed",
+      "failed_on": "2026-09-12"
+     },
+     {
+      "serial_number": "ZL00539T",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ4WBXS",
+      "outcome": "failed",
+      "failed_on": "2026-04-08"
+     },
+     {
+      "serial_number": "ZL0056B0",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ669N3",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ4WNPE",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ4R0QR",
+      "outcome": "failed",
+      "failed_on": "2026-07-25"
+     },
+     {
+      "serial_number": "ZHZ6579S",
+      "outcome": "failed",
+      "failed_on": "2026-08-13"
+     },
+     {
+      "serial_number": "ZHZ666QR",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ42SZ7",
+      "outcome": "left without a failure",
+      "failed_on": null
+     }
+    ],
+    "missing_days": []
+   }
+  }
+ },
+ {
+  "folder": "backtest/2026-06-30",
+  "kind": "BACKTEST",
+  "statement": "Made after the outcomes were known. The publishing date is simulated.",
+  "data_cutoff": "2026-06-30",
+  "simulated_publishing_date": "2026-09-25",
+  "windows": {
+   "90": {
+    "closes": "2026-09-28",
+    "status": "SCORED",
+    "pr_auc": 0.3654765888610188,
+    "hits_at_k": 45.0,
+    "censored_at_k": 2.0,
+    "precision_at_k": 0.45,
+    "precision_at_k_without_censored": 0.45918367346938777,
+    "lift_at_k": 57.381249999999994,
+    "recall_at_k": 0.3125,
+    "brier": 0.0061402508772666654,
+    "pr_auc_censored_as_0": 0.36277517536558035,
+    "brier_censored_as_0": 0.006106827311133838,
+    "mean_probability": 0.007458397744254438,
+    "precision_at_k_95": [
+     0.35,
+     0.5452499999999998
+    ],
+    "drives": 18362,
+    "failures": 144,
+    "censored": 152,
+    "lists": {
+     "model": {
+      "listed": 100,
+      "hits": 45,
+      "misses": 53,
+      "left_without_a_failure": 2
+     },
+     "warning rule": {
+      "listed": 100,
+      "hits": 33,
+      "misses": 65,
+      "left_without_a_failure": 2
+     },
+     "30-day change in SMART 187": {
+      "listed": 100,
+      "hits": 45,
+      "misses": 53,
+      "left_without_a_failure": 2
+     }
+    },
+    "after_publishing": {
+     "drives": 18001,
+     "failures": 1,
+     "lists": {
+      "model": {
+       "listed": 53,
+       "hits": 1,
+       "misses": 52,
+       "left_without_a_failure": 0
+      },
+      "warning rule": {
+       "listed": 64,
+       "hits": 1,
+       "misses": 63,
+       "left_without_a_failure": 0
+      },
+      "30-day change in SMART 187": {
+       "listed": 53,
+       "hits": 1,
+       "misses": 52,
+       "left_without_a_failure": 0
+      }
+     }
+    },
+    "outcomes": [
+     {
+      "serial_number": "ZHZ3TDAB",
+      "outcome": "failed",
+      "failed_on": "2026-09-26"
+     },
+     {
+      "serial_number": "ZHZ46Q12",
+      "outcome": "failed",
+      "failed_on": "2026-09-23"
+     },
+     {
+      "serial_number": "ZL0050XA",
+      "outcome": "failed",
+      "failed_on": "2026-08-13"
+     },
+     {
+      "serial_number": "ZHZ42XAP",
+      "outcome": "failed",
+      "failed_on": "2026-07-08"
+     },
+     {
+      "serial_number": "ZHZ4R0QR",
+      "outcome": "failed",
+      "failed_on": "2026-07-25"
+     },
+     {
+      "serial_number": "ZHZ3PTHW",
+      "outcome": "failed",
+      "failed_on": "2026-09-07"
+     },
+     {
+      "serial_number": "ZL005BMH",
+      "outcome": "failed",
+      "failed_on": "2026-07-13"
+     },
+     {
+      "serial_number": "ZHZ4W2SR",
+      "outcome": "failed",
+      "failed_on": "2026-09-25"
+     },
+     {
+      "serial_number": "ZL00526Q",
+      "outcome": "failed",
+      "failed_on": "2026-08-07"
+     },
+     {
+      "serial_number": "ZHZ62M63",
+      "outcome": "failed",
+      "failed_on": "2026-07-03"
+     },
+     {
+      "serial_number": "ZHZ3DZAB",
+      "outcome": "failed",
+      "failed_on": "2026-07-24"
+     },
+     {
+      "serial_number": "ZHZ4TYM1",
+      "outcome": "failed",
+      "failed_on": "2026-07-16"
+     },
+     {
+      "serial_number": "ZHZ63HA6",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ4Q6VF",
+      "outcome": "failed",
+      "failed_on": "2026-07-11"
+     },
+     {
+      "serial_number": "ZHZ6B2ZP",
+      "outcome": "failed",
+      "failed_on": "2026-07-05"
+     },
+     {
+      "serial_number": "ZHZ65CH2",
+      "outcome": "failed",
+      "failed_on": "2026-07-24"
+     },
+     {
+      "serial_number": "ZL0055ZG",
+      "outcome": "failed",
+      "failed_on": "2026-07-03"
+     },
+     {
+      "serial_number": "ZHZ50R2N",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZL005Q7Z",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3QZT9",
+      "outcome": "failed",
+      "failed_on": "2026-08-29"
+     },
+     {
+      "serial_number": "ZHZ3MT7H",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ62KM2",
+      "outcome": "failed",
+      "failed_on": "2026-07-08"
+     },
+     {
+      "serial_number": "ZHZ615KR",
+      "outcome": "failed",
+      "failed_on": "2026-07-16"
+     },
+     {
+      "serial_number": "ZHZ50RC2",
+      "outcome": "failed",
+      "failed_on": "2026-08-08"
+     },
+     {
+      "serial_number": "ZL0051FS",
+      "outcome": "failed",
+      "failed_on": "2026-07-22"
+     },
+     {
+      "serial_number": "ZHZ4XC02",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZL005DCM",
+      "outcome": "failed",
+      "failed_on": "2026-07-12"
+     },
+     {
+      "serial_number": "ZHZ3NPB2",
+      "outcome": "failed",
+      "failed_on": "2026-07-15"
+     },
+     {
+      "serial_number": "ZHZ3NT1M",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3QD97",
+      "outcome": "failed",
+      "failed_on": "2026-08-11"
+     },
+     {
+      "serial_number": "ZHZ3R4LZ",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ4X8MP",
+      "outcome": "failed",
+      "failed_on": "2026-07-08"
+     },
+     {
+      "serial_number": "ZHZ65BY0",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ4PL4K",
+      "outcome": "failed",
+      "failed_on": "2026-08-28"
+     },
+     {
+      "serial_number": "ZHZ3T6NM",
+      "outcome": "failed",
+      "failed_on": "2026-08-06"
+     },
+     {
+      "serial_number": "ZHZ4VRAA",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3QFZ4",
+      "outcome": "failed",
+      "failed_on": "2026-08-11"
+     },
+     {
+      "serial_number": "ZHZ4WKKT",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ50MA3",
+      "outcome": "failed",
+      "failed_on": "2026-07-24"
+     },
+     {
+      "serial_number": "ZL0052M9",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ5V81W",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ4BPS3",
+      "outcome": "failed",
+      "failed_on": "2026-07-28"
+     },
+     {
+      "serial_number": "ZHZ63RYE",
+      "outcome": "failed",
+      "failed_on": "2026-09-14"
+     },
+     {
+      "serial_number": "ZHZ64K0A",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ43ZFR",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZL0051YF",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ50GAM",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ6E2YD",
+      "outcome": "failed",
+      "failed_on": "2026-09-20"
+     },
+     {
+      "serial_number": "ZHZ4XGS6",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ6E3L1",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3VFZE",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ4VTX6",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZL0051DE",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ60Q73",
+      "outcome": "failed",
+      "failed_on": "2026-07-02"
+     },
+     {
+      "serial_number": "ZHZ4S9RA",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ62PFC",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3PWMA",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3T5G3",
+      "outcome": "failed",
+      "failed_on": "2026-08-22"
+     },
+     {
+      "serial_number": "ZL005BFR",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ5ZTXP",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ65BJQ",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3XQH6",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZL0051Z0",
+      "outcome": "failed",
+      "failed_on": "2026-07-24"
+     },
+     {
+      "serial_number": "ZHZ19TGW",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ65CEA",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ40AWW",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ4ZJH7",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ4PTLG",
+      "outcome": "failed",
+      "failed_on": "2026-08-08"
+     },
+     {
+      "serial_number": "ZHZ50LWL",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ6D3ME",
+      "outcome": "failed",
+      "failed_on": "2026-08-11"
+     },
+     {
+      "serial_number": "ZHZ65D0M",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ62PZQ",
+      "outcome": "failed",
+      "failed_on": "2026-08-01"
+     },
+     {
+      "serial_number": "ZHZ631AH",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ4X2YX",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ42SZ7",
+      "outcome": "left without a failure",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ50M2H",
+      "outcome": "failed",
+      "failed_on": "2026-07-16"
+     },
+     {
+      "serial_number": "ZL005624",
+      "outcome": "failed",
+      "failed_on": "2026-07-25"
+     },
+     {
+      "serial_number": "ZL005BM2",
+      "outcome": "failed",
+      "failed_on": "2026-08-10"
+     },
+     {
+      "serial_number": "ZHZ669TK",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZL0056B0",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ0R5XZ",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3BS8G",
+      "outcome": "left without a failure",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ4VFLT",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3P4ET",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ4XS47",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ4XGPA",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZL0051FA",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ4VRW1",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZL005D7N",
+      "outcome": "failed",
+      "failed_on": "2026-07-29"
+     },
+     {
+      "serial_number": "ZHZ4VJ33",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3W29G",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZL005D6G",
+      "outcome": "failed",
+      "failed_on": "2026-07-13"
+     },
+     {
+      "serial_number": "ZL005DGQ",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ621N6",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ6BK4W",
+      "outcome": "failed",
+      "failed_on": "2026-09-02"
+     },
+     {
+      "serial_number": "ZJ0015S1",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3QCQ1",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZL0052ZZ",
+      "outcome": "failed",
+      "failed_on": "2026-08-28"
+     },
+     {
+      "serial_number": "ZL005BA3",
+      "outcome": "survived",
+      "failed_on": null
+     },
+     {
+      "serial_number": "ZHZ3QCK4",
+      "outcome": "survived",
+      "failed_on": null
+     }
+    ],
+    "missing_days": []
+   },
+   "182": {
+    "closes": "2026-12-29",
+    "status": "PENDING"
+   }
+  }
+ }
+]

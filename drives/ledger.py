@@ -29,17 +29,26 @@ ROOT = Path(__file__).parents[1]
 FORECASTS = ROOT / "forecasts"
 SCORES = ROOT / "results" / "ledger.json"
 WINDOWS = (90, 182)
+RULE = ROOT / "docs" / "PREREGISTRATION.md"
+MAX_MISSING = 3  # daily files a window may lack and still be scored
+STATEMENTS = {"LIVE": "Published before the results were released.",
+              "BACKTEST": "Made after the outcomes were known. The publishing date is simulated."}
+PUBLISHED = {"LIVE": "published", "BACKTEST": "simulated_publishing_date"}
 BACKTEST_DELAY = 87  # days from data cutoff to publishing, as for the first live forecast
-NAMES = {1: "read error rate", 5: "reallocated sectors", 7: "seek error rate", 9: "power-on hours",
-         10: "spin retries", 12: "power cycles", 187: "reported uncorrectable errors",
-         188: "command timeouts", 192: "power-off retracts", 193: "load cycles",
-         194: "temperature", 197: "pending sectors", 198: "offline uncorrectable sectors",
-         199: "interface CRC errors", 240: "head flying hours", 241: "total written",
-         242: "total read"}
+NAMES = {1: "read error score (lower is worse)", 5: "reallocated sectors",
+         7: "seek error score (lower is worse)", 9: "power-on hours", 10: "spin retries",
+         12: "power cycles", 187: "reported uncorrectable errors", 188: "command timeouts",
+         192: "power-off retracts", 193: "load cycles", 194: "temperature", 197: "pending sectors",
+         198: "offline uncorrectable sectors", 199: "interface CRC errors",
+         240: "head flying hours", 241: "total written", 242: "total read"}
 
 
 def sha256(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def kind_of(folder):
+    return "BACKTEST" if folder.parent.name == "backtest" else "LIVE"
 
 
 def describe(feature):
@@ -54,9 +63,11 @@ def train(cutoff, window):
     days = training_days(cutoff - timedelta(window), FIRST_DATA)
     table = rows(days, window, outcomes(cutoff))
     table = table[table["label"].notna()]
+    failed = table.index[table["label"] == 1]
     model = candidates()[name].fit(table[FEATURES], table["label"]).model
     return model, {"model": name, "training_dates": [str(days[0]), str(days[-1])],
-                   "training_rows": len(table), "training_failures": int(table["label"].sum())}
+                   "training_rows": len(table), "training_failure_rows": len(failed),
+                   "training_failed_drives": failed.nunique()}
 
 
 def signals(model, x, count=3):
@@ -96,7 +107,11 @@ def make(cutoff, published, folder):
             "top_k": [{"rank": rank, "serial_number": s, "probability": float(top[s]),
                        "signals": why[s]} for rank, s in enumerate(top.index, 1)]}
     table.to_csv(folder / "all_drives.csv")
-    forecast = {"drive_model": MODEL, "data_cutoff": str(cutoff), "published": str(published),
+    kind = kind_of(folder)
+    forecast = {"kind": kind, "statement": STATEMENTS[kind], "drive_model": MODEL,
+                "data_cutoff": str(cutoff), PUBLISHED[kind]: str(published),
+                "scoring_rule": {"file": str(RULE.relative_to(ROOT)), "section": "C",
+                                 "sha256": sha256(RULE)},
                 "drives": len(x), "k": K, "all_drives_sha256": sha256(folder / "all_drives.csv"),
                 "windows": windows, "baselines": baseline_lists(x)}
     path = folder / "forecast.json"
@@ -105,13 +120,16 @@ def make(cutoff, published, folder):
 
 
 def write_sums(folder):
-    lines = [f"{sha256(f)}  {f.name}\n" for f in sorted(folder.glob("*.*"))]
+    lines = [f"{sha256(f)}  {f.name}\n" for f in sorted(folder.iterdir())]
     (folder / "SHA256SUMS").write_text("".join(lines))
 
 
 def verify(folder):
-    for line in (folder / "SHA256SUMS").read_text().splitlines():
-        digest, name = line.split()
+    lines = (folder / "SHA256SUMS").read_text().splitlines()
+    sums = {name: digest for digest, name in map(str.split, lines)}
+    if not sums or {"SHA256SUMS", *sums} != {f.name for f in folder.iterdir()}:
+        raise ValueError(f"SHA256SUMS does not list every file in {folder}")
+    for name, digest in sums.items():
         if sha256(folder / name) != digest:
             raise ValueError(f"{folder / name} was changed after it was published")
 
@@ -125,7 +143,7 @@ def list_result(serials, label):
 def score_window(forecast, table, window, known):
     """The rule in section C of docs/PREREGISTRATION.md."""
     cutoff = date.fromisoformat(forecast["data_cutoff"])
-    published = pd.Timestamp(forecast["published"])
+    published = pd.Timestamp(forecast[PUBLISHED[forecast["kind"]]])
     info = forecast["windows"][str(window)]
     lists = {"model": [d["serial_number"] for d in info["top_k"]], **forecast["baselines"]}
     y = labels(table.index, cutoff, window, known)
@@ -148,25 +166,52 @@ def score_window(forecast, table, window, known):
                          for s in lists["model"]]}
 
 
+def attempt(work, *args):
+    """One forecast that cannot be scored must not hide the others."""
+    try:
+        return work(*args)
+    except Exception as error:  # noqa: BLE001
+        return {"status": "ERROR", "error": f"{type(error).__name__}: {error}"}
+
+
+def score_closed(forecast, table, window, closes):
+    """Reads nothing after the closing day, so the result never depends on when this is run."""
+    cutoff = date.fromisoformat(forecast["data_cutoff"])
+    days = [cutoff + timedelta(d) for d in range(1, window + 1)]
+    missing = [str(d) for d in days if not (DATA / f"{d}.parquet").exists()]
+    if len(missing) > MAX_MISSING:
+        raise ValueError(f"{len(missing)} daily files are missing from the window")
+    known = outcomes(closes, missing=len(missing))
+    return score_window(forecast, table, window, known) | {"missing_days": missing}
+
+
 def score(folder):
     verify(folder)
     forecast = json.loads((folder / "forecast.json").read_text())
+    kind = forecast["kind"]
+    if kind != kind_of(folder):
+        raise ValueError(f"a {kind} forecast is in the wrong folder: {folder}")
     table = pd.read_csv(folder / "all_drives.csv", index_col="serial_number")
-    newest = max(date.fromisoformat(p.stem) for p in DATA.glob("*.parquet"))
+    # Data arrives in whole quarters, so a closing day absent from one we have is missing, not late.
+    newest = pd.Period(max(p.stem for p in DATA.glob("*.parquet")), "Q")
     result = {}
-    for window in map(int, forecast["windows"]):
-        closes = date.fromisoformat(forecast["windows"][str(window)]["closes"])
-        result[str(window)] = {"closes": str(closes)} | (
-            score_window(forecast, table, window, outcomes(closes)) if closes <= newest
-            else {"status": "PENDING"})
-    return {"kind": "BACKTEST" if folder.parent.name == "backtest" else "LIVE",
-            "data_cutoff": forecast["data_cutoff"], "published": forecast["published"],
-            "windows": result}
+    for window, info in forecast["windows"].items():
+        closes = date.fromisoformat(info["closes"])
+        result[window] = {"closes": str(closes)} | (
+            {"status": "PENDING"} if pd.Period(closes, "Q") > newest
+            else attempt(score_closed, forecast, table, int(window), closes))
+    same = ("kind", "statement", "data_cutoff", PUBLISHED[kind])
+    return {key: forecast[key] for key in same} | {"windows": result}
 
 
 def score_all():
     folders = sorted(p.parent for p in FORECASTS.glob("**/forecast.json"))
-    SCORES.write_text(json.dumps([score(f) for f in folders], indent=1) + "\n")
+    results = [{"folder": str(f.relative_to(FORECASTS))} | attempt(score, f) for f in folders]
+    SCORES.write_text(json.dumps(results, indent=1) + "\n")
+    errors = [f"{r['folder']}: {part['error']}" for r in results
+              for part in (r, *r.get("windows", {}).values()) if part.get("status") == "ERROR"]
+    if errors:
+        raise SystemExit("\n".join(errors))
 
 
 if __name__ == "__main__":
