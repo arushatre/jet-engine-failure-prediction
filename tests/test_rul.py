@@ -3,9 +3,11 @@ import numpy as np
 import pandas as pd
 import pytest
 
+import run
 from rul.data import COLUMNS, SENSORS, add_rul
 from rul.features import build_features, informative_sensors
-from rul.metrics import alert_report, choose_cutoff, nasa_score, regression_report
+from rul.metrics import (alert_report, choose_cutoff, nasa_score, recall_interval,
+                         regression_report, rmse)
 from rul.models import (CUTS_PER_ENGINE, FOLDS, MIN_HISTORY, Config, engine_folds,
                         fit_predict, out_of_fold, random_cuts)
 
@@ -105,3 +107,24 @@ def test_cutoff_is_the_lowest_reaching_90_percent_up_to_45(tenth, ninth, cutoff)
     predicted = pd.Series([10.0] * 8 + [ninth, tenth, 0.0])
     true = pd.Series([15] * 10 + [100])
     assert choose_cutoff(true, predicted) == cutoff
+
+
+def test_recall_interval_resamples_whole_engines():
+    units = pd.Series([1, 1, 2, 2, 2])
+    true = pd.Series([5, 6, 5, 6, 90])
+    caught_only_engine_1 = pd.Series([10, 10, 50, 50, 10])
+    assert recall_interval(units, true, caught_only_engine_1, 30) == [0, 1]
+    assert recall_interval(units, true, pd.Series([10] * 5), 30) == [1, 1]
+
+
+def test_scoring_uses_the_last_row_of_each_test_engine(engines, monkeypatch, tmp_path):
+    truth = pd.Series([10, 40, 20], index=pd.RangeIndex(1, 4, name="unit"))
+    test = engines[engines["unit"] <= 3]
+    test = test[test["RUL"] >= test["unit"].map(truth)].drop(columns="RUL")
+    monkeypatch.setattr(run, "load_test", lambda: (test, truth))
+    monkeypatch.setattr(run, "RESULTS", tmp_path)
+    report = run.score_test(engines, cutoff=30)
+    last_rows = [test[test["unit"] == unit].index[-1] for unit in (1, 2, 3)]
+    predicted = fit_predict("linear", engines, test, run.FINAL)[last_rows]
+    assert report["models"]["linear"]["rmse_raw"] == pytest.approx(rmse(truth, predicted))
+    assert report["at_risk_engines"] == 2

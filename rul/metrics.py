@@ -44,7 +44,7 @@ def choose_cutoff(true, predicted):
 
 
 def recall_interval(units, true, predicted, cutoff, seed=0):
-    """95% bootstrap interval for recall, resampling whole engines."""
+    """95% bootstrap interval for recall, resampling engines and weighting them equally."""
     at_risk = true < AT_RISK
     per_engine = (predicted[at_risk] < cutoff).groupby(units[at_risk]).mean().to_numpy()
     samples = np.random.default_rng(seed).choice(per_engine, (10_000, len(per_engine)))

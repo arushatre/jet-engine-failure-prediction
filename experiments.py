@@ -9,8 +9,9 @@ from dataclasses import replace
 import numpy as np
 
 from rul.data import fetch, load_train
-from rul.metrics import AT_RISK, RUL_CAP, rmse
-from rul.models import FOLDS, Config, engine_folds, out_of_fold, random_cuts
+from rul.metrics import AT_RISK
+from rul.models import (FOLDS, Config, capped_rmse_by_fold, engine_folds, out_of_fold,
+                        random_cuts)
 
 ROUNDS = [
     ("30-cycle window", {"window": 30}),
@@ -25,10 +26,8 @@ ROUNDS = [
 
 def fold_errors(df, folds, cuts, config):
     predicted = out_of_fold("lightgbm", df, folds, config)
-    true = df["RUL"].clip(upper=RUL_CAP)
-    at_cuts, near_failure = df.index.isin(cuts), df["RUL"] < AT_RISK
-    return np.array([[rmse(true[rows & (folds == k)], predicted[rows & (folds == k)])
-                      for k in range(FOLDS)] for rows in (at_cuts, near_failure)])
+    return np.array([capped_rmse_by_fold(df["RUL"], predicted, folds, rows)
+                     for rows in (df.index.isin(cuts), df["RUL"] < AT_RISK)])
 
 
 def main():

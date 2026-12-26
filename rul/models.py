@@ -11,7 +11,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 from rul.features import build_features, informative_sensors
-from rul.metrics import RUL_CAP
+from rul.metrics import RUL_CAP, rmse
 
 SEED = 42
 FOLDS = 5
@@ -62,6 +62,12 @@ def engine_folds(df):
 def out_of_fold(name, df, folds, config):
     return pd.concat([fit_predict(name, df[folds != k], df[folds == k], config)
                       for k in range(FOLDS)]).loc[df.index]
+
+
+def capped_rmse_by_fold(true, predicted, folds, rows):
+    capped = true.clip(upper=RUL_CAP)
+    return [rmse(capped[rows & (folds == k)], predicted[rows & (folds == k)])
+            for k in range(FOLDS)]
 
 
 def random_cuts(df):
