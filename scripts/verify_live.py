@@ -4,6 +4,7 @@ Exits non-zero on any failure. `--light` is for the daily check, when this check
 the site: it skips comparing the site's files with the local ones, and replays the site's own demo.
 """
 import hashlib
+import http.client
 import json
 import subprocess
 import sys
@@ -25,8 +26,8 @@ def fetch(url, body=None):
             return response.status, response.read(), response.headers
     except urllib.error.HTTPError as error:
         return error.code, error.read(), error.headers
-    except OSError as error:  # down, refused or timed out
-        return 0, str(error).encode(), {}
+    except (OSError, http.client.HTTPException) as error:  # down, refused, timed out or cut off
+        return 0, repr(error).encode(), {}
 
 
 def described(reply):

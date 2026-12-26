@@ -1,5 +1,6 @@
 """A feed file link is tried again before the live check fails it."""
 import hashlib
+import http.client
 
 from scripts import verify_live
 
@@ -24,3 +25,11 @@ def test_a_wrong_file_is_still_wrong_after_every_try(monkeypatch):
     wrong = 200, b"changed", {}
     reply, waits = run(monkeypatch, [wrong] * 4)
     assert reply == wrong and waits == [10, 30, 60]
+
+
+def test_a_reply_cut_off_midway_is_a_failure_and_not_a_crash(monkeypatch):
+    def cut_off(*args, **kwargs):
+        raise http.client.IncompleteRead(b"half")
+
+    monkeypatch.setattr(verify_live.urllib.request, "urlopen", cut_off)
+    assert verify_live.fetch("https://example.com")[0] == 0
