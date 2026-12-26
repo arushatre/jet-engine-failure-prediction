@@ -12,14 +12,17 @@ from rul.metrics import (
     alert_report,
     choose_cutoff,
     engine_intervals,
+    range_margin,
     range_report,
     recall_by_rul,
     recall_interval,
     regression_report,
     rmse,
+    widen,
 )
 from rul.models import (
     FINAL,
+    FOLDS,
     QUANTILES,
     capped_rmse_by_fold,
     engine_folds,
@@ -68,7 +71,17 @@ def validate(train):
     report["recall_by_rul"] = recall_by_rul(true, predicted, chosen)
     low, high, warning = (predictions["lightgbm_low"], predictions["lightgbm_high"],
                           early_warning(predictions))
-    report["range"] = range_report(true[at_cuts], low[at_cuts], high[at_cuts])
+    by_fold = []
+    for k in range(FOLDS):  # the margin for each fold comes from the other folds
+        fit, held_out = at_cuts & (folds != k), at_cuts & (folds == k)
+        margin = range_margin(true[fit], low[fit], high[fit])
+        by_fold.append(range_report(true[held_out], *widen(low[held_out], high[held_out], margin)))
+    report["range"] = {
+        "before_margin": range_report(true[at_cuts], low[at_cuts], high[at_cuts]),
+        "coverage_by_fold": [fold["coverage"] for fold in by_fold],
+        "coverage": float(np.mean([fold["coverage"] for fold in by_fold])),
+        "mean_width": float(np.mean([fold["mean_width"] for fold in by_fold])),
+        "margin": range_margin(true[at_cuts], low[at_cuts], high[at_cuts])}
     report["early_warning"] = {
         "recall_every_at_risk_cycle": float((warning[at_risk] < chosen).mean()),
         "recall_by_rul": recall_by_rul(true, warning, chosen),
@@ -76,7 +89,7 @@ def validate(train):
     return report
 
 
-def score_test(train, cutoff):
+def score_test(train, cutoff, margin):
     test, true = load_test()
     last_rows = test.groupby("unit")["cycle"].idxmax()
     predictions = {name: fit_predict(name, train, test, FINAL).loc[last_rows].set_axis(true.index)
@@ -87,8 +100,8 @@ def score_test(train, cutoff):
             "at_risk_engines": int((true < AT_RISK).sum()),
             "alerts": [alert_report(true, final, c) for c in sorted({AT_RISK, cutoff})],
             "intervals_95": engine_intervals(true, final, cutoff),
-            "range": range_report(true, predictions["lightgbm_low"],
-                                  predictions["lightgbm_high"]),
+            "range": range_report(true, *widen(predictions["lightgbm_low"],
+                                               predictions["lightgbm_high"], margin)),
             "early_warning": alert_report(true, early_warning(predictions), cutoff)}
 
 
@@ -109,7 +122,8 @@ def main():
     validation = validate(train)
     save("validation.json", validation)
     if args.test:
-        save("test.json", score_test(train, validation["chosen_cutoff"]))
+        save("test.json", score_test(train, validation["chosen_cutoff"],
+                                     validation["range"]["margin"]))
 
 
 if __name__ == "__main__":

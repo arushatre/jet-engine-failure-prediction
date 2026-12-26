@@ -5,6 +5,7 @@ RUL_CAP = 125
 AT_RISK = 30
 MAX_CUTOFF = 45
 TARGET_RECALL = 0.90
+RANGE_COVERAGE = 0.80
 
 
 def rmse(true, predicted):
@@ -56,6 +57,16 @@ def recall_by_rul(true, predicted, cutoff, width=5):
     return {f"{low}-{low + width - 1}":
             float((predicted[(true >= low) & (true < low + width)] < cutoff).mean())
             for low in range(0, AT_RISK, width)}
+
+
+def range_margin(true, low, high):
+    """Conformal margin: how far to widen both ends so that 80% of these rows are covered."""
+    capped = true.clip(upper=RUL_CAP)
+    return float(np.quantile(np.maximum(low - capped, capped - high), RANGE_COVERAGE))
+
+
+def widen(low, high, margin):
+    return (low - margin).clip(0, RUL_CAP), (high + margin).clip(0, RUL_CAP)
 
 
 def range_report(true, low, high):

@@ -36,6 +36,24 @@
       "rmse_capped_every_cycle": 18.28632543548266,
       "rmse_near_failure": 15.068531115777049
     },
+    "random_forest": {
+      "rmse_capped_by_fold": [
+        12.878645029438351,
+        15.756243569054282,
+        15.978635359220698,
+        13.639004398057061,
+        13.252686944915116
+      ],
+      "rmse_capped_fold_mean": 14.3010430601371,
+      "rmse_capped_fold_sd": 1.4570935398289602,
+      "random_cuts": {
+        "rmse_capped": 14.360303961788015,
+        "rmse_raw": 32.6191562072786,
+        "nasa_score": 8166384.639390392
+      },
+      "rmse_capped_every_cycle": 12.887623124448222,
+      "rmse_near_failure": 5.124712792374314
+    },
     "lightgbm": {
       "rmse_capped_by_fold": [
         12.377038903631627,
@@ -74,5 +92,37 @@
       }
     }
   ],
-  "chosen_cutoff": 30
+  "chosen_cutoff": 30,
+  "recall_by_rul": {
+    "0-4": 1.0,
+    "5-9": 1.0,
+    "10-14": 1.0,
+    "15-19": 0.996,
+    "20-24": 0.892,
+    "25-29": 0.624
+  },
+  "range": {
+    "coverage": 0.623,
+    "mean_width": 25.506224983269604
+  },
+  "early_warning": {
+    "recall_every_at_risk_cycle": 0.982,
+    "recall_by_rul": {
+      "0-4": 1.0,
+      "5-9": 1.0,
+      "10-14": 1.0,
+      "15-19": 1.0,
+      "20-24": 0.992,
+      "25-29": 0.9
+    },
+    "random_cuts": {
+      "cutoff": 30,
+      "caught": 339,
+      "missed": 8,
+      "false_alarms": 52,
+      "precision": 0.8670076726342711,
+      "recall": 0.9769452449567724,
+      "lowest_rul_missed": 24
+    }
+  }
 }

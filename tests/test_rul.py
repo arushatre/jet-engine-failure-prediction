@@ -14,11 +14,13 @@ from rul.metrics import (
     choose_cutoff,
     engine_intervals,
     nasa_score,
+    range_margin,
     range_report,
     recall_by_rul,
     recall_interval,
     regression_report,
     rmse,
+    widen,
 )
 from rul.models import (
     CUTS_PER_ENGINE,
@@ -144,7 +146,7 @@ def test_scoring_uses_the_last_row_of_each_test_engine(engines, monkeypatch, tmp
     test = test[test["RUL"] >= test["unit"].map(truth)].drop(columns="RUL")
     monkeypatch.setattr(run, "load_test", lambda: (test, truth))
     monkeypatch.setattr(run, "RESULTS", tmp_path)
-    report = run.score_test(engines, cutoff=30)
+    report = run.score_test(engines, cutoff=30, margin=0)
     last_rows = [test[test["unit"] == unit].index[-1] for unit in (1, 2, 3)]
     predicted = fit_predict("linear", engines, test, run.FINAL)[last_rows]
     assert report["models"]["linear"]["rmse_raw"] == pytest.approx(rmse(truth, predicted))
@@ -191,3 +193,10 @@ def test_engine_intervals_bracket_the_estimate():
     true = pd.Series([10, 20, 100, 200])
     assert engine_intervals(true, pd.Series([13, 23, 103, 122]), 30) == {
         "rmse_capped": pytest.approx([3, 3]), "recall": [1, 1]}
+
+
+def test_margin_widens_the_range_to_cover_80_percent():
+    true = pd.Series([10, 20, 30, 40, 50, 60])
+    low, high = true + pd.Series([1, 2, 3, 4, 5, 6]), true + 10
+    assert range_margin(true, low, high) == 5
+    assert range_report(true, *widen(low, high, 5))["coverage"] == pytest.approx(5 / 6)

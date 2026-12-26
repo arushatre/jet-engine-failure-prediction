@@ -46,3 +46,8 @@ secondary results. The headline model, its features, folds and cutoff do not cha
 - Early warning: alert when the 10th percentile or the point estimate is below 30. It is kept
   as a second tier only if, in validation, recall over at-risk cycles is at least 95% and
   precision at the random cuts is at least 75%. It is scored on the test set only if kept.
+
+**Amendment after validation, before the test set was scored again.** The early warning passed
+(recall 98.2%, precision 86.7%) and is kept unchanged. The raw range covered only 62%, so both
+ends are widened by one conformal margin, taken from the out-of-fold random cuts. In validation
+each fold uses a margin from the other four folds.
