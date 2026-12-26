@@ -212,8 +212,9 @@ when things became public. They cannot show that nobody looked at a result earli
 - Recall is weakest near the alert line: in validation, 62% for engines with 25 to 29 cycles left.
 - The model cannot tell healthy engines apart beyond 125 cycles.
 - The API refuses a sensor whose every reading is outside wide physical limits (`LIMITS` in
-  [api/index.py](api/index.py)), which catches Celsius, Fahrenheit, Kelvin, bar and kPa. A zero, or
-  the same value 8 or more times, goes to the trust check as a broken sensor instead.
+  [api/index.py](api/index.py)), which catches Celsius, Fahrenheit, Kelvin, bar and kPa. A sensor
+  with one believable reading, a zero, or one value repeated through the last 8 readings goes to the
+  trust check as a broken sensor instead.
 - Those limits cannot catch s20 or s21 in kg/s, or gauge instead of absolute pressure. With under 20
   cycles, those, a sensor reading zero, or a unit that changes partway can still get a number with
   only a "short history" CAUTION.

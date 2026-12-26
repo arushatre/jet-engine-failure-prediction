@@ -36,7 +36,9 @@ def archive():
         raise ValueError("CMAPSSData.zip does not match the expected checksum")
     if not path.exists():
         RAW.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(raw)
+        partial = path.with_suffix(".partial")  # an interrupted write must not look finished
+        partial.write_bytes(raw)
+        partial.replace(path)
     return raw
 
 

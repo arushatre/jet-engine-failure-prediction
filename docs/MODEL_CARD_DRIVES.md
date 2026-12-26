@@ -135,7 +135,8 @@ Chosen model intervals: hits 49 to 71, recall 18.1% to 25.7%, PR-AUC 0.261 to 0.
 Lead over the change in SMART 187 alone: -8 to +9 hits, PR-AUC +0.083 to +0.155.
 
 Planned check, with censored drives counted as 0 instead of left out: the chosen model's PR-AUC goes
-from 0.365 to 0.362 at 90 days and from 0.320 to 0.315 at 182 days.
+from 0.365 to 0.362 at 90 days and from 0.320 to 0.315 at 182 days. The Brier score goes from
+0.0061 to 0.0061 at 90 days and from 0.0120 to 0.0119 at 182 days.
 
 ### What the tests show
 
