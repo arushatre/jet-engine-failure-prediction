@@ -7,3 +7,5 @@ models/
 logs/
 resume/
 .DS_Store
+.vercel
+.env*

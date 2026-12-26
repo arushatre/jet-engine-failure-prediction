@@ -1,5 +1,6 @@
 """Tests for the target, leakage, splits, metrics and alerts, on small synthetic engines."""
 import io
+import json
 
 import numpy as np
 import pandas as pd
@@ -146,6 +147,7 @@ def test_scoring_uses_the_last_row_of_each_test_engine(engines, monkeypatch, tmp
     test = test[test["RUL"] >= test["unit"].map(truth)].drop(columns="RUL")
     monkeypatch.setattr(run, "load_test", lambda: (test, truth))
     monkeypatch.setattr(run, "RESULTS", tmp_path)
+    monkeypatch.setattr(run, "SITE", tmp_path)
     report = run.score_test(engines, cutoff=30, margin=0)
     last_rows = [test[test["unit"] == unit].index[-1] for unit in (1, 2, 3)]
     predicted = fit_predict("linear", engines, test, run.FINAL)[last_rows]
@@ -206,3 +208,17 @@ def test_high_end_still_learns_when_many_rows_sit_at_the_cap(engines):
     lives = engines.groupby("unit")["RUL"].transform("max")
     capped = engines.assign(RUL=engines["RUL"].where(engines["RUL"] < lives / 2, 125))
     assert fit_predict("lightgbm_high", capped, capped, CONFIG).min() < 100
+
+
+def test_web_page_data_matches_the_published_results():
+    published = json.loads((run.RESULTS / "test.json").read_text())
+    engines = pd.read_json(run.SITE / "engines.json").set_index("unit")
+    true, page = engines["true"], (run.SITE / "index.html").read_text()
+    assert alert_report(true, engines["predicted"], 30) == published["alerts"][0]
+    assert alert_report(true, engines["warning"], 30) == published["early_warning"]
+    assert range_report(true, engines["low"], engines["high"])["coverage"] == (
+        published["range"]["coverage"])
+    error = published["models"]["lightgbm"]["rmse_capped"]
+    assert rmse(true.clip(upper=125), engines["predicted"]) == pytest.approx(error, abs=0.01)
+    for stat in (f"{error:.1f}", "22 of 25", "25 of 25"):
+        assert f"<b>{stat}" in page.replace("&nbsp;", " ")

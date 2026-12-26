@@ -1,5 +1,7 @@
 # Predicting jet engine failures
 
+**[See the results for all 100 test engines](https://jet-engine-failure-prediction.vercel.app)**
+
 Estimates how many flight cycles a turbofan engine has left, then flags engines close to
 failure. Data: NASA C-MAPSS FD001, which is simulated: 100 engines run to failure for
 training, and 100 test engines that stop at some point before failure.
@@ -106,4 +108,4 @@ NASA's server can be slow or drop connections. If the download still fails, put
 https://data.nasa.gov/docs/legacy/CMAPSSData.zip in `data/raw/`.
 
 `run.py` without `--test` runs validation only. `rul/` holds the data, features, models,
-metrics and plots.
+metrics and plots. `site/` is the web page; `run.py --test` writes its data.

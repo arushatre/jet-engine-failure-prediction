@@ -35,6 +35,7 @@ from rul.plots import plot_predictions, plot_sensors
 MODELS = ["mean", "linear", "random_forest", "lightgbm"]
 ALERT_MODEL = "lightgbm"
 RESULTS = Path(__file__).parent / "results"
+SITE = Path(__file__).parent / "site"
 
 
 def early_warning(predictions):
@@ -96,13 +97,23 @@ def score_test(train, cutoff, margin):
                    for name in [*MODELS, *QUANTILES]}
     final = predictions[ALERT_MODEL]
     plot_predictions(true, final, cutoff, RESULTS / "test_predictions.png")
+    warning = early_warning(predictions)
+    low, high = widen(predictions["lightgbm_low"], predictions["lightgbm_high"], margin)
+    save_engines({"true": true, "predicted": final, "warning": warning, "low": low, "high": high})
     return {"models": {name: regression_report(true, predictions[name]) for name in MODELS},
             "at_risk_engines": int((true < AT_RISK).sum()),
             "alerts": [alert_report(true, final, c) for c in sorted({AT_RISK, cutoff})],
             "intervals_95": engine_intervals(true, final, cutoff),
-            "range": range_report(true, *widen(predictions["lightgbm_low"],
-                                               predictions["lightgbm_high"], margin)),
-            "early_warning": alert_report(true, early_warning(predictions), cutoff)}
+            "range": range_report(true, low, high),
+            "early_warning": alert_report(true, warning, cutoff)}
+
+
+def save_engines(columns):
+    """One row per test engine, for the web page."""
+    rows = [{"unit": int(unit)} | {name: round(float(values[unit]), 2)
+                                   for name, values in columns.items()}
+            for unit in columns["true"].index]
+    (SITE / "engines.json").write_text(json.dumps(rows, separators=(",", ":")) + "\n")
 
 
 def save(name, report):
