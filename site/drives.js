@@ -82,8 +82,12 @@ function publicView(){
     ?`Most of this window had already happened by then: only ${days(after)} of ${num(total)} came after publishing. Only those were still in the future then.`
     :`Part of this window had already happened by then. ${days(after)} of ${num(total)} came after publishing. Only those were still in the future then.`}`;
   const cutoff=utc(live.data_cutoff);
-  $('p-ahead').style.width=(utc(w.closes)-utc(live.published))/(utc(w.closes)-cutoff)*100+'%';
-  $('p-dates').replaceChildren(...[['Data ends',live.data_cutoff],['Published',live.published],['Window closes',w.closes]]
+  const mark=(utc(live.published)-cutoff)/(utc(w.closes)-cutoff)*100;
+  $('p-ahead').style.width=100-mark+'%';
+  // Moved back by the same share of its own width, the label touches the mark and never leaves the bar.
+  $('p-when').textContent=`Published ${date(live.published)}`;
+  $('p-when').style.cssText=`left:${mark}%;transform:translateX(-${mark}%)`;
+  $('p-dates').replaceChildren(...[['Data ends',live.data_cutoff],['Window closes',w.closes]]
     .map(([name,day])=>el('span',{},name,el('br'),date(day))));
   $('p-expect').textContent=`The model expects about ${num(w.expected_failures)} failures among all ${num(live.drives)} drives, about ${num(w.expected_in_top_k)} of them among the ${w.top.length} listed. Expected totals have tended to run low.`;
   const shown=all?w.top:w.top.slice(0,10);

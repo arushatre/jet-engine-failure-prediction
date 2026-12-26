@@ -200,7 +200,7 @@ div.drv>*+*,.drv .box>*+*,.drv .detail>*+*{margin-top:14px}
 .drv p{max-width:60ch}
 .tl{position:relative;height:10px;border-radius:99px;background:var(--rule)}
 .tl i{position:absolute;inset:0 0 0 auto;border-radius:0 99px 99px 0;background:var(--mut)}.tl i::before{content:"";position:absolute;left:-1px;top:-5px;height:20px;border-left:2px solid var(--ink)}
-#p-time .w-ax{margin-top:8px;line-height:1.4}#p-time .w-ax>:nth-child(2){text-align:center}#p-time .w-ax>:last-child{text-align:right}
+#p-when{position:relative;width:max-content;margin-bottom:8px;font-size:12px;line-height:1.4}#p-time .w-ax{margin-top:8px;line-height:1.4}#p-time .w-ax>:last-child{text-align:right}
 #p-state{font-variant-numeric:tabular-nums}
 .dtab td,.dtab th{vertical-align:top;text-align:left;padding-left:12px}
 .dtab tr>*:first-child{padding-left:0;width:3em}
@@ -347,7 +347,7 @@ html{scroll-padding-top:56px}
 <p id="p-lead"></p>
 <div class="ctl spans" role="group" aria-labelledby="p-span"><span id="p-span">Window</span></div>
 <p id="p-state" aria-live="polite"></p>
-<div id="p-time" aria-hidden="true"><div class="tl"><i id="p-ahead"></i></div><p class="w-ax" id="p-dates"></p></div>
+<div id="p-time" aria-hidden="true"><p id="p-when"></p><div class="tl"><i id="p-ahead"></i></div><p class="w-ax" id="p-dates"></p></div>
 <p id="p-claim"></p>
 <p class="note" id="p-expect"></p>
 <div class="tab"><table class="dtab" id="p-table">
