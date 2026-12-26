@@ -1,7 +1,7 @@
 # Failcast
 
 It predicts which machines will die, publishes its guesses before the results are out, and tells
-you when not to trust it.
+you when not to trust it. (The trust check covers the engines, not the drives.)
 
 **Live demo: https://jet-engine-failure-prediction.vercel.app**
 
@@ -81,6 +81,8 @@ curl -s https://jet-engine-failure-prediction.vercel.app/api/predict -H 'Content
 Features, model and alert rule were frozen before the test set was scored. Public history cannot prove
 it: the repo was [first pushed after the results](MODEL_CARD.md#what-the-public-history-shows).
 
+RMSE is the typical miss in flight cycles.
+
 | Model | RMSE, capped at 125 | RMSE, raw | NASA score (lower is better) |
 |---|---|---|---|
 | Mean baseline | 41.94 | 43.07 | 33,629 |
@@ -99,7 +101,7 @@ it: the repo was [first pushed after the results](MODEL_CARD.md#what-the-public-
 | Fault, noticed within 20 cycles | Trust layer | Fixed limits |
 |---|---|---|
 | All unseen single-sensor faults | 84.3% | 49.2% |
-| Sudden offset, +3 SD | 100.0% | 41.2% |
+| Sudden offset, +3 standard deviations | 100.0% | 41.2% |
 | Added noise, 2 SD | 72.9% | 42.9% |
 | Slow drift, +5 SD over 60 cycles | 51.9% | 14.5% |
 | Drift that copies normal wear | 21.7% | 11.0% |
@@ -118,6 +120,9 @@ Where it falls short:
 - **False alarms:** 0.64% of clean cycles, but at least one on 20% of engines.
 
 ### Drives: two locked tests, each opened once
+
+Locked means the settings were fixed before the test was scored. SMART 187 is the drive's own count of
+read errors it could not fix. PR-AUC scores the ranking of the whole fleet, and higher is better.
 
 Hits are real failures among the 100 highest ranked drives.
 
@@ -199,7 +204,8 @@ Besides the weak spots above:
 
 ## Run it
 
-Python 3.11 (on a Mac, also `brew install libomp`). Set up once:
+Python 3.11 (on a Mac, also `brew install libomp`). The demo files, the live check and a few tests also
+need Node. Set up once:
 
 ```
 python3.11 -m venv .venv && .venv/bin/pip install -r requirements.txt
@@ -210,12 +216,15 @@ python3.11 -m venv .venv && .venv/bin/pip install -r requirements.txt
 | Rebuild engine validation and test results | `.venv/bin/python run.py --test` |
 | Replay the six improvement rounds | `.venv/bin/python experiments.py` |
 | Run the tests | `.venv/bin/python -m pytest -q tests` |
-| Rebuild the saved model, then the detector | `.venv/bin/python -m rul.artifact && .venv/bin/python -m rul.trust` |
+| Rebuild the saved model, then the detector (`git checkout artifacts/` brings the frozen ones back) | `.venv/bin/python -m rul.artifact && .venv/bin/python -m rul.trust` |
+| Rebuild the site's data files | `.venv/bin/python scripts/build_drives.py && .venv/bin/python scripts/build_demo.py` |
 | Repeat the trust evaluation | `mv results/trust.json trust.old.json && .venv/bin/python trust_eval.py && .venv/bin/python trust_eval.py --open` |
 | Check the published forecast files | `(cd forecasts/2026-09-30 && shasum -a 256 -c SHA256SUMS)` |
 | Check the live site | `.venv/bin/python scripts/verify_live.py` |
 | Download one quarter of drive data (long) | `.venv/bin/python -m drives.extract Q1_2025` |
 | Score the forecasts (needs the drive data) | `.venv/bin/python -m drives.ledger score` |
+| Rebuild a backtest (needs the drive data; delete its folder first) | `.venv/bin/python -m drives.ledger backtest 2026-06-30` |
+| Rebuild the exploratory analysis (needs the drive data) | `.venv/bin/python -m drives.insights` |
 | Handle a new quarter, if one is public | `.venv/bin/python -m drives.quarterly` |
 
 If NASA's server drops the download, see Rebuild in the [model card](MODEL_CARD.md).

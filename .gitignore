@@ -1,11 +1,9 @@
 .venv/
-.claude/context/
 __pycache__/
 .pytest_cache/
 data/
 models/
 logs/
-resume/
 .DS_Store
 .vercel
 .env*
