@@ -52,7 +52,7 @@ def score_test(train, cutoff):
     final = predictions[ALERT_MODEL]
     plot_predictions(true, final, cutoff, RESULTS / "test_predictions.png")
     return {"models": {name: regression_report(true, predicted)
-                         for name, predicted in predictions.items()},
+                       for name, predicted in predictions.items()},
               "at_risk_engines": int((true < AT_RISK).sum()),
               "alerts": [alert_report(true, final, c) for c in sorted({AT_RISK, cutoff})]}
 

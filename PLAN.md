@@ -24,4 +24,4 @@ cycles against true RUL capped at 125. Also reported: raw RMSE, NASA score, aler
 | A: data and features | 20,631 / 13,096 / 100 rows; tests prove no future or cross-engine leakage |
 | B: models and alert | three models scored on identical folds and cuts; ordering stated honestly |
 | C: improvement | rule above followed; every round logged, including rejections |
-| D: final | config committed, then one test run; Verifier reproduces it; clean repo; resume is one page |
+| D: final | config committed, then one test run; an independent rerun from a clean clone reproduces it |

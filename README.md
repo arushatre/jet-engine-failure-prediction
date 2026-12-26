@@ -34,7 +34,8 @@ missed engines had 28 or 29 cycles left.
    Only past and current cycles of the same engine are used.
 4. **Validation:** 5 folds that keep engines whole. Sensors and scaling are chosen inside
    each fold. Each held-out engine is scored at 20 random cut points, to imitate the test set.
-5. **Improvement:** six ideas were listed, with an acceptance rule, before any was run.
+5. **Improvement:** six ideas were listed, with an acceptance rule, before any was run
+   ([PLAN.md](PLAN.md)).
    Five were kept (`experiments.py`).
 6. **Alert cutoff:** 30 catches 91.9% of at-risk cycles in validation (95% interval 90.0 to
    93.5%), above the 90% target, so it was not raised.
