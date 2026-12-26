@@ -1,16 +1,30 @@
-"""Write site/drives.json and site/chances.json from forecasts/ and results/.
+"""Write site/drives.json, chances.json, forecasts.json, pairs.json and insights.json from
+forecasts/ and results/.
 
-`--check` fails if either file is out of date.
+`--check` fails if any of them is out of date. forecasts.json is the public feed.
 """
 import csv
+import hashlib
 import json
+import random
 import sys
+from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).parents[1]
 OUT = ROOT / "site" / "drives.json"
 CHANCES = ROOT / "site" / "chances.json"
+INSIGHTS = ROOT / "site" / "insights.json"
+FEED = ROOT / "site" / "forecasts.json"
+PAIRS = ROOT / "site" / "pairs.json"
+SIDE_SEED = 0  # which side the failed drive is on in the guessing game
 REPO = "https://github.com/arushatre/jet-engine-failure-prediction"
+RAW = "https://raw.githubusercontent.com/arushatre/jet-engine-failure-prediction/refs/tags"
+DISCLAIMER = ("Built from real drive data as a public experiment. Not for real maintenance, "
+              "replacement, purchase or safety decisions.")
+CREDIT = ("Drive data: Backblaze Drive Stats, "
+          "https://www.backblaze.com/cloud-storage/resources/hard-drive-test-data. "
+          "Backblaze has not reviewed or endorsed this project.")
 RULE_NAME, SIGNAL = "warning rule", "30-day change in SMART 187"
 CODES = {"failed": "f", "survived": "s", "left without a failure": "l"}
 
@@ -66,7 +80,8 @@ def live():
     return {"statement": forecast["statement"], "published": forecast["published"],
             "data_cutoff": forecast["data_cutoff"], "drive_model": forecast["drive_model"],
             "drives": forecast["drives"], "sha256": {name: digest for digest, name in sums},
-            "release": f"{REPO}/releases/tag/{tag}", "windows": windows}
+            "release": f"{REPO}/releases/tag/{tag}",
+            "csv": f"{RAW}/{tag}/forecasts/{folder.name}/all_drives.csv", "windows": windows}
 
 
 def forecasts():
@@ -118,8 +133,124 @@ def build_chances():
     return json.dumps(data, separators=(",", ":")) + "\n"
 
 
+def insight(rule, warn, miss):
+    """One closed backtest window, cut down to what the page draws."""
+    if len({(w["cutoff"], w["days"]) for w in (rule, warn, miss)}) != 1:
+        raise ValueError("results/insights.json: the blocks list different windows")
+    cutoff = date.fromisoformat(rule["cutoff"])
+    day = lambda key: (date.fromisoformat(rule[key]) - cutoff).days
+    counts = lambda c: [c["caught"], c["survived"], c["left"]]
+    hits, never = warn["model"], miss["never_listed"]
+    return {
+        **{k: rule[k] for k in ("cutoff", "days", "published", "no_reading")},
+        # [at_least, listed, rule [caught, survived, left], model [the same]]
+        "rises": [[r["at_least"], r["listed"], counts(r["rule"]), counts(r["model"])]
+                  for r in rule["rises"]],
+        "warning": {"end": day("closes"), "publishing_day": day("published"),
+                    "before": hits["failed_by_publishing"],
+                    "median": hits["median_days_from_cutoff"],
+                    "days": sorted(d for _, d, _ in hits["drives"])},
+        "misses": {
+            **{k: never[k] for k in ("failures", "median_rank", "warning_sign",
+                                     "share_with_no_warning_sign",
+                                     "share_of_all_drives_with_no_warning_sign",
+                                     "sign_before_failing")},
+            "ranks": [[r["from"], r["to"], r["failures"]] for r in never["ranks"]],
+            "lowest": [[d["rank"], d["serial_number"], d["probability"]]
+                       for d in never["ranked_lowest"][:5]],
+            "survived": [[rank, serial, why]
+                         for rank, serial, _, why in miss["listed_but_survived"]]}}
+
+
+def build_insights():
+    source = read("results/insights.json")
+    blocks = [source[k]["windows"] for k in ("your_rule", "warning_time", "misses")]
+    windows = [insight(*w) for w in zip(*blocks, strict=True)]
+    # The rule against the model at the same list length: caught more, the same or fewer.
+    pairs = [(r[2][0], r[3][0]) for w in windows for r in w["rises"]]
+    counters = blocks[2][0]["never_listed"]["ranked_lowest"][0]["counters"]
+    data = {"rise_days": int(SIGNAL.split("-")[0]),
+            "tally": {"wins": sum(a > b for a, b in pairs), "ties": sum(a == b for a, b in pairs),
+                      "losses": sum(a < b for a, b in pairs)},
+            "counters": [c.split("_")[1] for c in counters if not c.endswith("_change_30")],
+            "windows": windows}
+    return json.dumps(data, separators=(",", ":")) + "\n"
+
+
+def feed_entry(folder, scores):
+    """One published forecast. Every value is copied from forecast.json or the ledger."""
+    name = folder.relative_to(ROOT / "forecasts").as_posix()
+    forecast = read(f"forecasts/{name}/forecast.json")
+    scored = scores.get(name, {})
+    windows = {}
+    for days, w in forecast["windows"].items():
+        result = scored.get("windows", {}).get(days, {})
+        windows[days] = {"opens": w["opens"], "closes": w["closes"],
+                         "status": result.get("status", scored.get("status", "PENDING"))}
+        if windows[days]["status"] == "SCORED":
+            after = result["after_publishing"]
+            windows[days]["score"] = {
+                "drives": result["drives"], "failures": result["failures"], "lists": result["lists"],
+                "after_publishing": {k: after[k] for k in ("drives", "failures", "lists")}}
+    keys = ("kind", "published", "simulated_publishing_date", "data_cutoff", "drive_model",
+            "drives", "statement", "corrects")
+    return {"folder": name} | {k: forecast[k] for k in keys if k in forecast} | {"windows": windows}
+
+
+def links(folder):
+    """Links to the files at the release tag, which only live forecasts have."""
+    tag = f"forecast-{folder.name}"
+    sums = dict(line.split()[::-1] for line in (folder / "SHA256SUMS").read_text().splitlines())
+    sums["SHA256SUMS"] = hashlib.sha256((folder / "SHA256SUMS").read_bytes()).hexdigest()
+    return {"release": f"{REPO}/releases/tag/{tag}", "files": {
+        name: {"url": f"{RAW}/{tag}/forecasts/{folder.name}/{name}", "sha256": sums[name]}
+        for name in ("forecast.json", "all_drives.csv", "SHA256SUMS")}}
+
+
+def build_feed():
+    scores = {e["folder"]: e for e in read("results/ledger.json")}
+    live_list, backtests = [], []
+    for path in sorted((ROOT / "forecasts").glob("**/forecast.json")):
+        entry = feed_entry(path.parent, scores)
+        if entry["kind"] == "LIVE":
+            live_list.append(entry | links(path.parent))
+        else:
+            backtests.append(entry)
+    data = {"schema": 1, "disclaimer": DISCLAIMER, "credit": CREDIT,
+            "forecasts": live_list, "backtests": backtests}
+    return json.dumps(data, indent=1) + "\n"
+
+
+def build_pairs():
+    """The guessing game: the newest 90-day window of the fixed random pairs, failed side shuffled."""
+    block = read("results/insights.json")["pairs"]["windows"]
+    window = max((w for w in block if w["days"] == 90), key=lambda w: w["cutoff"])
+    [entry] = [e for e in read("results/ledger.json")
+               if e.get("kind") == "BACKTEST" and e["data_cutoff"] == window["cutoff"]]
+    scored = entry["windows"]["90"]
+    at = {name: i for i, name in enumerate(window["shown"])}
+    sides = [i % 2 for i in range(len(window["pairs"]))]  # half each, so one side is no clue
+    random.Random(SIDE_SEED).shuffle(sides)
+
+    def drive(row):
+        serial, chance, values = row
+        return {"serial": serial, "chance": chance, "hours": values[at["smart_9_raw"]],
+                "counters": [[values[at[f"smart_{n}_raw"]], values[at[f"smart_{n}_raw_change_30"]]]
+                             for n in (5, 187, 188, 197, 198)]}
+
+    pairs = []
+    for (failed, survivor), where in zip(window["pairs"], sides):
+        drives = [drive(survivor)]
+        drives.insert(where, drive(failed))
+        pairs.append({"failed": where, "drives": drives})
+    data = {"cutoff": window["cutoff"], "days": window["days"], "drives": scored["drives"],
+            "failures": scored["failures"], "right": window["right"], "pairs": pairs}
+    return json.dumps(data, separators=(",", ":")) + "\n"
+
+
 if __name__ == "__main__":
-    files = {OUT: build(), CHANCES: build_chances()}
+    files = {OUT: build(), CHANCES: build_chances(), FEED: build_feed(), PAIRS: build_pairs(),
+             INSIGHTS: build_insights()}
     for path, text in files.items():
         if sys.argv[1:] != ["--check"]:
             path.write_text(text)

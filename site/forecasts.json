@@ -1,0 +1,348 @@
+{
+ "schema": 1,
+ "disclaimer": "Built from real drive data as a public experiment. Not for real maintenance, replacement, purchase or safety decisions.",
+ "credit": "Drive data: Backblaze Drive Stats, https://www.backblaze.com/cloud-storage/resources/hard-drive-test-data. Backblaze has not reviewed or endorsed this project.",
+ "forecasts": [
+  {
+   "folder": "2026-09-30",
+   "kind": "LIVE",
+   "published": "2026-12-26",
+   "data_cutoff": "2026-09-30",
+   "drive_model": "ST12000NM0008",
+   "drives": 17914,
+   "statement": "Published before the results were released.",
+   "windows": {
+    "90": {
+     "opens": "2026-10-01",
+     "closes": "2026-12-29",
+     "status": "PENDING"
+    },
+    "182": {
+     "opens": "2026-10-01",
+     "closes": "2027-03-31",
+     "status": "PENDING"
+    }
+   },
+   "release": "https://github.com/arushatre/jet-engine-failure-prediction/releases/tag/forecast-2026-09-30",
+   "files": {
+    "forecast.json": {
+     "url": "https://raw.githubusercontent.com/arushatre/jet-engine-failure-prediction/refs/tags/forecast-2026-09-30/forecasts/2026-09-30/forecast.json",
+     "sha256": "a563f510bc2f617d667b94c95fe8dc3eed983c685e55c796c53ed30a41f5797a"
+    },
+    "all_drives.csv": {
+     "url": "https://raw.githubusercontent.com/arushatre/jet-engine-failure-prediction/refs/tags/forecast-2026-09-30/forecasts/2026-09-30/all_drives.csv",
+     "sha256": "1080cc74105ff93c501f364999bb44ea834c9e9e936c4bb30120ae67d882f977"
+    },
+    "SHA256SUMS": {
+     "url": "https://raw.githubusercontent.com/arushatre/jet-engine-failure-prediction/refs/tags/forecast-2026-09-30/forecasts/2026-09-30/SHA256SUMS",
+     "sha256": "9a3272eeed98fdeeac1dc87574fa88d30b7f349195436d236559867063ea4c9d"
+    }
+   }
+  }
+ ],
+ "backtests": [
+  {
+   "folder": "backtest/2025-12-31",
+   "kind": "BACKTEST",
+   "simulated_publishing_date": "2026-03-28",
+   "data_cutoff": "2025-12-31",
+   "drive_model": "ST12000NM0008",
+   "drives": 18551,
+   "statement": "Made after the outcomes were known. The publishing date is simulated.",
+   "windows": {
+    "90": {
+     "opens": "2026-01-01",
+     "closes": "2026-03-31",
+     "status": "SCORED",
+     "score": {
+      "drives": 18551,
+      "failures": 115,
+      "lists": {
+       "model": {
+        "listed": 100,
+        "hits": 46,
+        "misses": 51,
+        "left_without_a_failure": 3
+       },
+       "warning rule": {
+        "listed": 100,
+        "hits": 25,
+        "misses": 73,
+        "left_without_a_failure": 2
+       },
+       "30-day change in SMART 187": {
+        "listed": 100,
+        "hits": 38,
+        "misses": 59,
+        "left_without_a_failure": 3
+       }
+      },
+      "after_publishing": {
+       "drives": 18429,
+       "failures": 2,
+       "lists": {
+        "model": {
+         "listed": 52,
+         "hits": 1,
+         "misses": 51,
+         "left_without_a_failure": 0
+        },
+        "warning rule": {
+         "listed": 73,
+         "hits": 0,
+         "misses": 73,
+         "left_without_a_failure": 0
+        },
+        "30-day change in SMART 187": {
+         "listed": 59,
+         "hits": 0,
+         "misses": 59,
+         "left_without_a_failure": 0
+        }
+       }
+      }
+     }
+    },
+    "182": {
+     "opens": "2026-01-01",
+     "closes": "2026-07-01",
+     "status": "SCORED",
+     "score": {
+      "drives": 18551,
+      "failures": 254,
+      "lists": {
+       "model": {
+        "listed": 100,
+        "hits": 65,
+        "misses": 32,
+        "left_without_a_failure": 3
+       },
+       "warning rule": {
+        "listed": 100,
+        "hits": 39,
+        "misses": 60,
+        "left_without_a_failure": 1
+       },
+       "30-day change in SMART 187": {
+        "listed": 100,
+        "hits": 54,
+        "misses": 43,
+        "left_without_a_failure": 3
+       }
+      },
+      "after_publishing": {
+       "drives": 18435,
+       "failures": 141,
+       "lists": {
+        "model": {
+         "listed": 51,
+         "hits": 19,
+         "misses": 32,
+         "left_without_a_failure": 0
+        },
+        "warning rule": {
+         "listed": 74,
+         "hits": 14,
+         "misses": 60,
+         "left_without_a_failure": 0
+        },
+        "30-day change in SMART 187": {
+         "listed": 59,
+         "hits": 16,
+         "misses": 43,
+         "left_without_a_failure": 0
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "folder": "backtest/2026-03-31",
+   "kind": "BACKTEST",
+   "simulated_publishing_date": "2026-06-26",
+   "data_cutoff": "2026-03-31",
+   "drive_model": "ST12000NM0008",
+   "drives": 18420,
+   "statement": "Made after the outcomes were known. The publishing date is simulated.",
+   "windows": {
+    "90": {
+     "opens": "2026-04-01",
+     "closes": "2026-06-29",
+     "status": "SCORED",
+     "score": {
+      "drives": 18420,
+      "failures": 122,
+      "lists": {
+       "model": {
+        "listed": 100,
+        "hits": 47,
+        "misses": 52,
+        "left_without_a_failure": 1
+       },
+       "warning rule": {
+        "listed": 100,
+        "hits": 29,
+        "misses": 71,
+        "left_without_a_failure": 0
+       },
+       "30-day change in SMART 187": {
+        "listed": 100,
+        "hits": 40,
+        "misses": 59,
+        "left_without_a_failure": 1
+       }
+      },
+      "after_publishing": {
+       "drives": 18271,
+       "failures": 2,
+       "lists": {
+        "model": {
+         "listed": 52,
+         "hits": 1,
+         "misses": 51,
+         "left_without_a_failure": 0
+        },
+        "warning rule": {
+         "listed": 71,
+         "hits": 1,
+         "misses": 70,
+         "left_without_a_failure": 0
+        },
+        "30-day change in SMART 187": {
+         "listed": 59,
+         "hits": 1,
+         "misses": 58,
+         "left_without_a_failure": 0
+        }
+       }
+      }
+     }
+    },
+    "182": {
+     "opens": "2026-04-01",
+     "closes": "2026-09-29",
+     "status": "SCORED",
+     "score": {
+      "drives": 18420,
+      "failures": 272,
+      "lists": {
+       "model": {
+        "listed": 100,
+        "hits": 63,
+        "misses": 35,
+        "left_without_a_failure": 2
+       },
+       "warning rule": {
+        "listed": 100,
+        "hits": 42,
+        "misses": 57,
+        "left_without_a_failure": 1
+       },
+       "30-day change in SMART 187": {
+        "listed": 100,
+        "hits": 59,
+        "misses": 38,
+        "left_without_a_failure": 3
+       }
+      },
+      "after_publishing": {
+       "drives": 18299,
+       "failures": 152,
+       "lists": {
+        "model": {
+         "listed": 59,
+         "hits": 22,
+         "misses": 35,
+         "left_without_a_failure": 2
+        },
+        "warning rule": {
+         "listed": 72,
+         "hits": 14,
+         "misses": 57,
+         "left_without_a_failure": 1
+        },
+        "30-day change in SMART 187": {
+         "listed": 61,
+         "hits": 20,
+         "misses": 38,
+         "left_without_a_failure": 3
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "folder": "backtest/2026-06-30",
+   "kind": "BACKTEST",
+   "simulated_publishing_date": "2026-09-25",
+   "data_cutoff": "2026-06-30",
+   "drive_model": "ST12000NM0008",
+   "drives": 18362,
+   "statement": "Made after the outcomes were known. The publishing date is simulated.",
+   "windows": {
+    "90": {
+     "opens": "2026-07-01",
+     "closes": "2026-09-28",
+     "status": "SCORED",
+     "score": {
+      "drives": 18362,
+      "failures": 144,
+      "lists": {
+       "model": {
+        "listed": 100,
+        "hits": 45,
+        "misses": 53,
+        "left_without_a_failure": 2
+       },
+       "warning rule": {
+        "listed": 100,
+        "hits": 33,
+        "misses": 65,
+        "left_without_a_failure": 2
+       },
+       "30-day change in SMART 187": {
+        "listed": 100,
+        "hits": 45,
+        "misses": 53,
+        "left_without_a_failure": 2
+       }
+      },
+      "after_publishing": {
+       "drives": 18001,
+       "failures": 1,
+       "lists": {
+        "model": {
+         "listed": 53,
+         "hits": 1,
+         "misses": 52,
+         "left_without_a_failure": 0
+        },
+        "warning rule": {
+         "listed": 64,
+         "hits": 1,
+         "misses": 63,
+         "left_without_a_failure": 0
+        },
+        "30-day change in SMART 187": {
+         "listed": 53,
+         "hits": 1,
+         "misses": 52,
+         "left_without_a_failure": 0
+        }
+       }
+      }
+     }
+    },
+    "182": {
+     "opens": "2026-07-01",
+     "closes": "2026-12-29",
+     "status": "PENDING"
+    }
+   }
+  }
+ ]
+}

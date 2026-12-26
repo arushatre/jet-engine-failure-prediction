@@ -146,7 +146,31 @@ section{margin-top:56px}h2{font-size:21px}
 .grid{gap:4px}#d-form label,#d-form select{width:100%}#demo-box .ctl button,.acts button{min-height:40px}#d-caption:not(:empty){min-height:4.8em}#d-what{min-height:6.4em}#d-now{min-height:4.8em}#d-reason{min-height:4.8em}.tile{font-size:12px;border-radius:6px}.tile .m{top:3px;right:3px;width:7px;height:7px}
 #sum{min-height:4.8em}#say{min-height:6.4em}th,td{padding-left:10px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}.tile:hover{transform:none}}
+/* Beat the model */
+.box>#g-step{margin:0}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-block:12px}
+.pick{display:flex;flex-direction:column;gap:6px;min-width:0;padding:16px;text-align:left;font-size:14px;line-height:1.45;background:var(--card);border:1px solid var(--rule);border-radius:14px}
+.pick:hover:enabled{border-color:var(--mut)}
+.pick:disabled{cursor:default}
+.pick[data-mine]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.pick>b{font-size:16px}
+.pick .row{display:flex;justify-content:space-between;gap:12px;padding-top:6px;border-top:1px solid var(--rule);font-variant-numeric:tabular-nums}
+.pick .row>span:last-child{text-align:right}
+#g-say p{max-width:70ch}#g-say p+p{margin-top:8px}
+#g-next:not([hidden]){margin-top:14px}
+@media (max-width:640px){.pair{grid-template-columns:minmax(0,1fr)}#g-next{min-height:40px}}
 /* Hard drives */
+.vsec .box>*+*{margin-top:14px}
+#w-box>*+*{margin-top:10px}
+#w-svg{display:block;width:100%;overflow:visible}
+#w-svg circle{fill:var(--acc)}#w-svg line{stroke:var(--mut)}#w-svg .cut-line{stroke:var(--ink);stroke-width:2;stroke-dasharray:4 3}
+.drv .w-ax{display:flex;justify-content:space-between;max-width:none;margin-top:4px;font-size:12px;color:var(--mut)}
+.key .k-dot{width:8px;height:8px;border-radius:50%;background:var(--acc)}
+#m-box>*+*{margin-top:12px}#m-box h3{margin-top:22px;font-size:16px}
+#m-box ul{margin-bottom:0;padding-left:18px;font-size:13px}#m-box li+li{margin-top:6px}
+#m-box .vs{max-width:420px}#m-box .vs thead th:last-child{width:30%}#m-box .vs tbody tr:last-child>*{font-weight:400}
+.vsec p{max-width:70ch}
+.vs thead th:nth-child(n+2),.vs td{width:24%}
 [hidden]{display:none!important}
 .box code{font-size:13px;overflow-wrap:anywhere}
 div.drv>*+*,.drv .box>*+*,.drv .detail>*+*{margin-top:14px}
@@ -193,7 +217,7 @@ summary{cursor:pointer;width:fit-content;min-height:24px}
 .counts li{padding-top:14px}.counts li+li{padding-left:16px;border-left:1px solid var(--rule)}
 .counts b{display:block;font-size:32px;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .counts span{font-size:13px;color:var(--mut)}
-@media (max-width:640px){.dtab th,.dtab td{padding-left:8px}.dtab td:nth-child(n+3),.dtab thead th:nth-child(n+3){width:auto}.counts b{font-size:24px}.costs label{width:100%}#s-picks>div>span{width:100%}}
+@media (max-width:640px){.dtab th,.dtab td{padding-left:8px}.dtab td:nth-child(n+3),.dtab thead th:nth-child(n+3){width:auto}.counts b{font-size:24px}.costs label{width:100%}#s-picks>div>span,.vsec .ctl>span{width:100%}}
 </style>
 </head>
 <body>
@@ -278,6 +302,7 @@ summary{cursor:pointer;width:fit-content;min-height:24px}
 </table></div>
 <div class="ctl"><button type="button" id="p-more" aria-controls="p-table">Show all</button></div>
 <p class="note">Main signals are what raised the model’s number most. They are not proven causes. SMART 187 is the drive’s own count of read errors it could not fix. Action follows the costs you set under “Replace, watch or leave”.</p>
+<p class="note">Take the data: <a href="forecasts.json">every forecast’s status, scores and files as JSON</a>, or <a id="p-csv">every drive’s chance as CSV</a>.</p>
 <div class="detail">
 <h3>Check that nothing was changed</h3>
 <p class="sub">Download the files from the <a id="p-release">public release</a> into one folder and run this there. Every line should say OK.</p>
@@ -305,24 +330,79 @@ summary{cursor:pointer;width:fit-content;min-height:24px}
 <div class="grid" id="s-grid" role="group" aria-label="The listed drives in rank order. Use the arrow keys to move."></div>
 <div class="key"><span><i class="sw k-f"></i>Failed (hit)</span><span><i class="sw k-s"></i><i class="m miss"></i>Survived (miss)</span><span><i class="sw k-l"></i>Left without a failure (no hit)</span></div>
 <p id="s-say" aria-live="polite"></p>
-<details><summary id="s-missed-sum"></summary><ul id="s-missed"></ul></details>
+<details id="s-bare"><summary id="s-missed-sum"></summary><ul id="s-missed"></ul></details>
+<div id="w-box" hidden>
+<h3>Warning time, caught failures only</h3>
+<p id="w-say"></p>
+<div id="w-strip" aria-hidden="true">
+<svg id="w-svg"></svg>
+<p class="w-ax"><span id="w-from"></span><span id="w-to"></span></p>
+<div class="key"><span><i class="k-dot"></i>One hit, near the day it failed (days are grouped)</span><span><i class="k-c"></i>Simulated publishing day</span></div>
+</div>
+</div>
+<details id="m-box" hidden><summary id="m-sum"></summary>
+<p class="note">Exploratory: made after these outcomes were known.</p>
+<h3>Failures the list never held</h3>
+<p id="m-never"></p>
+<div class="tab"><table class="vs">
+<thead><tr><th scope="col">Model’s rank</th><th scope="col">Failures</th></tr></thead>
+<tbody id="m-ranks"></tbody>
+</table></div>
+<h3>Failures with no warning sign</h3>
+<p id="m-sign"></p>
+<h3>The lowest ranked failures</h3>
+<ul id="m-low"></ul>
+<h3>Listed drives that survived</h3>
+<p class="note">With the signals that raised the model’s number most. They are not proven causes.</p>
+<ul id="m-survived"></ul>
+</details>
+</div>
+</section>
+
+<section aria-labelledby="yours" class="vsec" id="r-section" hidden>
+<h2 id="yours">Your rule against the model</h2>
+<p class="sub">Pick a simple rule and see what it would have caught in a closed window, next to the model listing the same number of drives. This is one drive model in one company’s data centres, so don’t expect the same counts in your fleet.</p>
+<div class="box">
+<div class="ctl" id="r-windows" role="group" aria-labelledby="r-w"><span id="r-w">Window</span></div>
+<p class="note">Each date is the last day of data used.</p>
+<div class="ctl" id="r-rises" role="group" aria-labelledby="r-n"><span id="r-n">SMART 187 rose by at least</span></div>
+<p class="note" id="r-what"></p>
+<p id="r-say" aria-live="polite"></p>
+<div class="tab"><table class="vs">
+<thead><tr><th scope="col">Same list length</th><th scope="col">Your rule</th><th scope="col">Failcast model</th></tr></thead>
+<tbody id="r-rows"></tbody>
+</table></div>
+<p class="note" id="r-cost"></p>
+<p class="note" id="r-tally"></p>
+</div>
+</section>
+
+<section aria-labelledby="beat" id="pairs" hidden>
+<h2 id="beat">Beat the model</h2>
+<p class="sub" id="g-intro"></p>
+<div class="box">
+<p class="note" id="g-step"></p>
+<div class="pair" id="g-pair" role="group" aria-label="Choose the drive you think failed"></div>
+<div id="g-say" aria-live="polite"></div>
+<div class="ctl"><button type="button" id="g-next" hidden></button></div>
+<p class="note">Exploratory, made after the outcomes were known. The pairs were drawn at random with a fixed seed, including any the model gets wrong.</p>
 </div>
 </section>
 
 <section aria-labelledby="action" class="drv" hidden>
 <h2 id="action">Replace, watch or leave</h2>
-<p class="sub">Swap a drive when its chance of failing times the cost of a failure is above the cost of a swap; watch it when that is above half the swap cost; otherwise leave it.</p>
+<p class="sub">Replace a drive when its chance of failing times the cost of a failure is above the cost of replacing it early; watch it when that is above half the replacement cost; otherwise leave it.</p>
 <div class="box">
 <div class="costs">
 <label>Cost of an unplanned failure, $ (assumption)<input id="a-fail" type="number" min="0" step="any" inputmode="decimal" value="600" aria-describedby="a-error"></label>
-<label>Cost of an early swap, $ (assumption)<input id="a-swap" type="number" min="0" step="any" inputmode="decimal" value="200" aria-describedby="a-error"></label>
+<label>Cost of an early replacement, $ (assumption)<input id="a-swap" type="number" min="0" step="any" inputmode="decimal" value="200" aria-describedby="a-error"></label>
 </div>
 <p class="note">Both costs are made-up starting values. Put in your own.</p>
 <p id="a-error" aria-live="polite"></p>
 <div class="ctl spans" role="group" aria-labelledby="a-span"><span id="a-span">Window</span></div>
 <p id="a-rule" aria-live="polite"></p>
 <ul class="counts" id="a-counts" aria-live="polite"></ul>
-<p class="note">Counts cover every drive in the live forecast. Its windows start at the data cutoff, not today. The rule assumes an early swap avoids the whole failure cost.</p>
+<p class="note">Counts cover every drive in the live forecast. Its windows start at the data cutoff, not today. The rule assumes an early replacement avoids the whole failure cost.</p>
 <p class="note"><span id="a-low"></span> <a href="https://github.com/arushatre/jet-engine-failure-prediction/blob/main/docs/MODEL_CARD_DRIVES.md">Read the drive model card</a>.</p>
 </div>
 </section>
@@ -336,6 +416,7 @@ summary{cursor:pointer;width:fit-content;min-height:24px}
 <li><b>No endorsement.</b> Neither Backblaze nor NASA has reviewed or endorsed this.</li>
 </ul>
 <script type="module" src="drives.js"></script>
+<script type="module" src="insights.js"></script>
 </section>
 
 <section aria-labelledby="fleet">
@@ -397,6 +478,7 @@ summary{cursor:pointer;width:fit-content;min-height:24px}
 <p>Built by Arush Atre with Python, Pandas, scikit-learn and LightGBM. A “flight” here is one cycle in the NASA data.</p>
 <nav aria-label="Project links"><a href="https://github.com/arushatre/jet-engine-failure-prediction/blob/main/LICENSE">Licence</a><a href="https://github.com/arushatre/jet-engine-failure-prediction/blob/main/MODEL_CARD.md">Engine model card</a><a href="https://github.com/arushatre/jet-engine-failure-prediction/blob/main/docs/MODEL_CARD_DRIVES.md">Drive model card</a><a href="/api/docs">API docs</a><a href="https://github.com/arushatre/jet-engine-failure-prediction">Code</a><a href="https://github.com/arushatre/jet-engine-failure-prediction/blob/main/run.py">Code behind the engine numbers</a></nav>
 </div></footer>
+<script type="module" src="pairs.js"></script>
 <script type="module" src="demo.js"></script>
 <script type="module" src="engines.js"></script>
 </body>

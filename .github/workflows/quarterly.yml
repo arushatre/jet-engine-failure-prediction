@@ -45,6 +45,9 @@ jobs:
       - id: results
         if: always()
         run: if [ -n "$(git status --porcelain results)" ]; then echo changed=true >> "$GITHUB_OUTPUT"; fi
+      # The page's analysis covers every scored backtest, so it is rebuilt when one closes.
+      - if: always() && steps.results.outputs.changed
+        run: python -m drives.insights
       # Also after a failure, so an interrupted download carries on next time.
       - id: days
         if: always()
@@ -62,6 +65,7 @@ jobs:
             results/ledger.json
             results/drift.json
             results/challengers.json
+            results/insights.json
           if-no-files-found: error
       # The next forecast, for review. Nothing here is published.
       - if: steps.results.outputs.changed
@@ -94,7 +98,7 @@ jobs:
           BRANCH: ${{ github.ref_name }}
         run: |
           python3 scripts/build_drives.py  # the site shows these results
-          git add results site/drives.json site/chances.json
+          git add results site/drives.json site/chances.json site/forecasts.json site/pairs.json site/insights.json
           git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -107,16 +111,26 @@ jobs:
     needs: [run, commit]
     # A job that runs out of time counts as cancelled, not failed.
     if: always() && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled'))
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
     permissions:
       issues: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
-      TITLE: The quarterly run failed
-      BODY: "See ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-    steps:
-      - run: |
-          open=$(gh issue list --state open --limit 500 --json title --jq '.[].title')
-          grep -qxF "$TITLE" <<< "$open" || gh issue create --title "$TITLE" --body "$BODY"
+    uses: ./.github/workflows/issue.yml
+    with:
+      title: The quarterly run failed
+      body: "See ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+
+  review:
+    needs: [run, commit]
+    # The commit job runs only on the default branch, when results changed. Rerunning an old run counts too.
+    if: "!cancelled() && needs.commit.result == 'success'"
+    permissions:
+      issues: write
+    uses: ./.github/workflows/issue.yml
+    with:
+      title: Review the forecast, deploy the site
+      body: |
+        New results were committed, but the live site does not show them yet.
+
+        1. If ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }} has a `next-forecast` artifact, review it. It expires after 90 days. A newer run may have a newer one.
+        2. Pull, run `scripts/verify.sh` (CI does not run on this commit) and deploy.
+
+        Both are described in docs/AUTOMATION.md. Close this issue when they are done.
