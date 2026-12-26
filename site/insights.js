@@ -1,5 +1,5 @@
 // The parts drawn from insights.json. If it does not load, they stay hidden.
-import {$,el,num,date,days,about,costs,load,picked,onScore} from './drives.js';
+import {$,el,num,date,days,about,costs,reason,load,picked,onScore} from './drives.js';
 
 let data, win, rise=0;
 
@@ -62,10 +62,32 @@ function warning(s,w){
   strip(w.warning);
 }
 
+const item=(serial,rank,rest)=>el('li',{},`Rank ${num(rank)}, `,el('code',{},serial),rest);
+const percent=share=>`${Math.round(share*100)}%`;
+
+function misses(s,w){
+  const show=s.kind==='BACKTEST'&&!!w;
+  // For a backtest the report lists the survivors with their signals, so the bare list goes.
+  $('m-box').hidden=!show; $('s-bare').hidden=show;
+  if(!show)return;
+  const m=w.misses, listed=s.lists.model.listed, {seen,none,unknown}=m.warning_sign;
+  const share=m.share_with_no_warning_sign, all=m.share_of_all_drives_with_no_warning_sign;
+  const [most,...others]=[...data.counters].reverse(), counters=`SMART ${others.reverse().join(', ')} and ${most}`;
+  $('m-sum').textContent=`Miss report: ${num(m.failures)} failures the top ${num(listed)} never held, ${num(m.survived.length)} listed drives that survived`;
+  $('m-never').textContent=`The top ${num(listed)} never held ${num(m.failures)} of the drives that failed. The model’s median rank for them was ${num(m.median_rank)}.`;
+  $('m-ranks').replaceChildren(...m.ranks.map(([from,to,n])=>el('tr',{},el('th',{scope:'row'},`${num(from)} to ${num(to)}`),el('td',{},num(n)))));
+  $('m-sign').textContent=`${num(none)} of these ${num(m.failures)} failures (${percent(share)}) had no warning sign: ${counters} all read zero at the data cutoff and none changed in ${days(data.rise_days)}. Among all active drives the share with no sign was ${percent(all)}. `
+    +(share<all?'So most drives look clean, and a clean drive failed less often than the rest. Still, these failures could not be seen in these counters. ':'')
+    +`${num(seen)} showed a sign${unknown?` and ${num(unknown)} had a value missing`:''}.`;
+  $('m-low').replaceChildren(...m.lowest.map(([rank,serial,p])=>item(serial,rank,`, chance ${(p*100).toFixed(2)}%`)));
+  $('m-survived').replaceChildren(...m.survived.map(([rank,serial,why])=>item(serial,rank,`: ${why.map(reason).join('; ')}`)));
+}
+
 // The backtest behind the picked window, or the one with the same cutoff and length.
 function scored(s){
   const w=data.windows.find(w=>w.cutoff===s.cutoff&&w.days===s.days);
   warning(s,w);
+  misses(s,w);
 }
 
 function setUp(){

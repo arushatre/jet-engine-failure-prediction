@@ -153,6 +153,9 @@ section{margin-top:56px}h2{font-size:21px}
 #w-svg circle{fill:var(--acc)}#w-svg line{stroke:var(--mut)}#w-svg .cut-line{stroke:var(--ink);stroke-width:2;stroke-dasharray:4 3}
 .drv .w-ax{display:flex;justify-content:space-between;max-width:none;margin-top:4px;font-size:12px;color:var(--mut)}
 .key .k-dot{width:8px;height:8px;border-radius:50%;background:var(--acc)}
+#m-box>*+*{margin-top:12px}#m-box h3{margin-top:22px;font-size:16px}
+#m-box ul{margin-bottom:0;padding-left:18px;font-size:13px}#m-box li+li{margin-top:6px}
+#m-box .vs{max-width:420px}#m-box .vs thead th:last-child{width:30%}#m-box .vs tbody tr:last-child>*{font-weight:400}
 .vsec p{max-width:70ch}
 .vs thead th:nth-child(n+2),.vs td{width:24%}
 [hidden]{display:none!important}
@@ -323,6 +326,22 @@ summary{cursor:pointer;width:fit-content;min-height:24px}
 <div class="key"><span><i class="k-dot"></i>One hit, on the day it failed</span><span><i class="k-c"></i>Simulated publishing day</span></div>
 </div>
 </div>
+<details id="m-box" hidden><summary id="m-sum"></summary>
+<p class="note">Exploratory: made after these outcomes were known.</p>
+<h3>Failures the list never held</h3>
+<p id="m-never"></p>
+<div class="tab"><table class="vs">
+<thead><tr><th scope="col">Model’s rank</th><th scope="col">Failures</th></tr></thead>
+<tbody id="m-ranks"></tbody>
+</table></div>
+<h3>Failures with no warning sign</h3>
+<p id="m-sign"></p>
+<h3>The lowest ranked failures</h3>
+<ul id="m-low"></ul>
+<h3>Listed drives that survived</h3>
+<p class="note">With the signals that raised the model’s number most. They are not proven causes.</p>
+<ul id="m-survived"></ul>
+</details>
 </div>
 </section>
 
