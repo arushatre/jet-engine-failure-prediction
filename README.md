@@ -154,6 +154,7 @@ Hits are real failures among the 100 highest ranked drives.
 
 - **No clear lead in the top 100 over watching SMART 187 alone.** Both 95% intervals for the
   difference include zero. The model ranks the whole fleet better (PR-AUC), which is a different thing.
+  Against logistic regression, even that lead is clear at 90 days only.
 - **Most failures are missed.**
 - The SMART 187 comparison was thought of after validation, before the tests.
 

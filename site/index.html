@@ -46,7 +46,6 @@ h1{font-size:clamp(30px,4.2vw,48px);line-height:1.08;font-weight:650;letter-spac
 .go{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-top:18px}
 .go a{display:inline-flex;align-items:center;min-height:40px}
 .go .note{margin:0 0 0 auto}.go .note a{display:inline}.go.end{margin-top:40px}
-#d-state{scroll-margin-top:72px}
 .stats{display:grid;overflow:hidden;grid-template-columns:repeat(auto-fit,minmax(min(100%,6em),1fr));margin:48px 0 0;padding:0;border-top:1px solid var(--rule);list-style:none}
 .stats li{margin-left:-29px;padding:22px 56px 0 28px;border-left:1px solid var(--rule)} /* .stats clips the first rule of each row */
 .stats b{display:block;font-size:44px;line-height:1.05;font-weight:650;letter-spacing:-.03em}
@@ -153,7 +152,7 @@ tbody tr:last-child>*{border-bottom:0}.total>*{font-weight:650}
 #d-end:not(:empty){margin-top:12px;max-width:60ch}
 #d-why{margin-top:16px;padding-top:14px;border-top:1px solid var(--rule);font-size:14px}
 #d-moved{margin:0;padding:0;list-style:none;max-width:60ch}#d-moved li{display:flex;justify-content:space-between;gap:16px;padding-block:3px}#d-moved b{flex:none;font-weight:600;font-variant-numeric:tabular-nums}
-.demo .detail{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px 32px}.demo .detail .note{margin:0}
+.demo .detail{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px 32px}.demo .detail .note{margin:0}
 footer{margin-top:88px;border-top:1px solid var(--rule);padding-block:24px 40px;font-size:13px;color:var(--mut)}
 footer p+p{margin-top:8px}footer p{max-width:64ch}
 footer nav{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:12px}
@@ -163,7 +162,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:12px}
 .stats{margin-top:32px}.stats li{margin-left:-11px;padding:16px 20px 0 10px}.stats b{font-size:24px}.stats span{font-size:12px}
 section{margin-top:56px}h2{font-size:21px}
 .box{padding:16px;border-radius:14px}.detail{margin:20px -15px -15px;padding:18px 15px;border-radius:0 0 13px 13px}
-.grid{gap:4px}.kinds button{padding-inline:4px}#d-caption:not(:empty){min-height:8em}#d-what{min-height:4.8em}#d-reason{min-height:4.8em}#d-state .long{display:none}#d-now>div+div{padding-left:12px}#d-now dt{gap:6px}#d-now .k-safe,#d-now .k-raw{width:16px}#d-now dd{font-size:26px}#d-now .none{font-size:15px}#d-chart{height:260px}.tile{font-size:12px;border-radius:6px}.tile .m{top:3px;right:3px;width:7px;height:7px}
+.grid{gap:4px;grid-template-columns:repeat(auto-fill,minmax(1.8em,1fr))}.kinds button{padding-inline:4px}#d-caption:not(:empty){min-height:8em}#d-what{min-height:4.8em}#d-reason{min-height:4.8em}#d-state .long{display:none}#d-now>div+div{padding-left:12px}#d-now dt{gap:6px}#d-now .k-safe,#d-now .k-raw{width:16px}#d-now dd{font-size:26px}#d-now .none{font-size:15px}#d-chart{height:260px}.tile{font-size:12px;border-radius:6px}.tile .m{top:3px;right:3px;width:7px;height:7px}
 #sum{min-height:4.8em}#say{min-height:6.4em}th,td{padding-left:10px}}
 @media (max-width:360px){#d-caption:not(:empty){min-height:11.2em}#d-state span{display:none}#d-reason{min-height:6.4em}.stats b{font-size:20px}#d-now>div+div{padding-left:8px}#d-now dt{font-size:12px;gap:5px;white-space:nowrap}#d-now .k-safe,#d-now .k-raw{width:12px}#d-miss{margin-left:4px}#d-miss i{margin-right:3px}.dtab th>i{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}.tile:hover{transform:none}}
@@ -237,12 +236,12 @@ summary{cursor:pointer;width:fit-content;min-height:24px}
 .costs label{display:grid;gap:4px;font-size:14px;font-weight:600}
 .costs input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--mut);border-radius:8px;min-height:36px;padding:4px 8px;width:100%}
 .costs input[aria-invalid=true]{border-color:var(--bad);border-width:2px}
-.err:not(:empty){margin-top:6px;max-width:38ch;font-size:14px}.err:not(:empty)::before{content:"";display:inline-block;width:10px;height:10px;margin-right:7px;border-radius:2px;background:var(--bad)}
+.err:not(:empty){margin-top:6px;max-width:38ch;font-size:14px}.err:not(:empty)::before,#d-status.failed::before{content:"";display:inline-block;width:10px;height:10px;margin-right:7px;border-radius:2px;background:var(--bad)}
 #a-error:not(:empty){margin-top:10px;font-weight:600}
 #a-error+.ctl{margin-top:18px}
 #a-rule{margin-top:14px;min-height:3.2em}
 .counts:empty{display:none}.counts{display:grid;overflow:hidden;grid-template-columns:repeat(auto-fit,minmax(min(100%,5.5em),1fr));margin:6px 0 0;padding:0;list-style:none;border-top:1px solid var(--rule)}
-.counts li{margin-left:-17px;padding:14px 0 0 16px;border-left:1px solid var(--rule)}
+.counts li{margin-left:-17px;padding:14px 20px 0 16px;border-left:1px solid var(--rule)}
 .counts b{display:block;font-size:32px;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .counts span{font-size:13px;color:var(--mut)}
 @media (max-width:640px){.dtab th,.dtab td{padding-left:8px}.counts b{font-size:24px}.costs>div{width:100%}#s-picks>div>span,.vsec .ctl>span{width:100%}}
@@ -332,7 +331,7 @@ html{scroll-padding-top:56px}
 
 <section aria-labelledby="checks">
 <h2 id="checks">How well the checks work</h2>
-<p class="sub">Faults added on purpose to 30 simulated engines held back from tuning. These checks are for the engine model only.</p>
+<p class="sub">Faults added on purpose to 30 simulated engines held back from tuning. “Noticed” includes chance alarms: 7.6% with no fault at all. These checks are for the engine model only.</p>
 <ul class="stats">
 <li><b>84.3%</b><span>of unseen single-sensor faults noticed within 20 flights, against 49.2% for fixed limits</span></li>
 <li><b>21.7%</b><span>of drifts that copy normal wear noticed within 20 flights</span></li>
@@ -495,7 +494,7 @@ html{scroll-padding-top:56px}
 </section>
 
 <section aria-labelledby="models">
-<h2 id="models">Compared with simpler models</h2>
+<h2 id="models">The engine model against simpler ones</h2>
 <p class="sub">Typical miss in flights (RMSE), so lower is better. Validation uses held-out training engines; test uses the 100 engines above.</p>
 <div class="box tab"><table>
 <thead><tr><th scope="col">Model</th><th scope="col">Test error</th><th scope="col">Validation error</th></tr></thead>
@@ -508,7 +507,7 @@ html{scroll-padding-top:56px}
 </section>
 
 <section aria-labelledby="tested">
-<h2 id="tested">How I tested it</h2>
+<h2 id="tested">How I tested the engine model</h2>
 <ol class="how">
 <li><b>Whole engines held out.</b> An engine’s flights are never split between training and checking, so the model can’t recognise one it has seen.</li>
 <li><b>Only the past.</b> Each prediction uses 14 sensors over the last 30 flights. Deleting later flights changes nothing.</li>

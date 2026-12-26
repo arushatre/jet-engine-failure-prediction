@@ -259,8 +259,11 @@ function cancel() {
   cancelAnimationFrame(frame);
   say('d-status', '');
   say('d-caption', '');
-  if (run && !$('d-out').classList.contains('stale')) show(run.reply.trace.length);
-  else say('d-note', 'Stopped. Press Play to run these settings.');
+  if (run) show(run.reply.trace.length);
+  if (!run || $('d-out').classList.contains('stale')) {
+    if (run) say('d-status', 'Last run, before the guided run.');
+    say('d-note', 'Stopped. Press Play to run these settings.');
+  }
 }
 
 // On a small screen the answer is below the form: bring it into view, leaving focus where it is.
@@ -450,7 +453,7 @@ try {
       $('d-engine').add(other);
     }
   }
-  for (const s of Object.keys(SPREAD)) $('d-sensor').add(new Option(cap(sensorName(s)), s));
+  for (const s of Object.keys(SPREAD)) $('d-sensor').add(new Option(`Sensor ${s.slice(1)}: ${NAMES[s][0]} (${NAMES[s][1]})`, s));
   load(fromLink());
   $('d-form').addEventListener('invalid', () => { $('d-more').open = true; }, true); // or its message has nowhere to show
   $('d-form').addEventListener('change', () => {
@@ -462,6 +465,7 @@ try {
     const max = +$('d-from').max;
     if (kind !== 'swap' && +$('d-from').value > max) {
       $('d-from').value = max;
+      sync();
       say('d-note', `This engine’s start flight can be ${max} at most, so it moved there.`);
     }
     say('d-note', $('d-note').textContent || 'Press Play to run these settings.');
@@ -501,5 +505,6 @@ try {
 } catch (error) {
   console.error(error);
   $('d-out').hidden = true;
+  $('d-status').classList.add('failed');
   say('d-status', 'The demo data did not load. Reload the page.');
 }
