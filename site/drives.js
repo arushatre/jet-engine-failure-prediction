@@ -174,6 +174,8 @@ try{
   proof(); setSpan(span); score();
   for(const node of document.querySelectorAll('.drv'))node.hidden=false;
   $('p-load').textContent='';
+  // A link to #score arrives while that section is still hidden.
+  document.getElementById(location.hash.slice(1))?.scrollIntoView();
 }catch(error){
   console.error(error);
   $('p-load').textContent='The drive data did not load. Reload the page, or use the link below.';
