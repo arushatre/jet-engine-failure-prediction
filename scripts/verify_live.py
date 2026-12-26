@@ -46,7 +46,9 @@ def main(site):
                             capture_output=True, text=True).stdout.split()
     for path in (ROOT / name for name in listed):
         name = path.relative_to(ROOT / "site").as_posix()
-        check(f"{name} is the local file", fetch(f"{site}/{name}") == (200, path.read_bytes()))
+        status, served = fetch(f"{site}/{name}")
+        ok = status in ((200, 404) if name == "404.html" else (200,))
+        check(f"{name} is the local file", ok and served == path.read_bytes())
     check("home page", fetch(site)[0] == 200)
     check("health", parsed(fetch(f"{site}/api/health")[1]).get("status") == "ok")
     recordings = json.loads((OUT / "recordings.json").read_text())
