@@ -19,8 +19,13 @@ row). If the quarter after it is not public, nothing changes. If it is:
 4. Compare the challengers with the current settings (`results/challengers.json`).
 5. Write the next forecast as a workflow artifact, `next-forecast`, kept for 90 days.
 
-Results are committed by `github-actions[bot]`, from the default branch only. A quarter is handled
+Results and the site's data files (`site/*.json`) are committed by `github-actions[bot]`, from the default branch only. A quarter is handled
 once. If several are waiting, each weekly run takes one.
+
+Then one issue, "Review the forecast, deploy the site", is opened unless one is already open. The
+workflow does not deploy, so until someone does, the live site shows the old results. Pushes made
+with the workflow's built-in token do not start CI: run `scripts/verify.sh` on that commit before
+deploying.
 
 ## Promotion rule
 
@@ -43,6 +48,25 @@ will be published:
 
 This uses any promoted settings. `python -m drives.ledger make` does not.
 
+## Deploy and roll back
+
+Note the address of the live deployment first. The newest one in `vercel ls` may not be live, so use
+`vercel inspect https://jet-engine-failure-prediction.vercel.app`. Then:
+
+    vercel deploy --prod --skip-domain --yes   # builds, prints a URL, the live site stays as it was
+    vercel promote <url> --yes                 # makes it live
+    python scripts/verify_live.py              # compares the live site with this checkout
+
+If the check fails, go back with `vercel rollback <previous url>`.
+
+## Daily check of the live site
+
+`.github/workflows/live.yml` runs `python scripts/verify_live.py --light` from `main` every day, and
+by hand. It checks the home page, the API, the demo predictions and the published forecast files. It does
+not compare the site's files with `main`, because `main` may be ahead until the next deploy. If it
+fails twice in a row, a minute apart, one issue, "The live site check failed", is opened unless one is
+already open.
+
 ## By hand
 
 In GitHub: Actions, Quarterly, Run workflow. `dry_run` runs everything and keeps the artifacts but
@@ -56,7 +80,8 @@ Downloaded days are kept. If Backblaze replaces a bad file, delete the `drives-`
 Caches), or the old copy is used again.
 
 It also fails if a quarter is still not public 120 days after it ended, in case its address changed.
-Rerunning an old run cannot replace newer results: its commit conflicts and fails.
+Rerunning an old run cannot replace newer results: its commit conflicts and fails, or changes nothing
+and only reopens the review issue.
 
 ## Limits
 
@@ -66,7 +91,8 @@ Rerunning an old run cannot replace newer results: its commit conflicts and fail
   but needs no action. The job has 3 hours.
 - A day that Backblaze never releases blocks training until someone decides what to do.
 - Quarters come about 90 days apart, so in a quiet repo the schedule will often be paused when one
-  arrives. Then no issue is opened either. Check, and run it by hand.
+  arrives. Then no issue is opened either, and the daily check stops too. Check, and run it by
+  hand.
 - Three challengers over two windows, every quarter: at 95%, a lucky promotion will happen now and
   then.
 - No forecast is written from a quarter if the quarter after it is already public.

@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 
 from rul.features import build_features
 
@@ -213,25 +214,34 @@ class Detector:
                           [DONT_TRUST, CAUTION], TRUST)
         return Verdict(self.sensors, state, rank, cause, strength, unfamiliar, seen)
 
-    def estimate(self, df, hidden):
-        """Readings with every hidden or missing one replaced by its estimate from the others."""
-        z = self._z(df).to_numpy()
+    def _filled(self, z, hidden, weights):
+        """Estimates as readings. `weights` keeps the solution for each set of hidden sensors."""
         hidden = hidden | np.isnan(z)
         mean, cov = self.normal["reading"]
         filled = z.copy()
         for rows, keep in by_pattern(hidden):
-            out = np.setdiff1d(np.arange(z.shape[1]), keep)
+            out = np.flatnonzero(hidden[rows[0]])
             if len(out):
-                weights = np.linalg.solve(cov[np.ix_(keep, keep)], cov[np.ix_(keep, out)])
+                key = out.tobytes()
+                if key not in weights:
+                    weights[key] = np.linalg.solve(cov[np.ix_(keep, keep)], cov[np.ix_(keep, out)])
                 filled[np.ix_(rows, out)] = (
-                    mean[out] + (z[np.ix_(rows, keep)] - mean[keep]) @ weights)
-        return df.assign(**dict(zip(self.sensors, (filled * self.scale + self.mean).T)))
+                    mean[out] + (z[np.ix_(rows, keep)] - mean[keep]) @ weights[key])
+        return filled * self.scale + self.mean
+
+    def estimate(self, df, hidden):
+        """Readings with every hidden or missing one replaced by its estimate from the others."""
+        filled = self._filled(self._z(df).to_numpy(), hidden, {})
+        return df.assign(**dict(zip(self.sensors, filled.T)))
 
     def repaired_features(self, df, verdict, config):
         """Model features with each cycle's suspects estimated over the whole trailing window."""
         nothing = np.zeros(verdict.rank.shape, bool)
         features = build_features(self.estimate(df, nothing), self.sensors, config)
-        units = df["unit"].to_numpy()
+        z, weights = self._z(df).to_numpy(), {}
+        units, cycles = df["unit"].to_numpy(), df["cycle"].to_numpy()
+        repairs, size = [], 0
+        row, sensor, source = [], [], []  # features[row, sensor] comes from repair row `source`
         for rows, keep in by_pattern(verdict.rank > 0):
             suspects = [s for s in range(len(self.sensors)) if s not in keep]
             if not 0 < len(suspects) < REFUSE_AT:
@@ -239,10 +249,27 @@ class Detector:
             engines = np.isin(units, units[rows])
             hidden = np.zeros((engines.sum(), len(self.sensors)), bool)
             hidden[:, suspects] = True
-            repaired = build_features(self.estimate(df[engines], hidden),
-                                      [self.sensors[s] for s in suspects], config)
-            index = df.index[rows]
-            features.loc[index, repaired.columns] = repaired.loc[index]
+            estimated = self._filled(z[engines], hidden, weights)
+            for s in suspects:
+                repairs.append(pd.DataFrame({
+                    "repair": len(repairs), "unit": units[engines], "cycle": cycles[engines],
+                    "reading": estimated[:, s]}))
+                row.append(rows)
+                sensor.append(np.full(len(rows), s))
+                source.append(size + np.cumsum(engines)[rows] - 1)
+                size += len(estimated)
+        if not repairs:
+            return features
+        # Building features is slow per call, so each repair joins one table as engines of its own.
+        table = pd.concat(repairs, ignore_index=True)
+        table["unit"] = table.groupby(["repair", "unit"]).ngroup()
+        rebuilt = build_features(table, ["reading"], config).drop(columns="cycle", errors="ignore")
+        row, sensor, source = (np.concatenate(part) for part in (row, sensor, source))
+        for column in rebuilt:
+            names = [s + column.removeprefix("reading") for s in self.sensors]
+            values = features[names].to_numpy(copy=True)
+            values[row, sensor] = rebuilt[column].to_numpy()[source]
+            features[names] = values
         return features
 
 

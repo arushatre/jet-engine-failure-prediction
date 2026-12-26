@@ -1,0 +1,39 @@
+# Checks the public site every day. See docs/AUTOMATION.md.
+name: Live site
+on:
+  schedule:
+    - cron: "43 7 * * *"
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: live
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      # One retry, so a short network problem opens no issue.
+      - run: python scripts/verify_live.py --light || { sleep 60; python scripts/verify_live.py --light; }
+
+  issue:
+    needs: check
+    # A job that runs out of time counts as cancelled, not failed.
+    if: always() && needs.check.result != 'success'
+    permissions:
+      issues: write
+    uses: ./.github/workflows/issue.yml
+    with:
+      title: The live site check failed
+      body: "See ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
