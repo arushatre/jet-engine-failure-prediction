@@ -81,6 +81,7 @@ def main(site, light=False):
     check("feed is JSON and open to other sites",
           status == 200 and feed.get("schema") == 1
           and headers.get("Access-Control-Allow-Origin") == "*", reply)
+    check("feed lists a forecast", feed.get("forecasts"), reply)
     for entry in feed.get("forecasts", []):
         for name, file in entry["files"].items():
             local = hashlib.sha256((ROOT / "forecasts" / entry["folder"] / name).read_bytes())

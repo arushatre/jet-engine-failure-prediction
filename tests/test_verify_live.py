@@ -1,6 +1,9 @@
 """A feed file link is tried again before the live check fails it."""
 import hashlib
 import http.client
+import json
+
+import pytest
 
 from scripts import verify_live
 
@@ -33,3 +36,13 @@ def test_a_reply_cut_off_midway_is_a_failure_and_not_a_crash(monkeypatch):
 
     monkeypatch.setattr(verify_live.urllib.request, "urlopen", cut_off)
     assert verify_live.fetch("https://example.com")[0] == 0
+
+
+@pytest.mark.parametrize("forecasts, mark", [([], "FAIL"), ([{"folder": "x", "files": {}}], "ok  ")])
+def test_an_empty_feed_fails(monkeypatch, capsys, forecasts, mark):
+    feed = json.dumps({"schema": 1, "forecasts": forecasts}).encode()
+    monkeypatch.setattr(verify_live, "fetch", lambda url, body=None: (
+        (200, feed, {"Access-Control-Allow-Origin": "*"}) if url.endswith("/forecasts.json")
+        else (0, b"", {})))
+    assert verify_live.main("https://host", light=True) > 0
+    assert f"{mark} feed lists a forecast" in capsys.readouterr().out
