@@ -45,7 +45,8 @@ A repository owner can still delete or replace a release.
 
 ### Engines: 100 test engines
 
-Features, model and alert rule were frozen before the test set was scored.
+Features, model and alert rule were frozen before the test set was scored. Public history cannot prove
+it: the repo was [first pushed after the results](MODEL_CARD.md#what-the-public-history-shows).
 
 | Model | RMSE, capped at 125 | RMSE, raw | NASA score (lower is better) |
 |---|---|---|---|
@@ -69,6 +70,9 @@ Features, model and alert rule were frozen before the test set was scored.
 | Added noise, 2 SD | 72.9% | 42.9% |
 | Slow drift, +5 SD over 60 cycles | 51.9% | 14.5% |
 | Drift that copies normal wear | 21.7% | 11.0% |
+
+"Noticed" includes chance alarms: with no fault, the trust layer still left TRUST in 7.6% of the same
+windows (checked after the evaluation).
 
 Where it falls short:
 
@@ -120,8 +124,8 @@ first call, on a cold server, took 5400 ms.
   range widened. Three or more, or an unfamiliar engine, and no number is given.
 - **Drives:** one row per drive per forecast date, features from that day and earlier, split by
   time. The simplest model within one standard error of the best wins.
-- **Rules first:** each evaluation plan was [written and committed](docs/PREREGISTRATION.md) before
-  its result.
+- **Rules first:** the trust and drive test plans were [pushed publicly](docs/PREREGISTRATION.md)
+  before their results.
 
 ```mermaid
 flowchart LR
