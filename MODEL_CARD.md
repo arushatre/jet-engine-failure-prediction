@@ -191,6 +191,8 @@ when things became public. They cannot show that nobody looked at a result earli
 
 ## Limitations
 
+- The trust layer's intervals rest on 30 engines, and every injected fault started with 19 to
+  39 cycles left. Nothing here shows how it does with faults early in an engine's life.
 - Simulated data, one operating condition, one failure mode. Nothing here says how it would do on
   a real fleet.
 - 100 test engines, 25 at risk. One engine moves recall by 4 points.

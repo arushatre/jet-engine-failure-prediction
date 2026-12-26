@@ -213,6 +213,8 @@ hits / drives still on the list, counting only failures after the publishing dat
 
 ## Limitations
 
+- Each window was tested from a single forecast date. The intervals resample drives, so they do not
+  cover how much results change from one quarter to the next.
 - One drive model, in one company's data centres and workloads.
 - Only drives that reported on the forecast date are forecast. Some stop reporting just before a
   failure is recorded and are missed by design: 22 for the 90-day validation, 5 for the 182-day
