@@ -10,6 +10,11 @@
       "rmse_raw": 19.467907520332385,
       "nasa_score": 622.6805915501452
     },
+    "random_forest": {
+      "rmse_capped": 12.05416966015925,
+      "rmse_raw": 13.390262212770049,
+      "nasa_score": 243.782308207532
+    },
     "lightgbm": {
       "rmse_capped": 11.27612610933654,
       "rmse_raw": 12.63102420413717,
@@ -27,5 +32,28 @@
       "recall": 0.88,
       "lowest_rul_missed": 28
     }
-  ]
+  ],
+  "intervals_95": {
+    "rmse_capped": [
+      9.344485241071315,
+      13.098702864059492
+    ],
+    "recall": [
+      0.7368421052631579,
+      1.0
+    ]
+  },
+  "range": {
+    "coverage": 0.85,
+    "mean_width": 29.662362896687753
+  },
+  "early_warning": {
+    "cutoff": 30,
+    "caught": 25,
+    "missed": 0,
+    "false_alarms": 2,
+    "precision": 0.9259259259259259,
+    "recall": 1.0,
+    "lowest_rul_missed": null
+  }
 }

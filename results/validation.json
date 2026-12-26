@@ -40,16 +40,16 @@
       "rmse_capped_by_fold": [
         12.878645029438351,
         15.756243569054282,
-        15.978635359220698,
+        15.9786353592207,
         13.639004398057061,
-        13.252686944915116
+        13.252686944915117
       ],
       "rmse_capped_fold_mean": 14.3010430601371,
-      "rmse_capped_fold_sd": 1.4570935398289602,
+      "rmse_capped_fold_sd": 1.4570935398289604,
       "random_cuts": {
         "rmse_capped": 14.360303961788015,
         "rmse_raw": 32.6191562072786,
-        "nasa_score": 8166384.639390392
+        "nasa_score": 8166384.639390391
       },
       "rmse_capped_every_cycle": 12.887623124448222,
       "rmse_near_failure": 5.124712792374314
@@ -102,8 +102,20 @@
     "25-29": 0.624
   },
   "range": {
-    "coverage": 0.623,
-    "mean_width": 25.506224983269604
+    "before_margin": {
+      "coverage": 0.564,
+      "mean_width": 22.891039206370994
+    },
+    "coverage_by_fold": [
+      0.8025,
+      0.7425,
+      0.7225,
+      0.865,
+      0.8575
+    ],
+    "coverage": 0.798,
+    "mean_width": 27.078620221745656,
+    "margin": 2.523650990571287
   },
   "early_warning": {
     "recall_every_at_risk_cycle": 0.982,
