@@ -30,8 +30,9 @@ function rule(){
     .map((name,i)=>row(name,num(mine[i]),num(model[i])));
   const spend=c.error?[]:[row('Cost of replacing survivors',money(mine[1]*c.swap),money(model[1]*c.swap))];
   $('r-rows').replaceChildren(row('Drives listed',num(listed),num(listed)),...counts,...spend);
-  put('r-cost',c.error?`No cost shown. ${c.error} Fix it under “Replace, watch or leave”.`
-    :`Uses your cost of ${money(c.swap)} a replacement, set under “Replace, watch or leave”. Drives that left are unknown, not survivors. No savings figure: ${tooLate()}`);
+  const link=el('a',{href:'#action'},'Replace, watch or leave');
+  $('r-cost').replaceChildren(...c.error?[`No cost shown. ${c.error} Fix it under `,link,'.']
+    :[`Uses your cost of ${money(c.swap)} a replacement, set under `,link,`. Drives that left are unknown, not survivors. No savings figure: ${tooLate()}`]);
 }
 
 const svg=(tag,attrs)=>{

@@ -34,7 +34,7 @@ p,li{text-wrap:pretty}
 .wrap{max-width:1120px;margin-inline:auto;padding-inline:24px}
 .top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--page) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--rule)}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;min-height:56px;font-size:14px}
-.top b{font-weight:600}
+.top b{display:flex;align-items:center;gap:8px;font-weight:600}
 .top nav{display:flex;gap:4px;margin-inline:auto}
 .top nav a{padding:6px 10px;color:var(--mut);text-decoration:none}.top nav a:hover{color:var(--ink);text-decoration:underline}
 .skip{position:absolute;left:16px;top:-60px;z-index:6;padding:8px 14px;border-radius:8px;background:var(--card);box-shadow:inset 0 0 0 1px var(--rule)}
@@ -105,6 +105,7 @@ tbody tr:last-child>*{border-bottom:0;font-weight:650}
 .how b,.limits b{font-weight:600}
 .limits{margin:16px 0 0;padding-left:20px;max-width:60ch}
 .limits li+li{margin-top:8px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 48px;margin-top:20px}.two .limits{margin-top:10px}.two ul+h3{margin-top:28px}
 .demo{margin-top:28px}#checks .stats{margin-top:24px}
 .demo .box{margin-top:0}
 .bench{display:grid;grid-template-columns:264px minmax(0,1fr);gap:32px}
@@ -150,7 +151,7 @@ tbody tr:last-child>*{border-bottom:0;font-weight:650}
 footer{margin-top:88px;border-top:1px solid var(--rule);padding-block:24px 40px;font-size:13px;color:var(--mut)}
 footer p+p{margin-top:8px}footer p{max-width:64ch}
 footer nav{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:12px}
-@media (max-width:900px){.bench{grid-template-columns:minmax(0,1fr);gap:20px}.kinds{grid-template-columns:repeat(3,minmax(0,1fr))}#d-what{min-height:3.2em}.grid{grid-template-columns:repeat(10,minmax(0,1fr))}.tile{aspect-ratio:auto;min-height:40px}.how{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){.bench{grid-template-columns:minmax(0,1fr);gap:20px}.kinds{grid-template-columns:repeat(3,minmax(0,1fr))}#d-what{min-height:3.2em}.grid{grid-template-columns:repeat(10,minmax(0,1fr))}.tile{aspect-ratio:auto;min-height:40px}.how,.two{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:640px){
 .top nav{display:none}.wrap{padding-inline:16px}.hero{padding-top:24px}.lead{font-size:16px;margin-top:12px}.go{margin-top:14px;gap:4px 16px}.go .note{margin:0;flex-basis:100%}
 .stats{margin-top:32px}.stats li{padding:16px 10px 0 0}.stats li+li{padding-left:10px}.stats b{font-size:24px}.stats span{font-size:12px}
@@ -236,7 +237,7 @@ summary{cursor:pointer;width:fit-content;min-height:24px}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="top"><div class="wrap"><b>Failcast</b><nav aria-label="On this page"><a href="#demo">Break it</a><a href="#public">Forecast</a><a href="#score">Scoreboard</a><a href="#fleet">Engines</a><a href="#limits">Limits</a></nav><a href="https://github.com/arushatre/jet-engine-failure-prediction">Code on GitHub</a></div></header>
+<header class="top"><div class="wrap"><b><img src="/favicon.svg" alt="" width="20" height="20">Failcast</b><nav aria-label="On this page"><a href="#demo">Break it</a><a href="#public">Forecast</a><a href="#score">Scoreboard</a><a href="#fleet">Engines</a><a href="#limits">Limits</a></nav><a href="https://github.com/arushatre/jet-engine-failure-prediction">Code on GitHub</a></div></header>
 <main class="wrap" id="main" tabindex="-1">
 <div class="hero">
 <h1>It predicts which machines will die, and tells you when not to trust it.</h1>
@@ -325,16 +326,33 @@ summary{cursor:pointer;width:fit-content;min-height:24px}
 <tbody id="p-rows"></tbody>
 </table></div>
 <div class="ctl"><button type="button" id="p-more" aria-controls="p-table">Show all</button></div>
-<p class="note">Main signals are what raised the model’s number most. They are not proven causes. SMART 187 is the drive’s own count of read errors it could not fix. Action follows the costs you set under “Replace, watch or leave”.</p>
+<p class="note">Main signals are what raised the model’s number most. They are not proven causes. SMART 187 is the drive’s own count of read errors it could not fix. Action follows the costs you set under <a href="#action">Replace, watch or leave</a>.</p>
 <p class="note">Take the data: <a href="forecasts.json">every forecast’s status, scores and files as JSON</a>, or <a id="p-csv">every drive’s chance as CSV</a>.</p>
 <div class="detail">
 <h3>Check that nothing was changed</h3>
 <p class="sub">Download the files from the <a id="p-release">public release</a> into one folder and run this there. Every line should say OK.</p>
 <p><code>shasum -a 256 -c SHA256SUMS</code></p>
-<p class="sub">SHA-256 of each published file:</p>
-<dl id="p-sums"></dl>
+<details><summary id="p-files">SHA-256 of each file</summary><dl id="p-sums"></dl></details>
 </div>
 </div>
+</div>
+</section>
+
+<section aria-labelledby="action" class="drv" hidden>
+<h2 id="action">Replace, watch or leave</h2>
+<p class="sub">Replace a drive when its chance of failing times the cost of a failure is above the cost of replacing it early; watch it when that is above half the replacement cost; otherwise leave it.</p>
+<div class="box">
+<div class="costs">
+<label>Cost of an unplanned failure, $ (assumption)<input id="a-fail" type="number" min="0" step="any" inputmode="decimal" value="600" aria-describedby="a-error"></label>
+<label>Cost of an early replacement, $ (assumption)<input id="a-swap" type="number" min="0" step="any" inputmode="decimal" value="200" aria-describedby="a-error"></label>
+</div>
+<p class="note">Both costs are made-up starting values. Put in your own.</p>
+<p id="a-error" aria-live="polite"></p>
+<div class="ctl spans" role="group" aria-labelledby="a-span"><span id="a-span">Window</span></div>
+<p id="a-rule" aria-live="polite"></p>
+<ul class="counts" id="a-counts" aria-live="polite"></ul>
+<p class="note">Counts cover every drive in the live forecast. Its windows start at the data cutoff, not today. The rule assumes an early replacement avoids the whole failure cost.</p>
+<p class="note"><span id="a-low"></span> <a href="https://github.com/arushatre/jet-engine-failure-prediction/blob/main/docs/MODEL_CARD_DRIVES.md">Read the drive model card</a>.</p>
 </div>
 </section>
 
@@ -380,24 +398,6 @@ summary{cursor:pointer;width:fit-content;min-height:24px}
 <p class="note">With the signals that raised the model’s number most. They are not proven causes.</p>
 <ul id="m-survived"></ul>
 </details>
-</div>
-</section>
-
-<section aria-labelledby="action" class="drv" hidden>
-<h2 id="action">Replace, watch or leave</h2>
-<p class="sub">Replace a drive when its chance of failing times the cost of a failure is above the cost of replacing it early; watch it when that is above half the replacement cost; otherwise leave it.</p>
-<div class="box">
-<div class="costs">
-<label>Cost of an unplanned failure, $ (assumption)<input id="a-fail" type="number" min="0" step="any" inputmode="decimal" value="600" aria-describedby="a-error"></label>
-<label>Cost of an early replacement, $ (assumption)<input id="a-swap" type="number" min="0" step="any" inputmode="decimal" value="200" aria-describedby="a-error"></label>
-</div>
-<p class="note">Both costs are made-up starting values. Put in your own.</p>
-<p id="a-error" aria-live="polite"></p>
-<div class="ctl spans" role="group" aria-labelledby="a-span"><span id="a-span">Window</span></div>
-<p id="a-rule" aria-live="polite"></p>
-<ul class="counts" id="a-counts" aria-live="polite"></ul>
-<p class="note">Counts cover every drive in the live forecast. Its windows start at the data cutoff, not today. The rule assumes an early replacement avoids the whole failure cost.</p>
-<p class="note"><span id="a-low"></span> <a href="https://github.com/arushatre/jet-engine-failure-prediction/blob/main/docs/MODEL_CARD_DRIVES.md">Read the drive model card</a>.</p>
 </div>
 </section>
 
@@ -480,23 +480,30 @@ summary{cursor:pointer;width:fit-content;min-height:24px}
 </section>
 
 <section aria-labelledby="limits">
-<h2 id="limits">What it can’t tell you about engines</h2>
+<h2 id="limits">Limits</h2>
+<div class="two">
+<div>
+<h3>Engines</h3>
 <ul class="limits">
 <li><b>The data is simulated.</b> NASA’s C-MAPSS FD001 has one operating condition and one kind of failure, so this says nothing about real fleets.</li>
 <li><b>100 engines is a small test.</b> The 95% interval on the error is 9.3 to 13.1 flights. Expect about 13 on new engines.</li>
 <li><b>The early warning came later.</b> I added it, the range and the random forest after the test engines had been opened, so treat those results as secondary.</li>
 <li><b>Healthy engines look alike.</b> The model stops counting at 125 flights left, and errors are measured against that cap.</li>
 </ul>
-</section>
-
-<section aria-labelledby="source">
-<h2 id="source">Where the drive data comes from</h2>
+</div>
+<div>
+<h3>Hard drives</h3>
 <ul class="limits">
 <li><b>Real drives.</b> The data is the <a href="https://www.backblaze.com/cloud-storage/resources/hard-drive-test-data">Backblaze Hard Drive Test Data</a>.</li>
 <li><b>One drive model only.</b> Nothing here says whether a brand or a model is good or bad.</li>
+</ul>
+<h3>Both</h3>
+<ul class="limits">
 <li><b>Not for real maintenance decisions.</b> Failcast is a demonstration.</li>
 <li><b>No endorsement.</b> Neither Backblaze nor NASA has reviewed or endorsed this.</li>
 </ul>
+</div>
+</div>
 </section>
 <script type="module" src="drives.js"></script>
 <script type="module" src="insights.js"></script>

@@ -89,6 +89,7 @@ function proof(){
   const live=data.live;
   $('p-sums').replaceChildren(...Object.entries(live.sha256).map(([name,digest])=>
     el('div',{},el('dt',{},name),el('dd',{},el('code',{},digest)))));
+  $('p-files').textContent=`SHA-256 of the ${Object.keys(live.sha256).length} files`;
   $('p-release').href=live.release; $('p-csv').href=live.csv;
 }
 
