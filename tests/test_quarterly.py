@@ -2,7 +2,9 @@ import json
 from datetime import date
 from functools import partial
 
+import lightgbm
 import numpy as np
+import pandas as pd
 import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
@@ -94,6 +96,21 @@ def test_the_next_forecast_uses_promoted_settings_and_goes_to_review(tmp_path, m
     assert folder == tmp_path / "2026-12-31"
     assert chosen[90][0] == better and chosen[90][1].model.feature_contri.count(0) == 7
     assert chosen[182][0] == ledger.frozen_settings()[182]
+
+
+def test_switched_off_features_are_never_used():
+    rng = np.random.default_rng(0)
+    x = pd.DataFrame(rng.random((3000, len(quarterly.FEATURES))), columns=quarterly.FEATURES)
+    y = (x[quarterly.RUNNING_TOTALS[0]] + x["smart_187_raw"] > 1.2).astype(int)
+    (settings,) = quarterly.CHALLENGERS[90].values()
+
+    def splits(**settings):
+        model = lightgbm.LGBMClassifier(**quarterly.LIGHTGBM | settings).fit(x, y)
+        return pd.Series(model.feature_importances_, quarterly.FEATURES)
+
+    assert splits(num_leaves=15)[quarterly.RUNNING_TOTALS[0]] > 0
+    used = splits(**settings)
+    assert used[quarterly.RUNNING_TOTALS].sum() == 0 and used["smart_187_raw"] > 0
 
 
 def test_no_live_forecast_when_the_following_quarter_is_already_public(world):

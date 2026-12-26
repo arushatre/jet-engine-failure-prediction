@@ -103,5 +103,6 @@ and only reopens the review issue.
 - One challenger for 90 days and three for 182, every quarter: at 95%, a lucky promotion will happen now and
   then.
 - After the first promotion for a window, its original settings leave the comparison. They can only
-  come back by hand.
+  come back by hand. The 90-day window has a single challenger, so after its promotion nothing is compared
+  there until someone lists a new one.
 - No forecast is written from a quarter if the quarter after it is already public.

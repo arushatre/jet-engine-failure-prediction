@@ -50,7 +50,8 @@ Q1 2027 for 182 days (from 2026-09-30).
 This is not evidence that any model is better. The periods had been used before, and with 8 tries per window a lucky pass is likely
 enough. It only decides what is compared on new data. The live forecast and the frozen settings did not change.
 
-18 runs were made, all with the code of commit `9ece286`, none crashed or was stopped. The numbers come from
+18 runs were made, all with the code of commit `9ece286`, none crashed or was stopped. The plan above was public before the
+runs. The code was committed locally before them but pushed after, so its order rests on this statement. The numbers come from
 `results/challenger_search.json`. PR-AUC per fold is in the order of the table of folds. The gain is against the same
 window's baseline, with its 95% interval.
 
