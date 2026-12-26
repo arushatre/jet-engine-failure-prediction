@@ -21,3 +21,5 @@ def test_metrics_at_k():
     y = np.array([1.0] * 50 + [0.0] * 950)
     m = metrics(y, y, y)
     assert (m["precision_at_k"], m["recall_at_k"], m["lift_at_k"], m["brier"]) == (0.5, 1, 10, 0)
+    same = metrics(y, np.zeros(1000), np.full(1000, 0.05))
+    assert (same["precision_at_k"], same["lift_at_k"]) == (0.05, 1)

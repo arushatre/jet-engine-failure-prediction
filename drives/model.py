@@ -128,9 +128,11 @@ def choose(auc, samples):
 
 def metrics(y, score, probability):
     top = np.argsort(-score, kind="stable")[:K]
-    return {"pr_auc": float(average_precision_score(y, score)), "hits_at_k": int(y[top].sum()),
-            "precision_at_k": float(y[top].mean()), "lift_at_k": float(y[top].mean() / y.mean()),
-            "recall_at_k": float(y[top].sum() / y.sum()),
+    # With one score for everyone the top K is a random pick, so give its expected hits.
+    hits = float(y[top].sum() if np.ptp(score) else K * y.mean())
+    return {"pr_auc": float(average_precision_score(y, score)), "hits_at_k": hits,
+            "precision_at_k": hits / K, "lift_at_k": hits / K / float(y.mean()),
+            "recall_at_k": hits / float(y.sum()),
             "brier": float(np.mean((probability - y) ** 2)),
             "mean_probability": float(probability.mean())}
 
@@ -148,8 +150,8 @@ def validate(window):
     scores = {name: model.score(held) for name, model in fitted.items()}
     report = {name: metrics(truth, scores[name], fitted[name].probability(held)) for name in fitted}
     samples = bootstrap(truth, scores)
-    for name in report:
-        report[name]["pr_auc_95"] = np.quantile(samples[name], [0.025, 0.975]).tolist()
+    for name, scored in report.items():
+        scored["pr_auc_95"] = np.quantile(samples[name], [0.025, 0.975]).tolist()
     auc = {name: r["pr_auc"] for name, r in report.items()}
     return {"last_training_date": str(last), "validation_date": str(day), "k": K,
             "training_rows": int(known.sum()), "training_failures": int(y.sum()),

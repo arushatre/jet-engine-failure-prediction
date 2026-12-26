@@ -1,4 +1,5 @@
 from datetime import date, timedelta
+from itertools import pairwise
 
 import numpy as np
 import pandas as pd
@@ -58,4 +59,4 @@ def test_outcomes_after_the_cutoff_cannot_leak(folder):
 def test_training_days_leave_room_for_history():
     days = ds.training_days(date(2025, 3, 30), START)
     assert days[-1] == date(2025, 3, 30) and days[0] >= START + timedelta(30)
-    assert {(b - a).days for a, b in zip(days, days[1:])} == {14}
+    assert {(b - a).days for a, b in pairwise(days)} == {14}
