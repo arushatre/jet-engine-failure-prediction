@@ -259,8 +259,8 @@ function cancel() {
   cancelAnimationFrame(frame);
   say('d-status', '');
   say('d-caption', '');
-  if (run && !$('d-out').classList.contains('stale')) show(run.reply.trace.length);
-  else {
+  if (run) show(run.reply.trace.length);
+  if (!run || $('d-out').classList.contains('stale')) {
     if (run) say('d-status', 'Last run, before the guided run.');
     say('d-note', 'Stopped. Press Play to run these settings.');
   }
@@ -505,5 +505,6 @@ try {
 } catch (error) {
   console.error(error);
   $('d-out').hidden = true;
+  $('d-status').classList.add('failed');
   say('d-status', 'The demo data did not load. Reload the page.');
 }
