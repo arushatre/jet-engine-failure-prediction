@@ -1,0 +1,181 @@
+const $=id=>document.getElementById(id);
+const num=n=>n.toLocaleString('en-US');
+const RULE='warning rule', SIGNAL='30-day change in SMART 187';
+const NAMES={model:'Failcast model',[SIGNAL]:'30-day rise in SMART 187 alone',[RULE]:'Warning rule'};
+const OUTCOME={f:'failed (hit)',s:'survived (miss)',l:'left without a failure (no hit)'};
+const KINDS={'LOCKED TEST':'Locked test',BACKTEST:'Backtest',LIVE:'Live forecast'};
+const DAY=864e5;
+const utc=iso=>Date.parse(iso+'T00:00:00Z');
+const date=iso=>new Date(utc(iso)).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+const days=n=>`${num(n)}\u00a0day${n===1?'':'s'}`;
+let data, span='182', all=false, pick=0, mark=0;
+
+function el(tag,attrs={},...kids){
+  const node=document.createElement(tag);
+  for(const [k,v] of Object.entries(attrs))k.startsWith('on')?node.addEventListener(k.slice(2),v):node.setAttribute(k,v);
+  node.append(...kids);
+  return node;
+}
+
+// Whole days from the visitor's own calendar date to the closing day.
+function countdown(closes){
+  const now=new Date(), left=Math.round((utc(closes)-Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()))/DAY);
+  if(left>0)return `${days(left)} until it closes`;
+  return left===0?'closes today':'window closed, results not released yet';
+}
+
+// Chances and thresholds as whole steps of 1/bins_per_one, so rows and counts always agree.
+const step=p=>Math.ceil(Math.round(p*1e8)/(1e8/data.bins_per_one));
+const pct=steps=>`${+(steps*100/data.bins_per_one).toFixed(2)}%`;
+// A threshold can round to no steps at all, which must not read as a zero chance.
+const line=steps=>steps?`a ${pct(steps)} chance`:`a threshold below ${pct(1)}`;
+const about=n=>num(Math.round(n));
+
+function costs(){
+  const read=(id,name)=>{
+    const text=$(id).value.trim(), v=Number(text);
+    if(!text)return {error:`Enter the ${name} (a number above zero). The box is empty or not a number.`};
+    if(!(v>0)||!isFinite(v))return {error:`The ${name} must be above zero.`};
+    return {v};
+  };
+  const fail=read('a-fail','cost of an unplanned failure'), swap=read('a-swap','cost of an early swap');
+  $('a-fail').setAttribute('aria-invalid',!!fail.error); $('a-swap').setAttribute('aria-invalid',!!swap.error);
+  if(fail.error||swap.error)return {error:fail.error||swap.error};
+  const ratio=swap.v/fail.v, n=data.bins_per_one;
+  return {swap:Math.round(ratio*n),watch:Math.round(ratio*n/2),
+    note:ratio>=1?'An early swap costs at least as much as the failure it prevents, so no drive is worth swapping.':''};
+}
+const action=(p,c)=>step(p)>c.swap?'Swap':step(p)>c.watch?'Watch':'Leave';
+
+function reason([signal,value]){
+  const m=signal.match(/^(.*), change over (\d+) days$/);
+  if(value===null)return `${signal}: not reported`;
+  if(!m)return `${signal}: ${num(value)}`;
+  return value?`${m[1]} ${value>0?'up':'down'} ${num(Math.abs(value))} in ${m[2]} days`:`${m[1]} unchanged over ${m[2]} days`;
+}
+
+function publicView(){
+  const live=data.live, w=live.windows[span], c=costs();
+  const rest=` · ${span}-day window, ${date(w.opens)} to ${date(w.closes)} · ${w.status==='PENDING'?countdown(w.closes):'see the scoreboard'}`;
+  // This view redraws as costs are typed; rewriting a live region would announce it every time.
+  if($('p-state').textContent!==w.status+rest)$('p-state').replaceChildren(el('b',{},w.status),rest);
+  const after=Math.round((utc(w.closes)-utc(live.published))/DAY), total=Math.round((utc(w.closes)-utc(w.opens))/DAY)+1;
+  $('p-claim').textContent=`${live.statement} ${after<total/2
+    ?`Most of this window had already happened by then: only ${days(after)} of ${num(total)} came after publishing. Only those were still in the future then.`
+    :`Part of this window had already happened by then. ${days(after)} of ${num(total)} came after publishing. Only those were still in the future then.`}`;
+  $('p-expect').textContent=`The model expects about ${num(w.expected_failures)} failures among all ${num(live.drives)} drives, about ${num(w.expected_in_top_k)} of them among the ${w.top.length} listed. Expected totals have tended to run low.`;
+  const shown=all?w.top:w.top.slice(0,10);
+  $('p-rows').replaceChildren(...shown.map(([serial,p,why],i)=>el('tr',{},
+    el('td',{},String(i+1)),
+    el('th',{scope:'row'},el('code',{},serial),el('span',{},why.map(reason).join('; '))),
+    el('td',{},`${(p*100).toFixed(1)}%`),
+    el('td',{},c.error?'Not set':action(p,c)))));
+  $('p-more').textContent=all?'Show first 10':`Show all ${w.top.length}`;
+  $('p-more').setAttribute('aria-expanded',all);
+}
+
+function actionView(){
+  const c=costs(), w=data.live.windows[span];
+  $('a-error').textContent=c.error||c.note;
+  if(c.error){$('a-rule').textContent='No result until both costs are valid.';$('a-counts').replaceChildren();return}
+  const above=t=>w.bins.reduce((sum,[b,n])=>b>t?sum+n:sum,0);
+  const swap=above(c.swap), watch=above(c.watch)-swap;
+  const n=data.bins_per_one;
+  $('a-rule').textContent=`Over ${span} days: `+(c.swap<n?`swap above ${line(c.swap)}, watch above ${line(c.watch)}, otherwise leave.`
+    :c.watch<n?`swap none, watch above ${line(c.watch)}, otherwise leave.`:'leave every drive.');
+  $('a-counts').replaceChildren(...[['swap',swap],['watch',watch],['leave',data.live.drives-swap-watch]]
+    .map(([name,n])=>el('li',{},el('b',{},num(n)),el('span',{},`${n===1?'drive':'drives'} to ${name}`))));
+}
+
+function proof(){
+  const live=data.live;
+  $('p-sums').replaceChildren(...Object.entries(live.sha256).map(([name,digest])=>
+    el('div',{},el('dt',{},name),el('dd',{},el('code',{},digest)))));
+  $('p-release').href=live.release;
+}
+
+const publishing=s=>s.kind==='BACKTEST'?'the simulated publishing date':'the publishing date';
+
+function markText(s,i){
+  const [serial,code,failed]=s.marks[i];
+  const when=code==='f'?` on ${date(failed)}${s.published?`, ${failed>s.published?'after':failed<s.published?'before':'on'} ${publishing(s)}`:''}`
+    :code==='s'?`: no failure by ${date(s.closes)}`:': stopped reporting with no recorded failure';
+  return `Rank ${i+1}, ${serial}: ${OUTCOME[code]}${when}.`;
+}
+
+function score(){
+  const s=data.scored[pick], model=s.lists.model;
+  document.querySelectorAll('#s-picks button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.pick===pick));
+  $('s-title').textContent=`${KINDS[s.kind]}: top ${model.listed} from data to ${date(s.cutoff)}, ${s.days} days`;
+  $('s-what').textContent=(s.kind==='LIVE'
+    ?`Published on ${date(s.published)}, before the results were released.`
+    :s.kind==='BACKTEST'
+    ?`Made after the outcomes were known. The publishing date (${date(s.published)}) is simulated. Backtests overlap dates used to choose the settings, so they show that the loop works and are not new evidence.`
+    :'Settings frozen first, then this test was opened once. It was scored as one window, with no publishing date.'
+      +(s.days===182?' Part of this window had been seen before the test was opened.':''))
+    +` The model expected about ${about(s.expected_failures)} failures among ${num(s.drives)} drives; ${num(s.failures)} happened.`;
+  $('s-rows').replaceChildren(...['model',SIGNAL,RULE].map(key=>{
+    const l=s.lists[key], bar=el('i',{'aria-hidden':'true'},el('i',{}));
+    bar.firstChild.style.width=l.hits/l.listed*100+'%';
+    return el('tr',key==='model'?{class:'own'}:{},el('th',{scope:'row'},NAMES[key]),
+      el('td',{},el('span',{},String(l.hits)),bar),el('td',{},String(l.misses)),el('td',{},String(l.left_without_a_failure)));
+  }));
+  const a=s.after, got=l=>`${l.hits} of ${l.listed}`;
+  $('s-after').textContent=a?`After ${publishing(s)} only: hits out of the drives still on each list were ${got(a.model)} for the model, ${got(a[SIGNAL])} for SMART 187 alone and ${got(a[RULE])} for the warning rule.`:'';
+  $('s-grid').replaceChildren(...s.marks.map(([,code],i)=>{
+    const t=el('button',{type:'button',class:`tile o-${code}`,'aria-label':markText(s,i),onclick:()=>select(i)},String(i+1));
+    if(code==='s')t.append(el('i',{class:'m miss'}));
+    return t;
+  }));
+  const missed=s.marks.flatMap(([serial,code],i)=>code==='s'?[el('li',{},`Rank ${i+1}, `,el('code',{},serial))]:[]);
+  $('s-missed-sum').textContent=`List the misses: ${missed.length} listed drives that survived`;
+  $('s-missed').replaceChildren(...missed);
+  select(0);
+}
+
+function select(i,focus){
+  mark=i;
+  const tiles=$('s-grid').children;
+  [...tiles].forEach((t,j)=>{t.setAttribute('aria-pressed',j===i);t.tabIndex=j===i?0:-1});
+  $('s-say').textContent=markText(data.scored[pick],i);
+  if(focus)tiles[i].focus();
+}
+
+function setSpan(value){
+  span=value;
+  document.querySelectorAll('[data-span]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.span===span));
+  publicView(); actionView();
+}
+
+try{
+  const reply=await fetch('drives.json');
+  if(!reply.ok)throw new Error(reply.status);
+  data=await reply.json();
+  const live=data.live;
+  $('p-lead').textContent=`Published ${date(live.published)} from data up to ${date(live.data_cutoff)}. It ranks ${num(live.drives)} hard drives of one model (${live.drive_model}) by the chance that each fails, and lists the highest.`;
+  for(const group of document.querySelectorAll('.spans'))
+    group.append(...Object.keys(live.windows).sort((a,b)=>b-a).map(d=>
+      el('button',{type:'button','data-span':d,onclick:()=>setSpan(d)},`${d} days`)));
+  $('s-picks').append(...Object.entries(KINDS).flatMap(([kind,name])=>{
+    const buttons=data.scored.flatMap((s,i)=>s.kind===kind?[el('button',{type:'button','data-pick':i,
+      onclick:()=>{pick=i;score()}},`${date(s.cutoff)}, ${s.days} days`)]:[]);
+    return buttons.length?[el('div',{class:'ctl',role:'group','aria-label':name},
+      el('span',{'aria-hidden':'true'},name),...buttons)]:[];
+  }));
+  $('p-more').addEventListener('click',()=>{all=!all;publicView()});
+  for(const id of ['a-fail','a-swap'])$(id).addEventListener('input',()=>{publicView();actionView()});
+  $('s-grid').addEventListener('keydown',k=>{
+    const cols=getComputedStyle($('s-grid')).gridTemplateColumns.split(' ').length, n=data.scored[pick].marks.length;
+    const to={ArrowRight:mark+1,ArrowLeft:mark-1,ArrowDown:mark+cols,ArrowUp:mark-cols,Home:0,End:n-1}[k.key];
+    if(to===undefined)return;
+    k.preventDefault();
+    if(to>=0&&to<n)select(to,true);
+  });
+  proof(); setSpan(span); score();
+  for(const node of document.querySelectorAll('.drv'))node.hidden=false;
+  $('p-load').textContent='';
+}catch(error){
+  console.error(error);
+  $('p-load').textContent='The drive data did not load. Reload the page, or use the link below.';
+  $('p-fallback').hidden=false;
+}
