@@ -413,3 +413,10 @@ def test_the_readme_must_change_when_a_live_window_is_scored(monkeypatch):
                         lambda name: ledger if name == "ledger" else real(name))
     with pytest.raises(AssertionError):
         test_readme_numbers()
+
+
+def test_the_lead_over_logistic_regression_is_clear_at_90_days_only():
+    tests = load("drives_test")
+    low = {w: tests[w]["chosen_minus_baseline_95"]["logistic regression"]["pr_auc"][0] for w in ("90", "182")}
+    assert low["90"] > 0 > low["182"]
+    check((ROOT / "README.md").read_text(), ["Against logistic regression, even that lead is clear at 90 days only."])

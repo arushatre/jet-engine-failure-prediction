@@ -153,7 +153,8 @@ from 0.365 to 0.362 at 90 days and from 0.320 to 0.315 at 182 days. The Brier sc
 were seen. At 182 days it expected 218 and 272 were seen.
 
 The tables leave out censored drives (152 at 90 days, 212 at 182 days), because their outcome is not
-known. "Predicted" is the average chance given in the band. "Seen" is the share that failed.
+known. Leaving is not always final: some drives report again after a week or more of silence.
+"Predicted" is the average chance given in the band. "Seen" is the share that failed.
 
 90 days:
 

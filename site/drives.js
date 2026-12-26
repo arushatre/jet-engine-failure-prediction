@@ -209,7 +209,7 @@ try{
     return buttons.length?[el('div',{class:'ctl',role:'group','aria-label':`${name}, data to`},
       el('span',{'aria-hidden':'true'},`${name}, data to`),...buttons)]:[];
   }));
-  $('p-more').addEventListener('click',()=>{all=!all;publicView()});
+  $('p-more').addEventListener('click',()=>{all=!all;publicView();if(!all)$('p-more').scrollIntoView({block:'center'})});
   for(const id of ['a-fail','a-swap'])$(id).addEventListener('input',()=>{publicView();actionView()});
   $('s-grid').addEventListener('keydown',k=>{
     const cols=getComputedStyle($('s-grid')).gridTemplateColumns.split(' ').length, n=data.scored[pick].marks.length;
