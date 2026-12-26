@@ -43,7 +43,7 @@ A repository owner can still delete or replace a release.
 
 ## Use the data
 
-- Feed of every forecast, with its status, scores and file hashes:
+- Feed of every forecast, with its status and scores, plus file hashes for live ones:
   https://jet-engine-failure-prediction.vercel.app/forecasts.json
 - Every drive's chance in the live forecast:
   [all_drives.csv](https://raw.githubusercontent.com/arushatre/jet-engine-failure-prediction/refs/tags/forecast-2026-09-30/forecasts/2026-09-30/all_drives.csv)

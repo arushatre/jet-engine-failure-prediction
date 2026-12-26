@@ -63,7 +63,8 @@ def test_the_feed_is_fresh_and_matches_the_published_files():
     assert FEED.read_text() == build_feed()
     feed = json.loads(FEED.read_text())
     assert feed["schema"] == 1 and feed["disclaimer"] and "Backblaze" in feed["credit"]
-    assert [e["folder"] for e in feed["forecasts"]] == ["2026-09-30"]
+    live = sorted(p.parent.name for p in (ROOT / "forecasts").glob("*/forecast.json"))
+    assert live and [e["folder"] for e in feed["forecasts"]] == live
     for entry in feed["forecasts"]:
         folder = ROOT / "forecasts" / entry["folder"]
         sums = dict(line.split()[::-1] for line in (folder / "SHA256SUMS").read_text().splitlines())
@@ -88,7 +89,8 @@ def test_the_feed_scores_are_the_ledgers():
     ledger = {e["folder"]: e for e in read("results/ledger.json")}
     for entry in feed["forecasts"] + feed["backtests"]:
         for days, window in entry["windows"].items():
-            saved = ledger[entry["folder"]]["windows"][days]
+            scored = ledger.get(entry["folder"], {})
+            saved = scored.get("windows", {}).get(days, {"status": scored.get("status", "PENDING")})
             assert window["status"] == saved["status"]
             assert ("score" in window) == (saved["status"] == "SCORED")
             if "score" in window:

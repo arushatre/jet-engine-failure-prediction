@@ -142,7 +142,7 @@ def feed_entry(folder, scores):
                 "drives": result["drives"], "failures": result["failures"], "lists": result["lists"],
                 "after_publishing": {k: after[k] for k in ("drives", "failures", "lists")}}
     keys = ("kind", "published", "simulated_publishing_date", "data_cutoff", "drive_model",
-            "drives", "statement")
+            "drives", "statement", "corrects")
     return {"folder": name} | {k: forecast[k] for k in keys if k in forecast} | {"windows": windows}
 
 
