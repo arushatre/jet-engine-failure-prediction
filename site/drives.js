@@ -8,7 +8,7 @@ const DAY=864e5;
 const utc=iso=>Date.parse(iso+'T00:00:00Z');
 const date=iso=>new Date(utc(iso)).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
 const days=n=>`${num(n)}\u00a0day${n===1?'':'s'}`;
-let data, span='182', all=false, pick=0, mark=0;
+let data, chances, span='182', all=false, pick=0, mark=0;
 
 function el(tag,attrs={},...kids){
   const node=document.createElement(tag);
@@ -24,11 +24,11 @@ function countdown(closes){
   return left===0?'closes today':'window closed, results not released yet';
 }
 
-// Chances and thresholds as whole steps of 1/bins_per_one, so rows and counts always agree.
-const step=p=>Math.ceil(Math.round(p*1e8)/(1e8/data.bins_per_one));
-const pct=steps=>`${+(steps*100/data.bins_per_one).toFixed(2)}%`;
-// A threshold can round to no steps at all, which must not read as a zero chance.
-const line=steps=>steps?`a ${pct(steps)} chance`:`a threshold below ${pct(1)}`;
+// Chances are whole numbers of 1e-8, so "chance x failure cost > swap cost" needs no rounding.
+const UNIT=1e8;
+const above=(v,c,times=1)=>v*times*c.fail>c.swap*UNIT;
+// A threshold can round to nothing, which must not read as a zero chance.
+const line=t=>+(t*100).toFixed(2)?`a ${+(t*100).toFixed(2)}% chance`:'a threshold below 0.01%';
 const about=n=>num(Math.round(n));
 
 function costs(){
@@ -41,11 +41,10 @@ function costs(){
   const fail=read('a-fail','cost of an unplanned failure'), swap=read('a-swap','cost of an early swap');
   $('a-fail').setAttribute('aria-invalid',!!fail.error); $('a-swap').setAttribute('aria-invalid',!!swap.error);
   if(fail.error||swap.error)return {error:fail.error||swap.error};
-  const ratio=swap.v/fail.v, n=data.bins_per_one;
-  return {swap:Math.round(ratio*n),watch:Math.round(ratio*n/2),
-    note:ratio>=1?'An early swap costs at least as much as the failure it prevents, so no drive is worth swapping.':''};
+  return {fail:fail.v,swap:swap.v,
+    note:swap.v>=fail.v?'An early swap costs at least as much as the failure it prevents, so no drive is worth swapping.':''};
 }
-const action=(p,c)=>step(p)>c.swap?'Swap':step(p)>c.watch?'Watch':'Leave';
+const action=(p,c)=>{const v=Math.round(p*UNIT);return above(v,c)?'Swap':above(v,c,2)?'Watch':'Leave'};
 
 function reason([signal,value]){
   const m=signal.match(/^(.*), change over (\d+) days$/);
@@ -75,14 +74,13 @@ function publicView(){
 }
 
 function actionView(){
-  const c=costs(), w=data.live.windows[span];
+  const c=costs();
   $('a-error').textContent=c.error||c.note;
   if(c.error){$('a-rule').textContent='No result until both costs are valid.';$('a-counts').replaceChildren();return}
-  const above=t=>w.bins.reduce((sum,[b,n])=>b>t?sum+n:sum,0);
-  const swap=above(c.swap), watch=above(c.watch)-swap;
-  const n=data.bins_per_one;
-  $('a-rule').textContent=`Over ${span} days: `+(c.swap<n?`swap above ${line(c.swap)}, watch above ${line(c.watch)}, otherwise leave.`
-    :c.watch<n?`swap none, watch above ${line(c.watch)}, otherwise leave.`:'leave every drive.');
+  const count=times=>chances[span].filter(v=>above(v,c,times)).length;
+  const swap=count(1), watch=count(2)-swap, r=c.swap/c.fail;
+  $('a-rule').textContent=`Over ${span} days: `+(r<1?`swap above ${line(r)}, watch above ${line(r/2)}, otherwise leave.`
+    :r<2?`swap none, watch above ${line(r/2)}, otherwise leave.`:'leave every drive.');
   $('a-counts').replaceChildren(...[['swap',swap],['watch',watch],['leave',data.live.drives-swap-watch]]
     .map(([name,n])=>el('li',{},el('b',{},num(n)),el('span',{},`${n===1?'drive':'drives'} to ${name}`))));
 }
@@ -147,11 +145,27 @@ function setSpan(value){
   publicView(); actionView();
 }
 
-try{
-  const reply=await fetch('drives.json');
+// How far short the expected totals fell in the locked test, one clause per window.
+function low(){
+  const [first,...rest]=data.scored.filter(s=>s.kind==='LOCKED TEST').sort((a,b)=>a.days-b.days);
+  return `The chances have run low: in the locked test the model expected ${about(first.expected_failures)} failures where ${num(first.failures)} happened at ${first.days} days`
+    +rest.map(s=>`, and ${about(s.expected_failures)} where ${num(s.failures)} happened at ${s.days} days`).join('')+'.';
+}
+
+async function load(url){
+  const reply=await fetch(url);
   if(!reply.ok)throw new Error(reply.status);
-  data=await reply.json();
+  return reply.json();
+}
+
+try{
+  let gaps;
+  [data,gaps]=await Promise.all(['drives.json','chances.json'].map(load));
+  // chances.json holds each window's sorted chances as steps from the one before.
+  chances=Object.fromEntries(Object.entries(gaps).map(([days,list])=>{let v=0;return [days,list.map(step=>v+=step)]}));
   const live=data.live;
+  $('a-low').textContent=low();
+  if(data.scored.some(s=>s.kind==='LIVE'))$('p-unscored').textContent='Part of it has been scored: see the scoreboard.';
   $('p-lead').textContent=`Published ${date(live.published)} from data up to ${date(live.data_cutoff)}. It ranks ${num(live.drives)} hard drives of one model (${live.drive_model}) by the chance that each fails, and lists the highest.`;
   for(const group of document.querySelectorAll('.spans'))
     group.append(...Object.keys(live.windows).sort((a,b)=>b-a).map(d=>

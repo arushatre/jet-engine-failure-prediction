@@ -2,9 +2,10 @@
 import csv
 import json
 import re
+from itertools import accumulate
 
 from scripts import build_drives
-from scripts.build_drives import OUT, ROOT, build
+from scripts.build_drives import CHANCES, OUT, ROOT, build, build_chances
 
 DATA = json.loads(OUT.read_text())
 
@@ -18,15 +19,18 @@ def test_committed_data_equals_a_fresh_build_and_stays_small():
     assert OUT.stat().st_size < 150_000
 
 
-def test_counts_above_a_threshold_match_the_published_chances():
-    folder = ROOT / "forecasts" / "2026-09-30"
-    with (folder / "all_drives.csv").open() as f:
+def test_the_calculator_gets_every_published_chance_exactly():
+    assert CHANCES.read_text() == build_chances()
+    assert CHANCES.stat().st_size < 150_000
+    with (ROOT / "forecasts" / "2026-09-30" / "all_drives.csv").open() as f:
         rows = list(csv.DictReader(f))
-    for days, window in DATA["live"]["windows"].items():
-        assert sum(n for _, n in window["bins"]) == DATA["live"]["drives"] == len(rows)
-        for step in (0, 1, 100, 1667, 3333, 5000, 9999):
-            above = sum(n for b, n in window["bins"] if b > step)
-            assert above == sum(float(r[f"p{days}"]) > step / DATA["bins_per_one"] for r in rows)
+    for days, gaps in json.loads(CHANCES.read_text()).items():
+        chances = list(accumulate(gaps))
+        assert len(chances) == DATA["live"]["drives"] == len(rows)
+        assert chances == sorted(round(float(r[f"p{days}"]) * 1e8) for r in rows)
+    # The default costs (600 and 200): chances above a sixth but not above a third.
+    ch = list(accumulate(json.loads(CHANCES.read_text())["182"]))
+    assert sum(v * 600 <= 200 * 1e8 < 2 * v * 600 for v in ch) == 115
 
 
 def test_scores_match_the_ledger_the_locked_test_and_their_own_marks():
