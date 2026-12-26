@@ -68,7 +68,7 @@ jobs:
             results/insights.json
           if-no-files-found: error
       # The next forecast, for review. Nothing here is published.
-      - if: steps.results.outputs.changed
+      - if: always() && steps.results.outputs.changed
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: next-forecast
@@ -131,6 +131,8 @@ jobs:
         New results were committed, but the live site does not show them yet.
 
         1. If ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }} has a `next-forecast` artifact, review it. It expires after 90 days. A newer run may have a newer one.
-        2. Pull, run `scripts/verify.sh` (CI does not run on this commit) and deploy.
+        2. Pull and run `scripts/verify.sh` (CI does not run on this commit).
+        3. Update README.md and docs/MODEL_CARD_DRIVES.md with the new scores (`scripts/verify.sh` checks the README's status lines, not the card).
+        4. Deploy.
 
-        Both are described in docs/AUTOMATION.md. Close this issue when they are done.
+        Reviewing and deploying are described in docs/AUTOMATION.md. Close this issue when all of this is done.
