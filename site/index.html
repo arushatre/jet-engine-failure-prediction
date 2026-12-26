@@ -146,6 +146,19 @@ section{margin-top:56px}h2{font-size:21px}
 .grid{gap:4px}#d-form label,#d-form select{width:100%}#demo-box .ctl button,.acts button{min-height:40px}#d-caption:not(:empty){min-height:4.8em}#d-what{min-height:6.4em}#d-now{min-height:4.8em}#d-reason{min-height:4.8em}.tile{font-size:12px;border-radius:6px}.tile .m{top:3px;right:3px;width:7px;height:7px}
 #sum{min-height:4.8em}#say{min-height:6.4em}th,td{padding-left:10px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}.tile:hover{transform:none}}
+/* Beat the model */
+.box>#g-step{margin:0}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-block:12px}
+.pick{display:flex;flex-direction:column;gap:6px;min-width:0;padding:16px;text-align:left;font-size:14px;line-height:1.45;background:var(--card);border:1px solid var(--rule);border-radius:14px}
+.pick:hover:enabled{border-color:var(--mut)}
+.pick:disabled{cursor:default}
+.pick[data-mine]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.pick>b{font-size:16px}
+.pick .row{display:flex;justify-content:space-between;gap:12px;padding-top:6px;border-top:1px solid var(--rule);font-variant-numeric:tabular-nums}
+.pick .row>span:last-child{text-align:right}
+#g-say p{max-width:70ch}#g-say p+p{margin-top:8px}
+#g-next:not([hidden]){margin-top:14px}
+@media (max-width:640px){.pair{grid-template-columns:minmax(0,1fr)}#g-next{min-height:40px}}
 /* Hard drives */
 [hidden]{display:none!important}
 .box code{font-size:13px;overflow-wrap:anywhere}
@@ -309,6 +322,18 @@ summary{cursor:pointer;width:fit-content;min-height:24px}
 </div>
 </section>
 
+<section aria-labelledby="beat" id="pairs" hidden>
+<h2 id="beat">Beat the model</h2>
+<p class="sub" id="g-intro"></p>
+<div class="box">
+<p class="note" id="g-step"></p>
+<div class="pair" id="g-pair" role="group" aria-label="Choose the drive you think failed"></div>
+<div id="g-say" aria-live="polite"></div>
+<div class="ctl"><button type="button" id="g-next" hidden></button></div>
+<p class="note">Exploratory, made after the outcomes were known. The pairs were drawn at random with a fixed seed, including ones the model gets wrong.</p>
+</div>
+</section>
+
 <section aria-labelledby="action" class="drv" hidden>
 <h2 id="action">Replace, watch or leave</h2>
 <p class="sub">Swap a drive when its chance of failing times the cost of a failure is above the cost of a swap; watch it when that is above half the swap cost; otherwise leave it.</p>
@@ -397,6 +422,7 @@ summary{cursor:pointer;width:fit-content;min-height:24px}
 <p>Built by Arush Atre with Python, Pandas, scikit-learn and LightGBM. A “flight” here is one cycle in the NASA data.</p>
 <nav aria-label="Project links"><a href="https://github.com/arushatre/jet-engine-failure-prediction/blob/main/LICENSE">Licence</a><a href="https://github.com/arushatre/jet-engine-failure-prediction/blob/main/MODEL_CARD.md">Engine model card</a><a href="https://github.com/arushatre/jet-engine-failure-prediction/blob/main/docs/MODEL_CARD_DRIVES.md">Drive model card</a><a href="/api/docs">API docs</a><a href="https://github.com/arushatre/jet-engine-failure-prediction">Code</a><a href="https://github.com/arushatre/jet-engine-failure-prediction/blob/main/run.py">Code behind the engine numbers</a></nav>
 </div></footer>
+<script type="module" src="pairs.js"></script>
 <script type="module" src="demo.js"></script>
 <script type="module" src="engines.js"></script>
 </body>
