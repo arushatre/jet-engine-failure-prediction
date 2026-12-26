@@ -70,7 +70,8 @@ def warning_sign(x):
 def misses(x, p, order, y, top):
     rank = pd.Series(range(1, len(order) + 1), order)
     missed = [s for s in order[K:] if y[s] == 1]
-    ranks, signs = rank[missed], warning_sign(x.loc[missed]).value_counts()
+    sign = warning_sign(x)
+    ranks, signs = rank[missed], sign[missed].value_counts()
     ends = [*RANKS[1:], len(order)]
     return {
         # [rank, serial, chance, [[signal, value], ...]]
@@ -83,6 +84,7 @@ def misses(x, p, order, y, top):
                       for a, b in zip(RANKS, ends)],
             "warning_sign": {k: int(signs.get(k, 0)) for k in ("seen", "none", "unknown")},
             "share_with_no_warning_sign": round(int(signs.get("none", 0)) / len(missed), 4),
+            "share_of_all_drives_with_no_warning_sign": round(float((sign == "none").mean()), 4),
             "ranked_lowest": [{"rank": int(rank[s]), "serial_number": s, "probability": float(p[s]),
                                "counters": {c: None if pd.isna(v) else int(v)
                                             for c, v in x.loc[s, WARNINGS + CHANGES].items()}}
