@@ -73,6 +73,7 @@ def test_missing_reading_gets_no_number(history):
     lambda h: h.update(cycles=[], sensors={s: [] for s in SENSORS}),
     lambda h: h.update(cycles=list(range(1, 602)), sensors={s: [1.0] * 601 for s in SENSORS}),
     lambda h: h.update(surprise=1),
+    lambda h: h.update(cycles=list(range(10**30, 10**30 + 60))),
 ])
 def test_bad_input_is_refused(history, spoil):
     spoil(history)
@@ -81,8 +82,30 @@ def test_bad_input_is_refused(history, spoil):
 
 def test_refuses_nan_and_oversized_bodies(history):
     history["sensors"]["s2"][3] = float("nan")
-    assert client.post("/api/predict", content=json.dumps(history)).status_code == 422
+    assert client.post("/api/predict", content=json.dumps(history),
+                       headers={"content-type": "application/json"}).status_code == 422
     assert client.post("/api/predict", content=b"x" * (MAX_BYTES + 1)).status_code == 413
+
+
+def test_errors_do_not_echo_the_input():
+    reply = client.post("/api/predict", json={"cycles": [1], "sensors": {"a": [""] * 40_000}})
+    assert reply.status_code == 422 and len(reply.content) < 2_000
+
+
+def test_old_gaps_lower_trust_but_do_not_look_frozen(history):
+    history["sensors"]["s2"][-3] = None
+    reply = ask(history).json()
+    assert (reply["state"], reply["reasons"][0]["problem"]) == ("CAUTION", "missing")
+    history["sensors"]["s2"][-20:-1] = [None] * 19
+    assert ask(history).json()["state"] == "DONT_TRUST"
+
+
+def test_estimate_is_inside_its_range_and_contributions_add_up(history):
+    trace = ask(history, trace=True).json()
+    assert all(s["range"][0] <= s["predicted"] <= s["range"][1] for s in trace["trace"])
+    parts = trace["contributions"]
+    assert sum(parts["sensors"].values()) + parts["start"] == pytest.approx(
+        parts["total_before_cap"], abs=0.1)
 
 
 def test_health_and_model_info():
