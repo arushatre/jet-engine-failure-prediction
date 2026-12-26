@@ -1,0 +1,78 @@
+{
+  "models": {
+    "mean": {
+      "rmse_capped_by_fold": [
+        42.126609949120414,
+        43.40693158080144,
+        40.13207902446219,
+        42.71360063935905,
+        41.06132864231712
+      ],
+      "rmse_capped_fold_mean": 41.88810996721204,
+      "rmse_capped_fold_sd": 1.3050237752784661,
+      "random_cuts": {
+        "rmse_capped": 41.90437001397924,
+        "rmse_raw": 56.87659091549646,
+        "nasa_score": 101748271.23834828
+      },
+      "rmse_capped_every_cycle": 41.685125913912366,
+      "rmse_near_failure": 72.84312407987255
+    },
+    "linear": {
+      "rmse_capped_by_fold": [
+        18.517142706555884,
+        19.578682255844203,
+        21.294439369064417,
+        19.21115056733519,
+        18.652562367892784
+      ],
+      "rmse_capped_fold_mean": 19.450795453338497,
+      "rmse_capped_fold_sd": 1.1159851145860746,
+      "random_cuts": {
+        "rmse_capped": 19.476390373690798,
+        "rmse_raw": 36.301883364664654,
+        "nasa_score": 7811760.444449261
+      },
+      "rmse_capped_every_cycle": 18.28632543548266,
+      "rmse_near_failure": 15.068531115777049
+    },
+    "lightgbm": {
+      "rmse_capped_by_fold": [
+        12.377038903631627,
+        13.638149887812826,
+        14.471171042596044,
+        12.431103597110322,
+        12.377575702658936
+      ],
+      "rmse_capped_fold_mean": 13.05900782676195,
+      "rmse_capped_fold_sd": 0.9556811116322521,
+      "random_cuts": {
+        "rmse_capped": 13.086953294374302,
+        "rmse_raw": 31.672601130574584,
+        "nasa_score": 7817270.68914341
+      },
+      "rmse_capped_every_cycle": 11.73719261111361,
+      "rmse_near_failure": 3.8883218310333842
+    }
+  },
+  "alerts": [
+    {
+      "cutoff": 30,
+      "recall_every_at_risk_cycle": 0.9186666666666666,
+      "recall_95_interval": [
+        0.9003333333333334,
+        0.9353333333333336
+      ],
+      "random_cuts": {
+        "cutoff": 30,
+        "caught": 314,
+        "missed": 33,
+        "false_alarms": 20,
+        "precision": 0.9401197604790419,
+        "recall": 0.9048991354466859,
+        "lowest_rul_missed": 21
+      }
+    }
+  ],
+  "chosen_cutoff": 30
+}

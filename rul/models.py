@@ -27,7 +27,8 @@ class Config:
     lightgbm: dict = field(default_factory=dict)
 
 
-FINAL = Config()
+FINAL = Config(window=30, slope=True, cycle=True, lightgbm={
+    "n_estimators": 900, "learning_rate": 0.01, "extra_trees": True})
 
 
 def make_model(name, config):
