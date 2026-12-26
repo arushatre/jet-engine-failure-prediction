@@ -67,10 +67,14 @@ Needs Python 3.11. On a Mac, LightGBM also needs `brew install libomp`.
 ```
 python3.11 -m venv .venv
 .venv/bin/pip install -r requirements.txt
-.venv/bin/python run.py --test         # downloads the data; reproduces every result above
+.venv/bin/python run.py --test         # downloads the data; validation, test scores and plots
 .venv/bin/python experiments.py        # reproduces the six improvement rounds
 .venv/bin/python -m pytest -q tests
 ```
+
+NASA's server can be slow or drop connections. If the download still fails, put
+`train_FD001.txt`, `test_FD001.txt` and `RUL_FD001.txt` from
+https://data.nasa.gov/docs/legacy/CMAPSSData.zip in `data/raw/`.
 
 `run.py` without `--test` runs validation only. `rul/` holds the data, features, models,
 metrics and plots.

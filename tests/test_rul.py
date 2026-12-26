@@ -1,9 +1,12 @@
 """Tests for the target, leakage, splits, metrics and alerts, on small synthetic engines."""
+import io
+
 import numpy as np
 import pandas as pd
 import pytest
 
 import run
+from rul import data
 from rul.data import COLUMNS, SENSORS, add_rul
 from rul.features import build_features, informative_sensors
 from rul.metrics import (alert_report, choose_cutoff, nasa_score, recall_interval,
@@ -128,3 +131,19 @@ def test_scoring_uses_the_last_row_of_each_test_engine(engines, monkeypatch, tmp
     predicted = fit_predict("linear", engines, test, run.FINAL)[last_rows]
     assert report["models"]["linear"]["rmse_raw"] == pytest.approx(rmse(truth, predicted))
     assert report["at_risk_engines"] == 2
+
+
+def test_download_retries_and_rejects_a_bad_archive(monkeypatch, tmp_path):
+    responses = [TimeoutError(), io.BytesIO(b"not the archive")]
+
+    def urlopen(url, timeout):
+        response = responses.pop(0)
+        if isinstance(response, Exception):
+            raise response
+        return response
+
+    monkeypatch.setattr(data.urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(data, "RAW", tmp_path / "raw")
+    with pytest.raises(ValueError, match="checksum"):
+        data.fetch()
+    assert not responses and not (tmp_path / "raw").exists()

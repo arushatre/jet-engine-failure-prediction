@@ -1,5 +1,6 @@
 """Download and load FD001, and build the remaining-useful-life (RUL) target."""
 import hashlib
+import http.client
 import io
 import urllib.request
 import zipfile
@@ -16,11 +17,21 @@ SENSORS = [f"s{i}" for i in range(1, 22)]
 COLUMNS = ["unit", "cycle", "set1", "set2", "set3"] + SENSORS
 
 
+def _download(attempts=12):
+    """NASA's server often drops connections, so give up on each quickly and retry."""
+    for attempt in range(1, attempts + 1):
+        try:
+            with urllib.request.urlopen(URL, timeout=10) as response:
+                return response.read()
+        except (OSError, http.client.IncompleteRead):
+            if attempt == attempts:
+                raise
+
+
 def fetch():
     if all((RAW / name).exists() for name in FILES):
         return
-    with urllib.request.urlopen(URL, timeout=300) as response:
-        archive = response.read()
+    archive = _download()
     if hashlib.sha256(archive).hexdigest() != SHA256:
         raise ValueError("CMAPSSData.zip does not match the expected checksum")
     RAW.mkdir(parents=True, exist_ok=True)
