@@ -294,15 +294,16 @@ function node(tag, attrs, text) {
 function draw(at) {
   const svg = $('d-chart'), {reply, sabotage, from, sensor, e} = run, trace = reply.trace, n = trace.length;
   const swap = sabotage === 'swap';
-  const W = svg.clientWidth, H = svg.clientHeight, L = 30, R = 10, T = 42, B = 38;
-  // The truth's label goes on the far side of its marker from the lines.
-  const above = e.true_left > trace[n - 1].unprotected;
-  const top = Math.ceil(Math.max(e.true_left + (above ? 15 : 0), ...trace.map(s => Math.max(s.unprotected, s.predicted ?? 0))) / 25) * 25;
+  const W = svg.clientWidth, H = svg.clientHeight, narrow = W < 420;
+  const L = 30, R = narrow ? 34 : 96, T = narrow ? 62 : 46, B = 38;
+  const top = Math.ceil(Math.max(e.true_left, ...trace.map(s => Math.max(s.unprotected, s.predicted ?? 0))) / 25) * 25;
+  // Where the two answers first differ. Before that one line stands for both.
+  const split = trace.findIndex(s => s.predicted === null || Math.abs(s.unprotected - s.predicted) >= .5);
   const x = c => L + (c - 1) / (n - 1) * (W - L - R), y = v => H - B - v / top * (H - T - B);
   const add = (...a) => svg.appendChild(node(...a));
-  const path = (key, cls) => {
+  const path = (key, cls, first = 0) => {
     let d = '', pen = 'M';
-    for (const s of trace.slice(0, at)) {
+    for (const s of trace.slice(first, at)) {
       if (s[key] === null) { pen = 'M'; continue; }
       d += `${pen}${x(s.cycle).toFixed(1)} ${y(s[key]).toFixed(1)}`;
       pen = 'L';
@@ -316,28 +317,43 @@ function draw(at) {
     add('text', {x: L - 6, y: y(v) + 4, 'text-anchor': 'end'}, v);
   }
   for (const c of [1, Math.round(n / 2), n]) add('text', {x: x(c), y: H - 20, 'text-anchor': c === 1 ? 'start' : c === n ? 'end' : 'middle'}, c);
-  add('text', {x: (L + W - R) / 2, y: H - 4, 'text-anchor': 'middle'}, 'Flight number (height: flights left)');
+  add('text', {x: (L + W - R) / 2, y: H - 4, 'text-anchor': 'middle'}, 'Flight number');
+  add('text', {x: 0, y: T - (narrow ? 44 : 13)}, 'Predicted flights left');
   const halt = stoppedAt(trace.slice(0, at)), caught = noticed(trace.slice(0, at), run);
-  const label = (up, text) => add('text', {x: W - R, y: T - up, 'text-anchor': 'end', class: 'd-ink'}, text);
+  const label = (up, text) => add('text', {x: W, y: T - up, 'text-anchor': 'end', class: 'd-ink'}, text);
   if (halt) {
     add('rect', {x: x(halt.cycle), y: y(top), width: Math.max(0, x(n) - x(halt.cycle)), height: y(0) - y(top), class: 'd-gap'});
-    label(8, `Failcast stopped at flight ${halt.cycle}: no number`);
+    label(10, `Failcast stopped at flight ${halt.cycle}: no number`);
   } else if (caught) {
-    label(8, `Failcast noticed at flight ${caught.cycle}`);
+    label(10, `Failcast noticed at flight ${caught.cycle}`);
   } else if (at === n) {
-    label(8, 'Failcast never noticed');
+    label(10, 'Failcast never noticed');
   }
-  if (swap) label(24, 'A different kind of engine from flight 1');
+  if (swap) label(26, 'A different kind of engine from flight 1');
   else if (at >= from) {
     add('line', {x1: x(from), x2: x(from), y1: y(top), y2: y(0), class: 'd-cut'});
-    label(24, `Sensor ${sensor.slice(1)} ${KINDS[sabotage].chart(run)} from flight ${from} (dotted line)`);
+    label(26, `Sensor ${sensor.slice(1)} ${KINDS[sabotage].chart(run)} from flight ${from}${narrow ? '' : ' (dotted line)'}`);
   }
+  // The gap the checks close, or leave.
+  let gap = '';
+  for (let i = Math.max(1, split); split >= 0 && i < at; i++) {
+    const a = trace[i - 1], b = trace[i];
+    if (a.predicted === null || b.predicted === null) continue;
+    gap += `M${x(a.cycle)} ${y(a.unprotected)}L${x(b.cycle)} ${y(b.unprotected)}L${x(b.cycle)} ${y(b.predicted)}L${x(a.cycle)} ${y(a.predicted)}Z`;
+  }
+  add('path', {d: gap, class: 'd-split'});
   path('predicted', 'd-safe');
-  path('unprotected', 'd-raw');
-  if (at === n) {
-    add('circle', {cx: x(n) - 1, cy: y(e.true_left), r: 6, class: 'd-truth'});
-    add('text', {x: x(n) - 12, y: y(e.true_left) + (above ? -12 : 18), 'text-anchor': 'end', class: 'd-ink'}, `Truly left: ${e.true_left}`);
-  }
+  if (split >= 0) path('unprotected', 'd-raw', Math.max(0, split - 1));
+  if (at === n) add('circle', {cx: x(n) - 1, cy: y(e.true_left), r: 6, class: 'd-truth'});
+  // Each line's own number at its tip, pushed apart when they are close.
+  const tip = trace[at - 1], tags = [];
+  if (split >= 0 && at > split) tags.push(['No checks', tip.unprotected], ['Failcast', tip.predicted]);
+  else if (at === n) tags.push(['Both', tip.unprotected]);
+  if (at === n) tags.push(['Truth', e.true_left]);
+  const shown = tags.filter(([, v]) => v !== null).sort((a, b) => b[1] - a[1]), ys = [];
+  shown.forEach(([, v], i) => ys.push(Math.max(y(v) + 4, i ? ys[i - 1] + 15 : 0)));
+  for (let i = ys.length - 1, floor = y(0) + 4; i >= 0; i--, floor -= 15) ys[i] = Math.min(ys[i], floor);
+  shown.forEach(([name, v], i) => add('text', {x: x(tip.cycle) + 10, y: ys[i], class: 'd-ink'}, narrow ? Math.round(v) : `${name} ${Math.round(v)}`));
 }
 
 function fromLink() {
