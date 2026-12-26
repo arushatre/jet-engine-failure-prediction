@@ -87,13 +87,20 @@ tbody tr:last-child>*{border-bottom:0;font-weight:650}
 #d-form select,#d-form input{font:inherit;font-size:14px;font-weight:400;color:var(--ink);background:var(--card);border:1px solid var(--mut);border-radius:8px;min-height:36px;padding:4px 8px;max-width:100%}
 #d-form input{width:8em}
 #d-play{font-size:14px;font-weight:600;min-height:36px;padding:6px 22px;border:1px solid var(--acc);border-radius:8px;background:var(--acc);color:var(--on-acc)}
+.acts{display:flex;flex-wrap:wrap;gap:12px;width:100%}
+#d-caption{scroll-margin-top:72px}#d-caption:not(:empty){margin-top:16px;max-width:70ch;font-weight:600}
+#d-tour,#d-copy{font-size:14px;font-weight:500;min-height:36px;padding:6px 14px;border:1px solid var(--rule);border-radius:8px;background:var(--card)}
 #d-play:disabled{opacity:.5;cursor:default}
+#demo-box button:disabled{cursor:default}
+#d-what{margin:12px 0 16px;max-width:60ch;min-height:3.2em}
+#d-form select:disabled,#d-form input:disabled{color:var(--mut);border-style:dashed;cursor:default;opacity:1}
 .note{font-size:13px;color:var(--mut)}.note:not(:empty){margin-top:10px}
 #d-status:not(:empty),#d-record:not(:empty){margin-top:14px;font-weight:600}
 #d-record:not(:empty){border:1px dashed var(--warn);border-radius:8px;padding:6px 12px}
 #d-state{margin-top:16px;min-height:1.3em}
 #d-state[data-state=DONT_TRUST]::before,#d-state[data-state=CAUTION]::before{content:"";display:inline-block;width:12px;height:12px;margin-right:8px;background:var(--bad);border-radius:2px}
 #d-state[data-state=CAUTION]::before{background:var(--warn);border-radius:50%}
+#d-state[data-state=TRUST]::before{content:"";display:inline-block;width:12px;height:12px;margin-right:8px;box-shadow:inset 0 0 0 2px var(--ink);border-radius:50%}
 #d-reason{min-height:3.2em;max-width:70ch}
 #d-now{font-variant-numeric:tabular-nums;color:var(--mut);min-height:3.2em}
 #d-chart{display:block;width:100%;height:340px;margin-top:8px;overflow:visible}
@@ -110,9 +117,57 @@ footer{margin-top:88px;border-top:1px solid var(--rule);padding-block:24px 40px;
 .stats{margin-top:32px}.stats li{padding:16px 10px 0 0}.stats li+li{padding-left:10px}.stats b{font-size:24px}.stats span{font-size:12px}
 section{margin-top:56px}h2{font-size:21px}
 .box{padding:16px;border-radius:14px}.detail{margin:20px -15px -15px;padding:18px 15px;border-radius:0 0 13px 13px}
-.grid{gap:4px}#d-form label,#d-form select{width:100%}#d-now{min-height:4.8em}#d-reason{min-height:4.8em}.tile{font-size:12px;border-radius:6px}.tile .m{top:3px;right:3px;width:7px;height:7px}
+.grid{gap:4px}#d-form label,#d-form select{width:100%}#demo-box .ctl button,.acts button{min-height:40px}#d-caption:not(:empty){min-height:4.8em}#d-what{min-height:6.4em}#d-now{min-height:4.8em}#d-reason{min-height:4.8em}.tile{font-size:12px;border-radius:6px}.tile .m{top:3px;right:3px;width:7px;height:7px}
 #sum{min-height:4.8em}#say{min-height:6.4em}th,td{padding-left:10px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}.tile:hover{transform:none}}
+/* Hard drives */
+[hidden]{display:none!important}
+.box code{font-size:13px;overflow-wrap:anywhere}
+div.drv>*+*,.drv .box>*+*,.drv .detail>*+*{margin-top:14px}
+#p-load:empty{display:none}
+.drv p{max-width:70ch}
+#p-state{font-variant-numeric:tabular-nums}
+.dtab td,.dtab th{vertical-align:top;text-align:left;padding-left:12px}
+.dtab tr>*:first-child{padding-left:0;width:3em}
+.dtab thead th:nth-child(n+3),.dtab td:nth-child(n+3){text-align:right;width:5em}
+.dtab tbody th span{display:block;font-size:13px;line-height:1.45;color:var(--mut)}
+.dtab tbody tr:last-child>*,.hits tbody tr:last-child>*{font-weight:400;border-bottom:0}
+.drv .detail{margin-top:24px}
+#p-sums{margin-bottom:0;font-size:13px}
+#p-sums div+div{margin-top:8px}#p-sums dt{color:var(--mut)}#p-sums dd{margin:0}
+.hits td{white-space:nowrap}.hits tbody th{padding-right:8px}
+.hits td span{display:inline-block;min-width:2em}
+.hits td>i{display:inline-block;width:clamp(48px,18vw,240px);height:10px;margin-left:10px;border-radius:99px;background:var(--rule);overflow:hidden;text-align:left}
+.hits td>i>i{display:block;height:100%;background:var(--mut)}
+.hits .own>*{font-weight:650}.hits .own td>i>i{background:var(--acc)}
+.hits td:nth-child(2),.hits thead th:nth-child(2){text-align:left}
+#s-after:not(:empty){margin-block:14px 0}
+#s-grid{margin-top:18px}
+.tile.o-f,.key .sw.k-f{background:var(--acc);color:var(--on-acc);font-weight:600}
+.key .sw.k-f{box-shadow:none}
+.tile.o-l,.key .sw.k-l{background:transparent;box-shadow:none;border:1px dashed var(--mut)}
+.tile.o-l[aria-pressed=true]{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--acc)}
+.key .sw.k-s{background:var(--page)}
+#s-picks>div{flex-basis:100%}
+#s-picks>div>span{min-width:6em}
+#s-picks button{padding-inline:10px}
+#s-picks+p{margin-top:12px}
+#s-picks+p+h3{margin-top:22px}
+summary{cursor:pointer;width:fit-content;min-height:24px}
+#s-missed{columns:13em;margin:8px 0 0;padding:0;list-style:none;font-size:13px}
+#s-say{margin-top:16px;min-height:3.2em}
+.costs{display:flex;flex-wrap:wrap;gap:12px 24px}
+.costs label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.costs input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--mut);border-radius:8px;min-height:36px;padding:4px 8px;width:100%}
+.costs input[aria-invalid=true]{border-color:var(--bad);border-width:2px}
+#a-error:not(:empty){margin-top:10px;color:var(--warn);font-weight:600}
+#a-error+.ctl{margin-top:18px}
+#a-rule{margin-top:14px;min-height:3.2em}
+.counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:6px 0 0;padding:0;list-style:none;border-top:1px solid var(--rule)}
+.counts li{padding-top:14px}.counts li+li{padding-left:16px;border-left:1px solid var(--rule)}
+.counts b{display:block;font-size:32px;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.counts span{font-size:13px;color:var(--mut)}
+@media (max-width:640px){.dtab th,.dtab td{padding-left:8px}.dtab td:nth-child(n+3),.dtab thead th:nth-child(n+3){width:auto}.counts b{font-size:24px}.costs label{width:100%}#s-picks>div>span{width:100%}}
 </style>
 </head>
 <body>
@@ -120,19 +175,32 @@ section{margin-top:56px}h2{font-size:21px}
 <main class="wrap">
 <div class="hero">
 <h1>It predicts which machines will die, and tells you when not to trust it.</h1>
-<p class="lead">A model estimates how many flights a simulated jet engine has left. Freeze one of its sensors and compare the answer with and without a check.</p>
+<p class="lead">A model estimates how many flights a simulated jet engine has left. Break a sensor in several ways and compare the answer with and without a check.</p>
 <section class="demo" aria-labelledby="demo">
-<h2 id="demo">Freeze a sensor</h2>
-<p class="sub">From the flight you pick, the sensor repeats one reading. Failcast is the same model, but it checks each sensor against the others, replaces one or two that look wrong, and gives no number when three or more do. The demo opens on the freeze that moves engine 40’s answer most.</p>
-<div class="box">
+<h2 id="demo">Break a sensor</h2>
+<p class="sub">Six ways to sabotage a jet engine’s readings. Failcast is the same model with checks: it replaces one or two sensors that look wrong, and gives no number when three or more do, or the engine looks unfamiliar.</p>
+<div class="box" id="demo-box">
+<div class="ctl" role="group" aria-labelledby="d-kind"><span id="d-kind">Sabotage</span>
+<button type="button" data-kind="freeze" aria-pressed="true" disabled>Freeze</button>
+<button type="button" data-kind="noise" aria-pressed="false" disabled>Add noise</button>
+<button type="button" data-kind="shift" aria-pressed="false" disabled>Shift</button>
+<button type="button" data-kind="unplug" aria-pressed="false" disabled>Unplug</button>
+<button type="button" data-kind="swap" aria-pressed="false" disabled>Swap engine</button>
+<button type="button" data-kind="drift" aria-pressed="false" disabled>Slow drift</button></div>
+<p class="note" id="d-what"></p>
 <form id="d-form">
 <label>Engine<select id="d-engine"></select></label>
 <label>Sensor<select id="d-sensor"></select></label>
 <label><span>From flight (<span id="d-hint">2 or later</span>)</span><input id="d-from" type="number" min="2" step="1" required></label>
-<button id="d-play" type="submit" disabled>Play</button>
+<label>Size<select id="d-size"></select></label>
+<div class="acts"><button id="d-play" type="submit" disabled>Play</button>
+<button id="d-tour" type="button" disabled>Show me in 20 seconds</button>
+<button id="d-copy" type="button" disabled>Copy link</button></div>
 </form>
+<p class="note" id="d-copied" aria-live="polite"></p>
 <p class="note" id="d-note" aria-live="polite"></p>
 <noscript>This demo needs JavaScript.</noscript>
+<p id="d-caption" aria-live="polite"></p>
 <p id="d-status" aria-live="polite">Loading the demo…</p>
 <p id="d-record" aria-live="polite"></p>
 <h3 id="d-state" aria-live="polite"></h3><p id="d-reason"></p>
@@ -150,6 +218,84 @@ section{margin-top:56px}h2{font-size:21px}
 <li><b>25&nbsp;of&nbsp;25</b><span>caught by the early warning, with 2 false alarms</span></li>
 </ul>
 </div>
+
+<section aria-labelledby="public">
+<h2 id="public">The public forecast</h2>
+<p class="sub">The same idea on real hardware: which hard drives will fail next, written down before the answers came out.</p>
+<div class="box">
+<p id="p-load" role="status">Loading the drive forecast…</p>
+<noscript><p>The forecast, scores and calculator need JavaScript. <a href="https://github.com/arushatre/jet-engine-failure-prediction/blob/forecast-2026-09-30/forecasts/2026-09-30/forecast.json">Read the forecast file on GitHub</a>.</p><style>#p-load{display:none}</style></noscript>
+<p id="p-fallback" hidden><a href="https://github.com/arushatre/jet-engine-failure-prediction/blob/forecast-2026-09-30/forecasts/2026-09-30/forecast.json">Read the forecast file on GitHub</a></p>
+<div class="drv" hidden>
+<p id="p-lead"></p>
+<div class="ctl spans" role="group" aria-labelledby="p-span"><span id="p-span">Window</span></div>
+<p id="p-state" aria-live="polite"></p>
+<p id="p-claim"></p>
+<p class="note" id="p-expect"></p>
+<div class="tab"><table class="dtab" id="p-table">
+<thead><tr><th scope="col">Rank</th><th scope="col">Drive and main signals</th><th scope="col">Chance</th><th scope="col">Action</th></tr></thead>
+<tbody id="p-rows"></tbody>
+</table></div>
+<div class="ctl"><button type="button" id="p-more" aria-controls="p-table">Show all</button></div>
+<p class="note">Main signals are what raised the model’s number most. They are not proven causes. Action follows the costs you set under “Replace, watch or leave”.</p>
+<div class="detail">
+<h3>Check that nothing was changed</h3>
+<p class="sub">Download the files from the <a id="p-release">public release</a> into one folder and run this there. Every line should say OK.</p>
+<p><code>shasum -a 256 -c SHA256SUMS</code></p>
+<p class="sub">SHA-256 of each published file:</p>
+<dl id="p-sums"></dl>
+</div>
+</div>
+</div>
+</section>
+
+<section aria-labelledby="score" class="drv" hidden>
+<h2 id="score">The scoreboard</h2>
+<p class="sub">Windows that have closed and been scored. A hit is a listed drive that failed in the window. The model has no clear lead over watching SMART 187 (reported uncorrectable errors) alone.</p>
+<div class="box">
+<div class="ctl" id="s-picks"></div>
+<p class="note">A locked test had its settings fixed first and was opened once. A backtest reruns the method on a past date whose outcomes were already known. Neither was published in advance. Each date is the last day of data the model used.</p>
+<h3 id="s-title" aria-live="polite"></h3>
+<p class="note" id="s-what"></p>
+<div class="tab"><table class="hits">
+<thead><tr><th scope="col">List</th><th scope="col">Hits</th><th scope="col">Survived</th><th scope="col">Left, no failure</th></tr></thead>
+<tbody id="s-rows"></tbody>
+</table></div>
+<p id="s-after" aria-live="polite"></p>
+<div class="grid" id="s-grid" role="group" aria-label="The listed drives in rank order. Use the arrow keys to move."></div>
+<div class="key"><span><i class="sw k-f"></i>Failed (hit)</span><span><i class="sw k-s"></i><i class="m miss"></i>Survived (miss)</span><span><i class="sw k-l"></i>Left without a failure (no hit)</span></div>
+<p id="s-say" aria-live="polite"></p>
+<details><summary id="s-missed-sum"></summary><ul id="s-missed"></ul></details>
+</div>
+</section>
+
+<section aria-labelledby="action" class="drv" hidden>
+<h2 id="action">Replace, watch or leave</h2>
+<p class="sub">Swap a drive when its chance of failing times the cost of a failure is above the cost of a swap; watch it when that is above half the swap cost; otherwise leave it.</p>
+<div class="box">
+<div class="costs">
+<label>Cost of an unplanned failure, $ (assumption)<input id="a-fail" type="number" min="0" step="any" inputmode="decimal" value="600" aria-describedby="a-error"></label>
+<label>Cost of an early swap, $ (assumption)<input id="a-swap" type="number" min="0" step="any" inputmode="decimal" value="200" aria-describedby="a-error"></label>
+</div>
+<p class="note">Both costs are made-up starting values. Put in your own.</p>
+<p id="a-error" aria-live="polite"></p>
+<div class="ctl spans" role="group" aria-labelledby="a-span"><span id="a-span">Window</span></div>
+<p id="a-rule" aria-live="polite"></p>
+<ul class="counts" id="a-counts" aria-live="polite"></ul>
+<p class="note">Counts cover every drive in the live forecast. Its windows start at the data cutoff, not today. The rule assumes an early swap avoids the whole failure cost, and the chances are estimates that have tended to add up low.</p>
+</div>
+</section>
+
+<section aria-labelledby="source">
+<h2 id="source">Where the drive data comes from</h2>
+<ul class="limits">
+<li><b>Real drives.</b> The data is the <a href="https://www.backblaze.com/cloud-storage/resources/hard-drive-test-data">Backblaze Hard Drive Test Data</a>.</li>
+<li><b>One drive model only.</b> Nothing here says whether a brand or a model is good or bad.</li>
+<li><b>Not for real maintenance decisions.</b> Failcast is a demonstration.</li>
+<li><b>No endorsement.</b> Neither Backblaze nor NASA has reviewed or endorsed this.</li>
+</ul>
+<script type="module" src="drives.js"></script>
+</section>
 
 <section aria-labelledby="fleet">
 <h2 id="fleet">The 100 test engines</h2>
