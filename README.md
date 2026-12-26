@@ -1,0 +1,76 @@
+# Predicting jet engine failures
+
+Estimates how many flight cycles a turbofan engine has left, then flags engines close to
+failure. Data: NASA C-MAPSS FD001, which is simulated: 100 engines run to failure for
+training, and 100 test engines that stop at some point before failure.
+
+## Results on the 100 test engines
+
+The test set was scored once, after features, model and alert rule were frozen.
+
+| Model | RMSE, RUL capped at 125 (headline) | RMSE, raw RUL | NASA score (lower is better) |
+|---|---|---|---|
+| Mean baseline | 41.94 | 43.07 | 33,629 |
+| Linear regression | 18.17 | 19.47 | 623 |
+| **LightGBM** | **11.28** | **12.63** | **217** |
+
+LightGBM's headline RMSE is 73% lower than the mean baseline and 38% lower than linear
+regression.
+
+**Alert (predicted RUL below 30 cycles):** 25 engines truly had fewer than 30 cycles left.
+The alert caught 22, missed 3 and raised 1 false alarm (precision 96%, recall 88%). The
+missed engines had 28 or 29 cycles left.
+
+![Predicted against true cycles left](results/test_predictions.png)
+
+## Method
+
+1. **Target:** an engine's last cycle minus its current cycle, capped at 125 because
+   healthy engines look alike.
+2. **Sensors:** 7 of 21 are dropped. Six are constant, and s6 has only two values, with one
+   filling 98% of rows.
+3. **Features:** for each of the other 14 sensors, the current reading plus its mean,
+   standard deviation and slope over the last 30 cycles, and the engine's cycle count.
+   Only past and current cycles of the same engine are used.
+4. **Validation:** 5 folds that keep engines whole. Sensors and scaling are chosen inside
+   each fold. Each held-out engine is scored at 20 random cut points, to imitate the test set.
+5. **Improvement:** six ideas were listed, with an acceptance rule, before any was run.
+   Five were kept (`experiments.py`).
+6. **Alert cutoff:** 30 catches 91.9% of at-risk cycles in validation (95% interval 90.0 to
+   93.5%), above the 90% target, so it was not raised.
+
+| Validation, capped RMSE | Mean of 5 folds | SD between folds |
+|---|---|---|
+| Mean baseline | 41.89 | 1.31 |
+| Linear regression | 19.45 | 1.12 |
+| LightGBM | 13.06 | 0.96 |
+
+![Sensor readings as three engines approach failure](results/sensors.png)
+
+## Limitations
+
+- FD001 is a simulation with one operating condition and one failure mode. These results
+  say nothing about real fleets or the harder C-MAPSS subsets.
+- The model cannot tell healthy engines apart beyond 125 cycles.
+- 100 test engines, 25 of them at risk, is a small sample: one engine moves recall by 4
+  points. Test recall (88%) fell just short of the 90% validation target.
+- Validation RMSE is slightly optimistic, because the six rounds were judged on the same folds.
+- On validation, LightGBM did not beat linear regression on the NASA score (both 7.8 million
+  over 2,000 cuts). Long-lived engines above the cap dominate that score.
+- Alerts near the boundary are the weak spot: validation recall is far lower at 25 to 29
+  cycles left than below 20.
+
+## Run it
+
+Needs Python 3.11. On a Mac, LightGBM also needs `brew install libomp`.
+
+```
+python3.11 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python run.py --test         # downloads the data; reproduces every result above
+.venv/bin/python experiments.py        # reproduces the six improvement rounds
+.venv/bin/python -m pytest -q tests
+```
+
+`run.py` without `--test` runs validation only. `rul/` holds the data, features, models,
+metrics and plots.

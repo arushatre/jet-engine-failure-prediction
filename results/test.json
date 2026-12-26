@@ -1,0 +1,31 @@
+{
+  "models": {
+    "mean": {
+      "rmse_capped": 41.94179565195834,
+      "rmse_raw": 43.06703554245684,
+      "nasa_score": 33629.230598368384
+    },
+    "linear": {
+      "rmse_capped": 18.169198760611295,
+      "rmse_raw": 19.467907520332385,
+      "nasa_score": 622.6805915501452
+    },
+    "lightgbm": {
+      "rmse_capped": 11.27612610933654,
+      "rmse_raw": 12.63102420413717,
+      "nasa_score": 217.12423662074985
+    }
+  },
+  "at_risk_engines": 25,
+  "alerts": [
+    {
+      "cutoff": 30,
+      "caught": 22,
+      "missed": 3,
+      "false_alarms": 1,
+      "precision": 0.9565217391304348,
+      "recall": 0.88,
+      "lowest_rul_missed": 28
+    }
+  ]
+}
