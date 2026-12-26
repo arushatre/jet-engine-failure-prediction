@@ -116,7 +116,7 @@ jobs:
 
   review:
     needs: [run, commit]
-    # The commit job succeeds only when there is something new on the default branch.
+    # The commit job runs only on the default branch, when results changed. Rerunning an old run counts too.
     if: "!cancelled() && needs.commit.result == 'success'"
     permissions:
       issues: write

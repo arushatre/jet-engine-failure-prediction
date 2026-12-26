@@ -19,7 +19,7 @@ row). If the quarter after it is not public, nothing changes. If it is:
 4. Compare the challengers with the current settings (`results/challengers.json`).
 5. Write the next forecast as a workflow artifact, `next-forecast`, kept for 90 days.
 
-Results are committed by `github-actions[bot]`, from the default branch only. A quarter is handled
+Results and the site's data files (`site/*.json`) are committed by `github-actions[bot]`, from the default branch only. A quarter is handled
 once. If several are waiting, each weekly run takes one.
 
 Then one issue, "Review the forecast, deploy the site", is opened unless one is already open. The
@@ -50,7 +50,8 @@ This uses any promoted settings. `python -m drives.ledger make` does not.
 
 ## Deploy and roll back
 
-Note the address of the current production deployment first (`vercel ls --environment production`). Then:
+Note the address of the live deployment first. The newest one in `vercel ls` may not be live, so use
+`vercel inspect https://jet-engine-failure-prediction.vercel.app`. Then:
 
     vercel deploy --prod --skip-domain --yes   # builds, prints a URL, the live site stays as it was
     vercel promote <url> --yes                 # makes it live
@@ -79,7 +80,8 @@ Downloaded days are kept. If Backblaze replaces a bad file, delete the `drives-`
 Caches), or the old copy is used again.
 
 It also fails if a quarter is still not public 120 days after it ended, in case its address changed.
-Rerunning an old run cannot replace newer results: its commit conflicts and fails.
+Rerunning an old run cannot replace newer results: its commit conflicts and fails, or changes nothing
+and only reopens the review issue.
 
 ## Limits
 
