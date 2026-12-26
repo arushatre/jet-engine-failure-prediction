@@ -1,0 +1,27 @@
+# Plan
+
+**Goal:** predict remaining cycles for FD001 engines and flag those close to failure.
+**Decision served:** which engines to pull for maintenance. A missed failure costs more
+than a false alarm. **Headline metric (fixed before the test set is opened):** RMSE in
+cycles against true RUL capped at 125. Also reported: raw RMSE, NASA score, alerts.
+
+**Fixed before round 1**
+- Target: last cycle minus current cycle, capped at 125 for training. Predictions are
+  clipped to 0-125 for every model.
+- Folds: 5, by whole engine, seed 42. Sensor choice and scaling happen inside each fold.
+- Simulated inspections: 20 random cut points per held-out engine, uniform from cycle 30
+  to one cycle before failure. The same cuts score every model.
+- Features: 14 varying sensors, each with its 15-cycle trailing mean and std.
+- A round is kept only if capped RMSE improves by more than 1 standard error of the paired
+  fold differences, in at least 4 of 5 folds, and error near failure does not get clearly
+  worse. Stop after 2 rejections in a row or 6 rounds.
+- Alert: at risk means true RUL below 30. Alert when predicted RUL is below 30. If that
+  catches under 90% of at-risk out-of-fold cycles, use the lowest cutoff that does, up
+  to 45. Every engine contributes exactly 30 at-risk cycles.
+
+| Phase | Pass if |
+|---|---|
+| A: data and features | 20,631 / 13,096 / 100 rows; tests prove no future or cross-engine leakage |
+| B: models and alert | three models scored on identical folds and cuts; ordering stated honestly |
+| C: improvement | rule above followed; every round logged, including rejections |
+| D: final | config committed, then one test run; Verifier reproduces it; clean repo; resume is one page |

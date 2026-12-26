@@ -1,0 +1,107 @@
+"""Tests for the target, leakage, splits, metrics and alerts, on small synthetic engines."""
+import numpy as np
+import pandas as pd
+import pytest
+
+from rul.data import COLUMNS, SENSORS, add_rul
+from rul.features import build_features, informative_sensors
+from rul.metrics import alert_report, choose_cutoff, nasa_score, regression_report
+from rul.models import (CUTS_PER_ENGINE, FOLDS, MIN_HISTORY, Config, engine_folds,
+                        fit_predict, out_of_fold, random_cuts)
+
+CONFIG = Config(window=5, slope=True, cycle=True)
+
+
+@pytest.fixture
+def engines():
+    rng = np.random.default_rng(0)
+    frames = []
+    for unit in range(1, 11):
+        life = 60 + 5 * unit
+        frame = pd.DataFrame(rng.normal(size=(life, len(COLUMNS))), columns=COLUMNS)
+        frame["unit"], frame["cycle"] = unit, np.arange(1, life + 1)
+        frame["s2"] += frame["cycle"] / 10
+        frame["s1"] = 7.0
+        frame["s6"] = np.where(frame["cycle"] == 3, 21.60, 21.61)
+        frames.append(frame)
+    return add_rul(pd.concat(frames, ignore_index=True))
+
+
+def test_target_counts_down_to_zero_per_engine(engines):
+    first = engines[engines["unit"] == 1]["RUL"]
+    assert first.iloc[0] == 64
+    assert (engines.groupby("unit")["RUL"].last() == 0).all()
+    assert (first.diff().dropna() == -1).all()
+
+
+def test_near_constant_sensors_are_dropped(engines):
+    assert set(SENSORS) - set(informative_sensors(engines)) == {"s1", "s6"}
+
+
+def test_feature_values_match_hand_calculation(engines):
+    features = build_features(engines, ["s2"], CONFIG)
+    rows = engines[engines["unit"] == 2].index[10:15]
+    window = engines.loc[rows]
+    actual = features.loc[rows[-1]]
+    assert actual["s2_mean"] == pytest.approx(window["s2"].mean())
+    assert actual["s2_std"] == pytest.approx(window["s2"].std())
+    assert actual["s2_slope"] == pytest.approx(np.polyfit(window["cycle"], window["s2"], 1)[0])
+
+
+def test_features_ignore_future_cycles_and_other_engines(engines):
+    sensors = informative_sensors(engines)
+    full = build_features(engines, sensors, CONFIG)
+    cut = engines[(engines["unit"] == 4) & (engines["cycle"] <= 40)]
+    pd.testing.assert_frame_equal(build_features(cut, sensors, CONFIG), full.loc[cut.index])
+
+
+def test_folds_keep_engines_whole_and_cover_all_rows(engines):
+    folds = engine_folds(engines)
+    assert (folds.groupby(engines["unit"]).nunique() == 1).all()
+    assert set(folds) == set(range(FOLDS))
+
+
+def test_random_cuts_have_history_and_precede_failure(engines):
+    cuts = engines.loc[random_cuts(engines)]
+    assert (cuts.groupby("unit").size() == CUTS_PER_ENGINE).all()
+    assert cuts["cycle"].min() >= MIN_HISTORY
+    assert cuts["RUL"].min() >= 1
+
+
+@pytest.mark.parametrize("name", ["mean", "linear", "lightgbm"])
+def test_held_out_target_never_reaches_the_model(engines, name):
+    train, held_out = engines[engines["unit"] <= 8], engines[engines["unit"] > 8]
+    predicted = fit_predict(name, train, held_out.drop(columns="RUL"), CONFIG)
+    assert predicted.between(0, 125).all()
+    pd.testing.assert_series_equal(predicted, fit_predict(name, train, held_out, CONFIG))
+
+
+def test_out_of_fold_trains_without_the_held_out_engines(engines):
+    folds = engine_folds(engines)
+    expected = fit_predict("linear", engines[folds != 0], engines[folds == 0], CONFIG)
+    actual = out_of_fold("linear", engines, folds, CONFIG)
+    pd.testing.assert_series_equal(actual[folds == 0], expected)
+    assert actual.index.equals(engines.index)
+
+
+def test_regression_metrics():
+    report = regression_report(pd.Series([200, 10]), pd.Series([125, 14]))
+    assert report["rmse_capped"] == pytest.approx(np.sqrt(16 / 2))
+    assert report["rmse_raw"] == pytest.approx(np.sqrt((75**2 + 16) / 2))
+    assert nasa_score([50, 50], [60, 37]) == pytest.approx(2 * (np.e - 1))
+
+
+def test_alert_counts_use_strict_boundaries():
+    true = pd.Series([5, 29, 30, 80])
+    predicted = pd.Series([10, 30, 29.9, 100])
+    report = alert_report(true, predicted, 30)
+    assert (report["caught"], report["missed"], report["false_alarms"]) == (1, 1, 1)
+    assert report["precision"] == report["recall"] == 0.5
+    assert report["lowest_rul_missed"] == 29
+
+
+@pytest.mark.parametrize("tenth, ninth, cutoff", [(99, 20, 30), (99, 36.5, 37), (99, 80, 45)])
+def test_cutoff_is_the_lowest_reaching_90_percent_up_to_45(tenth, ninth, cutoff):
+    predicted = pd.Series([10.0] * 8 + [ninth, tenth, 0.0])
+    true = pd.Series([15] * 10 + [100])
+    assert choose_cutoff(true, predicted) == cutoff
