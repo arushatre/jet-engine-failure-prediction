@@ -131,6 +131,8 @@ jobs:
         New results were committed, but the live site does not show them yet.
 
         1. If ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }} has a `next-forecast` artifact, review it. It expires after 90 days. A newer run may have a newer one.
-        2. Pull, run `scripts/verify.sh` (CI does not run on this commit) and deploy.
+        2. Pull and run `scripts/verify.sh` (CI does not run on this commit).
+        3. Update README.md and docs/MODEL_CARD_DRIVES.md with the new scores (`scripts/verify.sh` says what is out of date).
+        4. Deploy.
 
-        Both are described in docs/AUTOMATION.md. Close this issue when they are done.
+        Reviewing and deploying are described in docs/AUTOMATION.md. Close this issue when all of this is done.
