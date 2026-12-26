@@ -128,13 +128,24 @@ and the first sensor named was the right one in 54 of those 91 (59%, 95% interva
 These two checks are post hoc: added after the evaluation, with nothing tuned
 ([results/trust_posthoc.json](results/trust_posthoc.json)).
 
-| Fault (within 20 cycles) | Trust layer | Fixed limits |
-|---|---|---|
-| Sudden offset, +3 SD | 100.0% | 41.2% |
-| Added noise, 2 SD | 72.9% | 42.9% |
-| Slow drift, +5 SD over 60 cycles | 51.9% | 14.5% |
-| Slow drift, -5 SD over 60 cycles | 51.7% | 10.0% |
-| Drift that copies normal wear | 21.7% | 11.0% |
+| Fault | Trust layer, noticed within 20 cycles | Fixed limits, noticed within 20 cycles | Trust layer, median delay in cycles | Trust layer, right sensor named first |
+|---|---|---|---|---|
+| Sudden offset, +3 SD | 100.0% | 41.2% | 5 | 95% |
+| Added noise, 2 SD | 72.9% | 42.9% | 11 | 92% |
+| Slow drift, +5 SD over 60 cycles | 51.9% | 14.5% | 19 | 73% |
+| Slow drift, -5 SD over 60 cycles | 51.7% | 10.0% | 19 | 79% |
+| Drift that copies normal wear | 21.7% | 11.0% | 27 | 59% |
+| Wrong scale | 98.3% | 76.9% | 4 | 95% |
+| One reading in three missing | 100.0% | 100.0% | 0 | 100% |
+
+One setting of each unseen fault type, and both drift directions;
+[results/trust.json](results/trust.json) has every setting.
+
+- **Median delay** is the number of cycles from the first bad reading to the first answer other than
+  TRUST (0 means on that reading). It covers every injected fault, including those noticed after 20
+  cycles or never, which count as longest. So it can be above 20.
+- **Right sensor named first** covers only the faults noticed within 20 cycles: the share where the
+  first sensor named, at the first such answer, was the faulty one.
 
 **False alarms on clean data:** 0.64% of cycles (95% interval 0.15% to 1.24%), and at least one on
 20% of engines. They cluster at the end of life: 4.5% of cycles with under 20 left. The limits were

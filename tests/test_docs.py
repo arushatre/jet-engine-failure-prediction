@@ -98,9 +98,11 @@ def test_trust_layer_numbers():
     faults = {"offset +3 SD": "Sudden offset, +3 SD", "noise 2 SD": "Added noise, 2 SD",
               "drift +5 SD over 60": "Slow drift, +5 SD over 60 cycles",
               "drift -5 SD over 60": "Slow drift, -5 SD over 60 cycles",
-              "copies wear": "Drift that copies normal wear"}
-    rows = [f"| {label} | {pc(e['faults'][k]['detector']['detected'])} | "
-            f"{pc(e['faults'][k]['baseline']['detected'])} |" for k, label in faults.items()]
+              "copies wear": "Drift that copies normal wear", "wrong scale": "Wrong scale",
+              "one reading in three missing": "One reading in three missing"}
+    rows = [f"| {label} | {pc(f['detector']['detected'])} | {pc(f['baseline']['detected'])} | "
+            f"{f['detector']['median_delay']:g} | {pc(f['detector']['named_first'], 0)} |"
+            for f, label in ((e["faults"][k], label) for k, label in faults.items())]
     for state, label in (("TRUST", "TRUST (fault not noticed)"), ("CAUTION", "CAUTION"),
                          ("DONT_TRUST", "DON'T TRUST")):
         a = after[state]
