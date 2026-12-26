@@ -30,6 +30,35 @@ def test_a_wrong_file_is_still_wrong_after_every_try(monkeypatch):
     assert reply == wrong and waits == [10, 30, 60]
 
 
+RAW = "https://raw.githubusercontent.com/me/repo/refs/tags/t1/forecasts/x/a.csv"
+API = "https://api.github.com/repos/me/repo/contents/forecasts/x/a.csv?ref=refs/tags/t1"
+
+
+@pytest.mark.parametrize("raw, api, status, asked", [
+    ((503, b"", {}), GOOD, 200, True),            # the host is down, the file is there
+    ((0, b"timed out", {}), GOOD, 200, True),
+    ((429, b"", {}), GOOD, 200, True),
+    ((503, b"", {}), (404, b"", {}), 404, True),  # the file is really gone
+    ((404, b"", {}), GOOD, 404, False),           # a broken link is never excused
+    ((200, b"changed", {}), GOOD, 200, False),    # nor is a changed file
+])
+def test_only_a_host_that_is_down_is_replaced_by_the_api(monkeypatch, raw, api, status, asked):
+    calls = []
+
+    def fetch(url, body=None, headers=None):
+        calls.append((url, headers))
+        return api if url == API else raw
+
+    monkeypatch.setattr(verify_live, "fetch", fetch)
+    monkeypatch.setattr(verify_live.time, "sleep", lambda wait: None)
+    monkeypatch.setenv("GITHUB_TOKEN", "secret")
+    reply = verify_live.fetch_file(RAW, DIGEST)
+    assert reply[0] == status and (reply == GOOD) == (asked and status == 200)
+    assert (API in [url for url, _ in calls]) == asked
+    # The token goes to the API and nowhere else.
+    assert all("secret" not in str(headers) for url, headers in calls if url != API)
+
+
 def test_a_reply_cut_off_midway_is_a_failure_and_not_a_crash(monkeypatch):
     def cut_off(*args, **kwargs):
         raise http.client.IncompleteRead(b"half")
