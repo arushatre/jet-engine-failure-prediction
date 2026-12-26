@@ -59,6 +59,21 @@ def test_only_a_host_that_is_down_is_replaced_by_the_api(monkeypatch, raw, api, 
     assert all("secret" not in str(headers) for url, headers in calls if url != API)
 
 
+def test_the_token_does_not_follow_a_redirect(monkeypatch):
+    sent = []
+
+    def urlopen(request, timeout):
+        sent.append(request)
+        raise OSError("stop")
+
+    monkeypatch.setattr(verify_live.urllib.request, "urlopen", urlopen)
+    verify_live.fetch(API, headers={"Authorization": "Bearer secret"})
+    assert sent[0].get_header("Authorization") == "Bearer secret"
+    after = verify_live.urllib.request.HTTPRedirectHandler().redirect_request(
+        sent[0], None, 302, "Found", {}, "https://elsewhere.example/a.csv")
+    assert not after.has_header("Authorization")
+
+
 def test_a_reply_cut_off_midway_is_a_failure_and_not_a_crash(monkeypatch):
     def cut_off(*args, **kwargs):
         raise http.client.IncompleteRead(b"half")
