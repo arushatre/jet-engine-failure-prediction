@@ -39,6 +39,11 @@
    "first-time": 0.313,
    "practised": 0.71,
    "expert": 0.887
+  },
+  "boss": {
+   "first-time": 0.255,
+   "practised": 0.755,
+   "expert": 0.935
   }
  },
  "all_100_engines": {
@@ -387,6 +392,18 @@
    "first-time": 0.385,
    "practised": 0.875,
    "expert": 1.0
+  }
+ ],
+ "boss": [
+  {
+   "engine": 28,
+   "pens": 3,
+   "honest": 12.226745625200175,
+   "suspicion": 0.3483879632896743,
+   "careful": 0.984607044000141,
+   "first-time": 0.255,
+   "practised": 0.755,
+   "expert": 0.935
   }
  ]
 }

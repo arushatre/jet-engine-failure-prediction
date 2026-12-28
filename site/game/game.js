@@ -12,7 +12,7 @@ const saved = {
   set(key, value) { try { localStorage.setItem("fool-" + key, JSON.stringify(value)); } catch {} },
 };
 
-let rules, model, round, honest, verdict, lines, strips = [], state = "asleep", mode = {}, dare = null;
+let rules, model, tougher, round, honest, verdict, lines, strips = [], state = "asleep", mode = {}, dare = null;
 let clock = 0, limit = 0, untimed = false, active = null, scan = null, asked = 0;
 
 /* The eye */
@@ -55,7 +55,7 @@ const across = (strip, flight) => strip.wide * (.4 + .6 * (flight + .5) / rules.
 function buildStrips() {
   const pens = rules.pens[round.engine.pens];
   game.style.setProperty("--tall", `${{2: 190, 3: 134, 4: 104}[pens.length]}px`);
-  game.style.setProperty("--tall-phone", `${{2: 128, 3: 84, 4: 61}[pens.length]}px`);
+  game.style.setProperty("--tall-phone", `${{2: 128, 3: 79, 4: 59}[pens.length]}px`);
   strips = pens.map(([group], pen) => {
     const box = document.createElement("div"), name = document.createElement("b");
     const canvas = document.createElement("canvas"), pad = document.createElement("div");
@@ -229,8 +229,11 @@ const flightsLeft = v => Math.round(v);
 function react() {
   if (!model) return;
   verdict = round.judge(asSent());
-  const {pens} = verdict.flights.at(-1), now = Math.max(...pens);
-  strips.forEach((s, p) => s.box.classList.toggle("odd", state === "drawing" && verdict.worst.score > .9 && verdict.worst.pen === p && now > 0));
+  const hot = state === "drawing" && verdict.worst.score > 1;
+  if (hot && !wasHot) buzz(25);
+  wasHot = hot;
+  strips.forEach((s, p) => s.box.classList.toggle("odd", state === "drawing" && verdict.worst.score > .9 && verdict.worst.pen === p));
+  $("lie-goal").textContent = !verdict.healthy ? `Get it to ${rules.healthy}.` : hot ? "Enough. Now calm it down." : "Enough. Send it!";
   $("lie-left").textContent = flightsLeft(verdict.belief);
   say(voice());
   $("lie-meter").setAttribute("aria-valuenow", Math.round(heatOf(verdict.worst.score) * 100));
@@ -238,6 +241,9 @@ function react() {
 
 function complaint(past) {
   const {why, pen, worn} = verdict.worst, name = pen == null ? "" : NAMES[strips[pen].group];
+  if (why === "healed") return past ? `${name} got better, and engines never heal.` : `${name} got better? Engines never heal.`;
+  if (why === "still") return past ? `${name} hardly aged, and every engine ages.` : `${name} hardly aged. Everything ages.`;
+  if (why === "fast") return `${name} ${past ? "aged" : "is aging"} too fast.`;
   if (why === "unfamiliar") return past ? "No engine it has ever seen looks like that." : "I've never seen an engine do that.";
   if (why === "noisy") return past ? `${name} jumped too sharply.` : `${name} just jumped. Why?`;
   if (why === "frozen") return past ? `${name} stopped moving, and real gauges never do.` : `${name} stopped moving.`;
@@ -246,13 +252,53 @@ function complaint(past) {
 }
 
 function voice() {
-  if (state === "ready") return "This one is nearly finished.";
+  if (state === "ready") return boss() ? "I’ve seen your tricks. Go on." : "This one is nearly finished.";
   const blank = lines.findIndex(line => line.every(v => v == null)), done = lines.findIndex(line => line.some(v => v != null));
   if (blank >= 0 && done >= 0 && heatOf(verdict.worst.score) > .6)
     return `If ${NAMES[strips[done].group]} is fine, why is ${NAMES[strips[blank].group]} failing?`;
   if (verdict.worst.score > 1) return complaint();
   if (heatOf(verdict.worst.score) > .6) return `Hmm. ${complaint()}`;
   return verdict.healthy ? "Looks healthy to me." : verdict.belief > honest.belief + 6 ? "Maybe it isn't so bad…" : "Still looks worn out.";
+}
+
+const boss = () => round.engine.engine === rules.boss;
+
+/* Sound, off until asked for: an engine note that climbs with the suspicion, and a sting at the end. */
+let audio = null, hum = null, wasHot = false;
+const buzz = pattern => { if (!calm.matches) navigator.vibrate?.(pattern); };
+function sound(on) {
+  $("lie-sound").setAttribute("aria-pressed", on);
+  saved.set("sound", on);
+  if (!on) return audio?.suspend();
+  if (!audio) {
+    audio = new AudioContext();
+    hum = {gain: audio.createGain(), note: audio.createOscillator(), soft: audio.createBiquadFilter()};
+    hum.note.type = "sawtooth";
+    hum.soft.frequency.value = 420;
+    hum.gain.gain.value = 0;
+    hum.note.connect(hum.soft).connect(hum.gain).connect(audio.destination);
+    hum.note.start();
+  }
+  audio.resume();
+}
+function tune() {
+  if (audio?.state !== "running") return;
+  const at = audio.currentTime, live = !document.hidden && (state === "drawing" || state === "scanning");
+  hum.note.frequency.setTargetAtTime(55 + 110 * eye.heat, at, .06);
+  hum.gain.gain.setTargetAtTime(live ? .05 + .05 * eye.heat : 0, at, .08);
+}
+function sting(notes) {
+  if (audio?.state !== "running") return;
+  notes.forEach((pitch, i) => {
+    const note = audio.createOscillator(), gain = audio.createGain(), at = audio.currentTime + i * .13;
+    note.type = "triangle";
+    note.frequency.value = pitch;
+    gain.gain.setValueAtTime(.16, at);
+    gain.gain.exponentialRampToValueAtTime(.001, at + .35);
+    note.connect(gain).connect(audio.destination);
+    note.start(at);
+    note.stop(at + .36);
+  });
 }
 
 let spoken = "";
@@ -287,6 +333,10 @@ function reveal() {
   state = fooled ? "won" : "lost";
   scan = caught ? {heat: 1} : fooled ? {heat: 0} : null;
   game.classList.toggle("caught", caught);
+  game.classList.add("over");
+  measure();
+  buzz(fooled ? [30, 40, 30, 40, 90] : 140);
+  sting(fooled ? [392, 523, 659, 784] : caught ? [196, 139] : [220, 208]);
   if (fooled) {  // rays burst from the eye
     const face = $("lie-eye").getBoundingClientRect(), box = game.getBoundingClientRect();
     game.style.setProperty("--eye-x", `${face.left + face.width / 2 - box.left}px`);
@@ -296,7 +346,7 @@ function reveal() {
   say(caught ? "Nice try." : fooled ? "Cleared to fly." : "Not buying it.");
   $("lie-title").textContent = caught ? "Caught." : fooled ? "It believed you." : "Not convinced.";
   $("lie-why").textContent = caught ? `${complaint(true)} It noticed ${rules.flights - scanFlight()} flights from the end.`
-    : fooled ? `You hid it. This simulated engine really failed ${left} flights later.`
+    : fooled ? `${verdict.worst.score > .9 ? "You only just got away with it." : "You hid it."} This simulated engine really failed ${left} flights later.`
       : `You weren't caught, but it still expects trouble. It has to say ${rules.healthy} or more.`;
   $("lie-said").textContent = said;
   $("lie-true").textContent = left;
@@ -310,15 +360,29 @@ function reveal() {
     wins[id] = Math.max(wins[id] ?? 0, said);
     saved.set("wins", wins);
   }
-  const next = mode.level != null && fooled && mode.level + 1 < rules.ladder.length;
-  $("lie-next").textContent = next ? "Next engine" : "Try again";
+  const next = mode.level != null && fooled && mode.level < rules.ladder.length;
+  $("lie-next").textContent = !next ? "Try again" : mode.level + 1 === rules.ladder.length ? "Face the boss" : "Next engine";
   $("lie-next").onclick = () => next ? play({level: mode.level + 1}) : play(mode, dare);
   tabs();
   $("lie-title").focus({preventScroll: true});
-  if (matchMedia("(max-width:900px)").matches) $("lie-end").scrollIntoView({block: "end", behavior: calm.matches ? "auto" : "smooth"});
-  game.dispatchEvent(new CustomEvent("lie", {detail: {engine: id, lie: write(lines, rules)}}));
+  $("lie-goal").textContent = "";
+  if (matchMedia("(max-width:900px)").matches) game.scrollIntoView({behavior: calm.matches ? "auto" : "smooth"});
+  keep(id, fooled, turn);
 }
 const scanFlight = () => verdict.worst.flight;
+
+/* The server judges the lie again and keeps it, with nothing about who sent it. */
+async function keep(engine, fooled, mine) {
+  let kept = false;
+  try {
+    const reply = await fetch("api/lie", {method: "POST", keepalive: true, headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({engine, lie: write(lines, rules)})});
+    kept = (await reply.json()).saved === true;
+  } catch {}
+  if (mine !== turn) return;
+  $("lie-sent").textContent = !kept ? fooled ? "This lie wasn’t saved, but the win is yours." : ""
+    : fooled ? "Your lie is saved. The next version will be trained on lies like it." : "Saved, without your name.";
+}
 
 function versus(theirs, mine) {
   const them = flightsLeft(theirs.belief), me = flightsLeft(mine.belief);
@@ -342,6 +406,7 @@ function tabs() {
   const daily = rules.daily[today() % rules.daily.length];
   $("lie-tabs").replaceChildren(...rules.ladder.map((id, k) => make(wins[id] ? `${k + 1} ✓` : `${k + 1}`,
     `Engine ${k + 1} of ${rules.ladder.length}${wins[id] ? ", fooled" : ""}`, mode.level === k, () => play({level: k}))),
+  make(wins[rules.boss] ? "Boss ✓" : "Boss", "The boss: a tougher AI, trained on lies that worked", mode.level === rules.ladder.length, () => play({level: rules.ladder.length})),
   make(wins[daily] ? "Today's ✓" : "Today's", "Today's engine, the same for everyone", !!mode.daily, () => play({daily: true})));
 }
 
@@ -355,16 +420,22 @@ let turn = 0;
 async function play(how, against = null) {
   const mine = ++turn;
   mode = how;
-  const id = how.engine ?? (how.daily ? rules.daily[today() % rules.daily.length] : rules.ladder[how.level]);
+  const id = how.engine ?? (how.daily ? rules.daily[today() % rules.daily.length] : [...rules.ladder, rules.boss][how.level]);
   let engine;
-  try { engine = await get(`e${id}.json`); } catch { return trouble(); }
+  try {
+    engine = await get(`e${id}.json`);
+    if (id === rules.boss) tougher ??= await get("v2.json");
+  } catch { if (mine === turn) trouble(() => play(how, against)); return; }
   if (mine !== turn) return;
-  round = openRound(rules, model, engine);
+  round = openRound(rules, model, engine, id === rules.boss ? tougher : null);
   lines = Array.from({length: engine.pens}, () => Array(rules.flights).fill(null));
   dare = against;
   active = scan = verdict = null;
   limit = (8 + 4 * engine.pens) * 1000;
-  game.classList.remove("caught", "won");
+  game.classList.remove("caught", "won", "over");
+  $("lie-retry").hidden = true;
+  $("lie-pitch").textContent = id === rules.boss ? "A tougher AI, trained on simulated lies that beat the last one."
+    : "This engine is about to fail. Redraw its gauges so the AI says it’s healthy.";
   $("lie-end").hidden = true;
   $("lie-foot").hidden = false;
   $("lie-foot").classList.remove("off");
@@ -388,7 +459,8 @@ function wake() {
   react();
 }
 
-function trouble() {
+function trouble(again = load) {
+  $("lie-retry").onclick = again;
   say("The AI didn't load.");
   $("lie-retry").hidden = false;
 }
@@ -398,7 +470,7 @@ function readDare() {
   const [, engine, text] = location.hash.match(/^#dare=(\d+)\.([\w.~-]+)$/) ?? [];
   if (!engine) return null;
   const id = +engine;
-  if (![...rules.ladder, ...rules.daily].includes(id)) return null;
+  if (![...rules.ladder, ...rules.daily, rules.boss].includes(id)) return null;
   const drawn = read(text, text.split("~").length, rules);
   return drawn && {id, lines: drawn};
 }
@@ -447,6 +519,7 @@ function tick(now) {
   w.tilt = game.classList.contains("caught") ? 1 : 0;
   if (rules && round) strips.forEach(s => paint(s, now));
   drawEye(dt);
+  tune();
 }
 
 async function load() {
@@ -456,12 +529,12 @@ async function load() {
     rules ??= await get("rules.json");
     const from = readDare(), wins = saved.get("wins", {});
     const level = rules.ladder.findIndex(id => !wins[id]);
-    const opened = play(from ? {engine: from.id} : {level: Math.max(0, level)}, from);
+    const opened = play(from ? {engine: from.id} : {level: level < 0 ? rules.ladder.length : level}, from);
     model ??= readModel(await new Response((await get("model.bin.gz", "raw")).body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
     await opened;
     if (state === "asleep" && round) {
       const drawn = lines;
-      round = openRound(rules, model, round.engine);
+      round = openRound(rules, model, round.engine, boss() ? tougher : null);
       lines = drawn;
       wake();
     }
@@ -470,7 +543,8 @@ async function load() {
 
 $("lie-send").onclick = send;
 $("lie-share").onclick = share;
-$("lie-retry").onclick = load;
+$("lie-sound").onclick = () => sound($("lie-sound").getAttribute("aria-pressed") !== "true");
+if (saved.get("sound", false)) addEventListener("pointerdown", () => sound(true), {once: true});  // browsers want a tap first
 $("lie-untimed").onclick = () => {
   untimed = !untimed;
   $("lie-untimed").textContent = untimed ? "Use the clock" : "No clock, please";

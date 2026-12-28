@@ -44,7 +44,7 @@ def as_sent(lies, pens):
     return np.array([read(write(lie), pens) for lie in lies])
 
 
-def play(rng, game, who, count):
+def play(rng, game, who, count, judge=judge):
     """Many players on one engine. Each sees the meters and may redraw a pen before time runs out."""
     kind = KINDS[who]
     tries = [first_try(rng, game.trend, kind, who == "first-time") for _ in range(count)]

@@ -18,7 +18,7 @@ sys.path.insert(0, str(ROOT))
 
 import numpy as np
 
-from game import lie
+from game import lie, tougher
 from game.players import FIRST_IDEAS, KINDS, play
 from rul.artifact import ARTIFACT
 
@@ -26,6 +26,9 @@ SITE = ROOT / "site" / "game"
 LEFT = 12  # flights every engine in the game really has left
 LADDER = [(2, .45), (3, .33), (3, .26), (4, .19), (4, .13)]  # pens, first-time win rate aimed at
 DAILY = 28
+# The last level is judged by version 2. Picked by hand from the same scan played against version 2:
+# most engines are close to unwinnable there, and this one loses to a player who lets it age a little.
+BOSS = (28, 3)
 
 
 def load(engine, pens):
@@ -37,18 +40,19 @@ def load(engine, pens):
 
 def rates(job):
     """Win rates on one engine for each kind of player."""
-    engine, pens, seed, counts = job
+    engine, pens, seed, counts, *version = job
+    judge = tougher.judge_with(tougher.load(SITE / "v2.json")) if version else lie.judge
     game, row = load(engine, pens), {"engine": engine, "pens": pens}
-    belief, suspicion = lie.judge([game], [np.full((pens, lie.FLIGHTS), np.nan)])
+    belief, suspicion = judge([game], [np.full((pens, lie.FLIGHTS), np.nan)])
     row |= {"honest": float(belief[0]), "suspicion": float(suspicion.max())}
     # The careful lie: every gauge simply carries on from where it was, level or slightly worse.
     joins = game.trend[:, -lie.FLIGHTS - 5:-lie.FLIGHTS].mean(axis=1, keepdims=True)
     lies = [joins + rise * np.linspace(0, 1, lie.FLIGHTS) for rise in (0, .1, .2)]
-    belief, suspicion = lie.judge([game] * 3, lies)
+    belief, suspicion = judge([game] * 3, lies)
     row["careful"] = float(suspicion.max()) if (belief >= lie.HEALTHY).all() else 9.0
     for who, count in counts.items():
         rng = np.random.default_rng([seed, engine, pens, list(KINDS).index(who)])
-        _, _, belief, suspicion = play(rng, game, who, count)
+        _, _, belief, suspicion = play(rng, game, who, count, judge)
         row[who] = float(lie.fooled(belief, suspicion).mean())
     return row
 
@@ -97,7 +101,8 @@ def main():
                                      for e in range(1, 101) for p in lie.PENS], chunksize=5))
         ladder, daily = choose(scan)
         counts = dict.fromkeys(KINDS, 200)
-        fresh = list(pool.map(rates, [(*pick, 2, counts) for pick in ladder + daily]))
+        fresh = list(pool.map(rates, [(*pick, 2, counts) for pick in ladder + daily]
+                              + [(*BOSS, 2, counts, "v2")]))
     new, load_by = lie.wear_line(lie.training_engines())
     SITE.mkdir(parents=True, exist_ok=True)
     detector = lie.DETECTOR
@@ -106,19 +111,19 @@ def main():
         "cap": lie.MODEL.meta["rul_cap"], "window": lie.MODEL.meta["features"]["window"],
         "flights": lie.FLIGHTS, "smooth": lie.SMOOTH, "low": lie.LOW, "high": lie.HIGH,
         "groups": lie.GROUPS, "pens": lie.PENS, "new": new.tolist(), "load": load_by.tolist(),
-        "ladder": [e for e, _ in ladder], "daily": [e for e, _ in daily],
+        "ladder": [e for e, _ in ladder], "daily": [e for e, _ in daily], "boss": BOSS[0],
         "check": {k: detector.params[k] for k in ("mean", "scale", "noise", "longest_repeat", "limits")}
         | {"normal": detector.params["normal"]["drift"]},
     }, separators=(",", ":")) + "\n")
     (SITE / "model.bin.gz").write_bytes(gzip.compress(pack_model(), mtime=0))
     for old in SITE.glob("e*.json"):
         old.unlink()
-    for engine, pens in ladder + daily:
+    for engine, pens in [*ladder, *daily, BOSS]:
         game = load(engine, pens)
         (SITE / f"e{engine}.json").write_text(json.dumps({
             "engine": engine, "pens": pens, "last": game.last, "left": LEFT,
             "raw": game.raw.tolist()}, separators=(",", ":")) + "\n")
-    groups = {"ladder": fresh[:len(ladder)], "daily": fresh[len(ladder):]}
+    groups = {"ladder": fresh[:len(ladder)], "daily": fresh[len(ladder):-1], "boss": fresh[-1:]}
     (ROOT / "results" / "game_players.json").write_text(json.dumps({
         "players": "simulated", "per_engine_and_kind": 200, "first_time_ideas": FIRST_IDEAS,
         "kinds": KINDS,

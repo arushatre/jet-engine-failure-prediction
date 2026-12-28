@@ -56,7 +56,8 @@ export function read(text, pens, {low, high, flights}) {
   return parts.map(p => [...p].map(c => c === "." ? null : low + LETTERS.indexOf(c) * (high - low) / 63));
 }
 
-export function openRound(rules, model, engine) {
+// tougher is version 2 of the check (game/tougher.py), or null for version 1.
+export function openRound(rules, model, engine, tougher = null) {
   const {sensors, window: W, flights: F, check} = rules, S = sensors.length;
   const raw = engine.raw, N = raw.length, {limits} = check, inverse = check.inverse ??= invert(check.normal.cov);
   const members = rules.pens[engine.pens].map(p => p.flatMap(g => rules.groups[g].map(s => sensors.indexOf(s))));
@@ -133,9 +134,44 @@ export function openRound(rules, model, engine) {
           worst = {score: scores[why], why, worn: odd[s], pen: members.findIndex(m => m.includes(s))};
         }
       });
-      found.push({...worst, pens: members.map(m => Math.max(...m.flatMap(s => Object.values(by[s]))))});
+      const top = why => Math.max(...by.map(b => b[why]));
+      found.push(tougher ? again(z, i, [top("drift"), top("noisy"), unfamiliar], worst) : worst);
     }
     return found;
+  }
+
+  // Version 2: a small trained formula over the first check's scores and how each group wore.
+  const groups = Object.values(rules.groups).map(g => g.map(s => sensors.indexOf(s)));
+  function again(z, i, first, worst) {
+    const wear = groups.map(m => {
+      const size = m.reduce((a, s) => a + rules.load[s] ** 2, 0);
+      const upTo = (end, flights) => {
+        let sum = 0;
+        for (let k = end - flights + 1; k <= end; k++) for (const s of m) sum += (z[k][s] - rules.new[s]) * rules.load[s];
+        return sum / size / flights;
+      };
+      return {level: upTo(i, 20), changes: [15, 35].map(b => upTo(i, 10) - upTo(i - b, 10))};
+    });
+    const {mean, sd, weights, intercept, limit} = tougher;
+    const x = [...wear.map(w => w.level), ...wear.map(w => w.changes[0]), ...wear.map(w => w.changes[1]), ...first]
+      .map((v, k) => (v - mean[k]) / sd[k]);
+    const odds = skip => {
+      const y = x.map((v, k) => skip.includes(k) ? 0 : v);
+      let total = intercept, at = y.length;
+      y.forEach((v, k) => { total += v * weights[k]; });
+      for (let a = 0; a < y.length; a++) for (let b = a; b < y.length; b++) total += y[a] * y[b] * weights[at++];
+      return total;
+    };
+    // The reason is whatever, put back to normal, would calm it the most.
+    const all = odds([]), reasons = [{skip: [12, 13, 14], ...worst}];
+    groups.forEach((m, g) => {
+      const pen = members.findIndex(p => p.includes(m[0])), rest = wear.filter((_, k) => k !== g);
+      const change = wear[g].changes[1];
+      reasons.push({skip: [4 + g, 8 + g], why: change < 0 ? "healed" : x[8 + g] < 0 ? "still" : "fast", pen},
+        {skip: [g], why: "level", worn: wear[g].level > rest.reduce((a, w) => a + w.level, 0) / rest.length, pen});
+    });
+    const {skip, ...reason} = reasons.reduce((a, b) => odds(b.skip) < odds(a.skip) ? b : a);
+    return {...reason, score: 1 / (1 + Math.exp(-all)) / limit};
   }
 
   return {engine, members, shown, trend, judge(lines) {

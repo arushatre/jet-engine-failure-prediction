@@ -50,5 +50,13 @@ def score(params, features):
     return 1 / (1 + np.exp(-odds)) / params["limit"]
 
 
+def judge_with(params):
+    """The same answer as lie.judge, with version 2 in place of version 1."""
+    def judge(rounds, lies):
+        x = measure(lie.frame(rounds, lies), rounds[0].line, len(lies))
+        return lie.judge(rounds, lies)[0], score(params, x)
+    return judge
+
+
 def load(path):
     return json.loads(path.read_text())
