@@ -279,8 +279,15 @@ function voice() {
 }
 
 // The next gauge nobody has touched, once the ones already drawn make it stand out.
-const unmatched = () => heatOf(verdict.worst) > .3 && !["noisy", "frozen"].includes(verdict.worst.why)
-  ? lines.findIndex(line => line.every(v => v == null)) : -1;
+const wear = pen => {
+  const real = round.trend[pen].slice(-rules.flights);
+  return lines[pen].reduce((sum, v, f) => sum + (v ?? real[f]), 0) / rules.flights;
+};
+const unmatched = () => {
+  if (heatOf(verdict.worst) <= .3 || ["noisy", "frozen"].includes(verdict.worst.why)) return -1;
+  const blank = lines.findIndex(line => line.every(v => v == null)), done = lines.findIndex(line => line.some(v => v != null));
+  return blank >= 0 && done >= 0 && wear(done) < wear(blank) ? blank : -1;  // only if the drawn one does look better
+};
 
 const boss = () => round.engine.engine === rules.boss;
 
@@ -434,7 +441,7 @@ function tabs() {
   const daily = rules.daily[today() % rules.daily.length];
   $("lie-tabs").replaceChildren(...rules.ladder.map((id, k) => make(wins[id] ? `${k + 1} ✓` : `${k + 1}`,
     `Engine ${k + 1} of ${rules.ladder.length}${wins[id] ? ", fooled" : ""}`, mode.level === k, () => play({level: k}))),
-  make(wins[rules.boss] ? "Boss ✓" : "Boss", "The boss: a tougher AI, trained on lies that worked", mode.level === rules.ladder.length, () => play({level: rules.ladder.length})),
+  make(wins[rules.boss] ? "Boss ✓" : "Boss", "The boss: a tougher AI, trained on simulated lies that worked", mode.level === rules.ladder.length, () => play({level: rules.ladder.length})),
   make(wins[daily] ? "Today's ✓" : "Today's", "Today's engine, the same for everyone", !!mode.daily, () => play({daily: true})));
 }
 
@@ -446,8 +453,9 @@ async function get(name, how = "json") {
 
 let turn = 0;
 async function play(how, against = null) {
-  const mine = ++turn;
+  const mine = ++turn, held = game.contains(document.activeElement);
   mode = how;
+  if (state === "scanning") { state = "asleep"; scan = null; }  // the old round never ends under a new one
   const id = how.engine ?? (how.daily ? rules.daily[today() % rules.daily.length] : [...rules.ladder, rules.boss][how.level]);
   let engine;
   try {
@@ -474,6 +482,7 @@ async function play(how, against = null) {
   buildStrips();
   tabs();
   wake();
+  if (held && !game.contains(document.activeElement)) strips[0].pad.focus({preventScroll: true});  // its button has gone
 }
 
 function wake() {
@@ -579,7 +588,7 @@ async function load() {
 
 $("lie-send").onclick = send;
 $("lie-share").onclick = share;
-$("lie-over").onclick = () => { play(mode, dare); $("lie-untimed").focus(); };
+$("lie-over").onclick = () => play(mode, dare);
 $("lie-sound").onclick = () => sound($("lie-sound").getAttribute("aria-pressed") !== "true");
 if (saved.get("sound", false)) addEventListener("pointerdown", () => sound(true), {once: true});  // browsers want a tap first
 $("lie-untimed").onclick = () => {

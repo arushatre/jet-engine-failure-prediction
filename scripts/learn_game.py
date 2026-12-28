@@ -149,6 +149,11 @@ def better(result):
     return bool(result["gain_95"][0] > 0 and result["false_alarms"]["v2"] <= result["false_alarms"]["v1"])
 
 
+def release(result, against_live):
+    """It must beat the first check and, once there is one, the boss in use."""
+    return better(result) and (against_live is None or better(against_live))
+
+
 def split(attempt):
     """Engines for training and for testing, drawn again for every attempt."""
     units = np.random.default_rng(6 + attempt).permutation(np.arange(1, 101))
@@ -170,7 +175,7 @@ def learn(saved, attempt, live):
     against_live = compare(by["test"], params, live) if live else None
     report = {"trained_on": "players" if saved else "simulated players", "tested_on": "simulated players",
               "lies_that_worked": worked, "engines": {k: len(v) for k, v in by.items()},
-              "test": result, "released": better(result) and (live is None or better(against_live))}
+              "test": result, "released": release(result, against_live)}
     if live:
         report["against_the_live_boss"] = {k: {"live" if v == "v1" else "new": n for v, n in against_live[k].items()}
                                            for k in ("caught", "false_alarms")} | {"gain_95": against_live["gain_95"]}

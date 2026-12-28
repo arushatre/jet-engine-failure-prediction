@@ -46,7 +46,7 @@ def render():
 <tbody>
 {chr(10).join(rows)}
 </tbody></table></div>
-<p class="note">“Lies caught” counts lies the flight estimate fell for. False alarms are untouched recordings called fake. The rule was set before the first attempt: release only if it catches more and raises no more false alarms. Each attempt had its own test engines, so compare within a row. These lies were tuned against the first AI. When simulated players tune theirs against the boss itself, it catches {share(adapted["caught"])}.</p>
+<p class="note">“Lies caught” counts lies the flight estimate fell for. False alarms are untouched recordings called fake. The rule was set before the first attempt: release only if it catches more and raises no more false alarms. Since attempt 2 it must also beat the boss in use. Each attempt had its own test engines, so compare within a row. These lies were tuned against the first AI. When simulated players tune theirs against the boss itself, it catches {share(adapted["caught"])}.</p>
 <details><summary>How often simulated players win, for every engine</summary>
 <div class="tab"><table class="hits">
 <thead><tr><th scope="col">Round</th><th scope="col">Gauges</th><th scope="col">First-time</th><th scope="col">Practised</th><th scope="col">Expert</th></tr></thead>

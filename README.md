@@ -11,7 +11,7 @@ you when not to trust it. (The trust check covers the engines, not the drives.)
 
 A simulated jet engine is about to fail. Redraw its gauges with your finger and make the AI say it is
 healthy, without getting caught. The AI is the real failure model and the real sensor check from this
-repo, running in your browser. Beat five engines, then the boss: a tougher check trained on lies that
+repo, running in your browser. Beat five engines, then the boss: a tougher check trained on simulated lies that
 beat the first one. A link lets a friend try to beat your lie.
 
 - Simulated first-time players win 29% of rounds on the five engines, simulated experts 78%.

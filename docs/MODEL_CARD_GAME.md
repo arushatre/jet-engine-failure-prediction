@@ -17,7 +17,7 @@ Every answer comes from a real model. The browser runs the same code as Python, 
 - 30 flights is the engine model's own alarm line.
 - A pen moves 3 to 7 sensors together, along the direction they wear in. Each keeps its own recorded
   jitter, so the player bends the trend and not the noise. Faking single sensors was tried first, and
-  simulated players won 0 to 2% of rounds.
+  simulated players won almost no rounds (an early trial, with no result file kept).
 - The engines are NASA **training** engines, so the model has seen their honest readings. The test
   engines are never used, because nothing may be tuned on them.
 

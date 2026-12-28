@@ -96,4 +96,7 @@
   .lie-facts,.lie-acts{margin-top:8px}
   .lie-facts{gap:20px}.lie-facts dd{font-size:28px}
 }
+@media (max-width:360px){#lie-goal{white-space:normal}.lie-in{padding-inline:10px;grid-template-columns:92px minmax(0,1fr)}#lie-eye{width:92px}.lie-belief b{font-size:34px}
+  #lie-voice{font-size:14px}.lie-tabs button{flex:none;min-width:31px;padding-inline:5px;font-size:13px}#game .lie-big{padding-inline:18px}}
+@media (max-width:900px) and (max-height:600px){#game h1{font-size:28px}#game .lie-strip{height:calc(var(--tall-phone) * .72)}}
 @media (prefers-reduced-motion:reduce){#game.caught .lie-in{animation:none}#game.won #lie-burst{transition:none}}

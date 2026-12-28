@@ -11,7 +11,7 @@ from api import index
 from game import lie, tougher
 from game.players import KINDS, play
 from scripts import build_record
-from scripts.learn_game import better, split
+from scripts.learn_game import release, split
 
 ROOT = Path(__file__).parents[1]
 SITE = ROOT / "site" / "game"
@@ -132,8 +132,10 @@ def result(caught_more, alarms, before):
 
 
 def test_a_version_is_released_only_if_it_catches_more_without_more_false_alarms():
-    assert better(result(.1, 3, 3))
-    assert not better(result(.1, 4, 3)) and not better(result(-.01, 1, 3)) and not better(result(0, 1, 3))
+    good = result(.1, 3, 3)
+    assert release(good, None) and release(good, good)
+    for bad in (result(.1, 4, 3), result(-.01, 1, 3), result(0, 1, 3)):
+        assert not release(bad, None) and not release(good, bad)
 
 
 def test_the_rehearsal_is_refused_because_it_does_not_beat_the_live_boss():
