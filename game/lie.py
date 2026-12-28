@@ -5,11 +5,13 @@ dying one. Only the trend is bent: every sensor keeps its own recorded jitter. T
 failure model and the real trust check, unchanged. site/game/judge.js is the same code for the browser.
 """
 from dataclasses import dataclass
+from functools import cache
 
 import numpy as np
 import pandas as pd
 
 from rul.artifact import Artifact
+from rul.data import load_train
 from rul.trust import SERVING, Detector
 
 MODEL = Artifact()
@@ -27,6 +29,11 @@ PENS = {2: [["heat", "spin"], ["pressure", "cooling"]],
 # A drawn line is one letter per flight, 64 heights from LOW to HIGH; a dot was not drawn.
 LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
 LOW, HIGH = -0.3, 1.3
+
+
+@cache
+def training_engines():
+    return load_train()
 
 
 def wear_line(train):

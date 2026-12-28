@@ -21,7 +21,6 @@ import numpy as np
 from game import lie
 from game.players import FIRST_IDEAS, KINDS, play
 from rul.artifact import ARTIFACT
-from rul.data import load_train
 
 SITE = ROOT / "site" / "game"
 LEFT = 12  # flights every engine in the game really has left
@@ -30,7 +29,7 @@ DAILY = 28
 
 
 def load(engine, pens):
-    train = load_train()
+    train = lie.training_engines()
     past = train[(train["unit"] == engine) & (train["RUL"] >= LEFT)].tail(lie.TAPE)
     return lie.Round(past[lie.SENSORS].to_numpy(float), int(past["cycle"].iloc[-1]), pens,
                      lie.wear_line(train))
@@ -99,7 +98,7 @@ def main():
         ladder, daily = choose(scan)
         counts = dict.fromkeys(KINDS, 200)
         fresh = list(pool.map(rates, [(*pick, 2, counts) for pick in ladder + daily]))
-    new, load_by = lie.wear_line(load_train())
+    new, load_by = lie.wear_line(lie.training_engines())
     SITE.mkdir(parents=True, exist_ok=True)
     detector = lie.DETECTOR
     (SITE / "rules.json").write_text(json.dumps({
