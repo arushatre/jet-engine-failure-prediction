@@ -13,36 +13,42 @@ const saved = {
 };
 
 let rules, model, tougher, round, honest, verdict, lines, strips = [], state = "asleep", mode = {}, dare = null;
-let clock = 0, limit = 0, untimed = false, active = null, scan = null, asked = 0, failed = false;
+let blamed = null, clock = 0, limit = 0, untimed = false, active = null, scan = null, asked = 0, failed = false;
 
 /* The eye */
 const eye = {lid: 1, tilt: 0, x: 0, y: 0, heat: 0, spin: 0, speed: 0, want: {lid: 1, tilt: 0, x: 0, y: 0}};
 $("lie-blades").innerHTML = Array.from({length: 18}, (_, i) =>
   `<path transform="rotate(${i * 20})" d="M-3-24C-9-44-6-62 6-79L17-77C8-60 6-44 5-24Z"/>`).join("");
+$("lie-burst").innerHTML = Array.from({length: 10}, (_, i) =>  // the same blades, thrown across the sky on a win
+  `<path transform="rotate(${i * 36})" d="M0 0C14-12 34-40 20-104L62-94C62-44 34-10 0 0Z"/>`).join("");
 const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
 const SKY = [165, 216, 243], WARN = [255, 205, 96], ALARM = [255, 122, 98], CLEAR = [134, 226, 160];
 
 function drawEye(dt) {
   const ease = calm.matches ? 1 : 1 - Math.exp(-dt / 90), w = eye.want;
   for (const k of ["lid", "tilt", "x", "y"]) eye[k] += (w[k] - eye[k]) * ease;
-  const heat = scan?.heat ?? (verdict && state !== "asleep" ? heatOf(verdict.worst.score) : 0);
+  const heat = scan?.heat ?? (verdict && state !== "asleep" ? heatOf(verdict.worst) : 0);
   eye.heat += (heat - eye.heat) * ease;
-  const sky = state === "won" ? CLEAR : eye.heat < .5 ? mix(SKY, WARN, eye.heat * 2) : mix(WARN, ALARM, eye.heat * 2 - 1);
+  const sky = state === "won" ? CLEAR : state === "lost" && verdict.caught ? ALARM : eye.heat < .5 ? mix(SKY, WARN, eye.heat * 2) : mix(WARN, ALARM, eye.heat * 2 - 1);
   game.style.setProperty("--sky", `rgb(${sky})`);
   game.style.setProperty("--heat", eye.heat.toFixed(3));
+  $("lie-meter").classList.toggle("hot", heat > .5);
   if (!calm.matches) {
     const speed = {asleep: 0, ready: .02, drawing: .06 + .2 * eye.heat, scanning: .3, won: .25}[state] ?? 0;
     eye.speed += (speed - eye.speed) * (1 - Math.exp(-dt / 400));
     eye.spin = (eye.spin + eye.speed * dt) % 360;
-    $("lie-blades").setAttribute("transform", `rotate(${eye.spin})`);
   }
-  $("lie-pupil").setAttribute("transform", `translate(${eye.x * 26} ${eye.y * 22}) scale(${1.15 - .35 * eye.heat})`);
+  const look = `translate(${eye.x * 24} ${eye.y * 20})`;  // blades and hub look the same way, as one iris
+  $("lie-blades").setAttribute("transform", `${look} rotate(${eye.spin})`);
+  $("lie-pupil").setAttribute("transform", `${look} scale(${1.15 - .35 * eye.heat})`);
   const top = -86 + 86 * eye.lid, low = 86 - 60 * eye.lid, t = eye.tilt * 26;
   $("lie-top").setAttribute("d", `M-100-110H100V${top - t}Q0 ${top + 26 * (1 - eye.lid) + 26 * eye.lid} -100 ${top - t}Z`);
   $("lie-low").setAttribute("d", `M-100 110H100V${low}Q0 ${low + 22} -100 ${low}Z`);
 }
 
-const heatOf = score => clamp((score - honest.worst.score) / (1 - honest.worst.score), 0, 1);
+// Half way is the check's real limit, where a lie is caught. The other half shows how far over it is.
+const heatOf = ({score}) => score <= 1 ? clamp((score - honest.worst.score) / (1 - honest.worst.score), 0, 1) / 2
+  : Math.min(1, .5 + (score - 1) / 4);
 
 /* The strips */
 const flipped = strip => FALLS.includes(strip.group);
@@ -55,7 +61,7 @@ const across = (strip, flight) => strip.wide * (.4 + .6 * (flight + .5) / rules.
 function buildStrips() {
   const pens = rules.pens[round.engine.pens];
   game.style.setProperty("--tall", `${{2: 190, 3: 134, 4: 104}[pens.length]}px`);
-  game.style.setProperty("--tall-phone", `${{2: 128, 3: 79, 4: 59}[pens.length]}px`);
+  game.style.setProperty("--tall-phone", `${{2: 124, 3: 79, 4: 59}[pens.length] + (saved.get("played") || dare ? 0 : 20)}px`);
   strips = pens.map(([group], pen) => {
     const box = document.createElement("div"), name = document.createElement("b");
     const canvas = document.createElement("canvas"), pad = document.createElement("div");
@@ -66,10 +72,10 @@ function buildStrips() {
     Object.entries({role: "slider", "aria-label": `${NAMES[group]} line. Up and down move it, left and right tilt it.`,
       "aria-valuemin": 0, "aria-valuemax": 100}).forEach(([k, v]) => pad.setAttribute(k, v));
     box.append(canvas, name, pad);
-    const strip = {box, canvas, pad, group, pen, tip: null, level: null, slope: 0};
+    const strip = {box, canvas, name, pad, group, pen, tip: null, level: null, slope: 0};
     pad.addEventListener("pointerdown", e => begin(e, strip));
     pad.addEventListener("pointermove", e => move(e, strip));
-    for (const end of ["pointerup", "pointercancel"]) pad.addEventListener(end, () => finish(strip));
+    for (const end of ["pointerup", "pointercancel"]) pad.addEventListener(end, e => { if (e.pointerId === strip.id) finish(strip); });
     pad.addEventListener("keydown", e => keys(e, strip));
     describe(strip);
     return strip;
@@ -126,7 +132,7 @@ function paint(s, now) {
   const real = Array.from({length: F}, (_, f) => [across(s, f), spot(s, shown[N - F + f])]);
   path(past, INK, 1.6);
   const touched = line.some(v => v != null);
-  path(real, touched && !over ? "#c92f1b55" : HOT, over ? 2.5 : 1.6, over ? [6, 5] : []);
+  path(real, touched && !over ? "#c92f1b99" : HOT, over ? 2.5 : 1.6, over ? [6, 5] : []);
   if (dare?.lines && over) path(dare.lines[s.pen].flatMap((v, f) => v == null ? [] : [[across(s, f), spot(s, v)]]), "#5b7688", 2, [2, 5]);
   for (let f = 0, run = []; f <= F; f++) {
     if (f < F && line[f] != null) { run.push(f); continue; }
@@ -141,20 +147,22 @@ function paint(s, now) {
     run = [];
   }
   if (state === "ready" && !dare && s.pen === 0 && !touched && !calm.matches && now - asked < 9000) {
-    const t = clamp((now - asked) % 2200 / 1300, 0, 1), y = spot(s, trend[N - F - 1]);  // show the gesture
+    // Show the gesture, never an answer: a wave like this one is caught.
+    const t = clamp((now - asked) % 2200 / 1300, 0, 1), x = k => Math.min(across(s, k * (F - 1)), wide - 11);
+    const y = k => spot(s, trend[N - F - 1]) - Math.sin(k * 9) * tall * .17;
     c.globalAlpha = .4;
-    path([[across(s, 0), y], [across(s, t * (F - 1)) + .1, y]], INK, 4);
+    path(Array.from({length: Math.ceil(t * 24) + 1}, (_, k) => [x(Math.min(t, k / 24)), y(Math.min(t, k / 24))]), INK, 4);
     c.globalAlpha = 1;
     c.beginPath();
-    c.arc(across(s, t * (F - 1)), y, 9, 0, 7);
+    c.arc(x(t), y(t), 9, 0, 7);
     c.fillStyle = INK;
     c.fill();
   }
   if (scan && !over) {
-    c.fillStyle = INK;
+    c.fillStyle = scan.held ? HOT : INK;
     c.fillRect(across(s, scan.at) - 1.5, 0, 3, tall);
   }
-  if (over && verdict.caught && (verdict.worst.pen === s.pen || verdict.worst.pen === null)) {
+  if ((over || scan?.held) && verdict.caught && (verdict.worst.pen === s.pen || verdict.worst.pen === null)) {
     const f = verdict.worst.flight, v = line[f] ?? trend[N - F + f];
     c.beginPath();
     c.arc(clamp(across(s, f), 16, wide - 16), clamp(spot(s, v), 16, tall - 16), 13, 0, 7);
@@ -177,6 +185,8 @@ function start() {
   state = "drawing";
   clock = performance.now();
   $("lie-send").disabled = false;
+  $("lie-untimed").hidden = true;
+  $("lie-over").hidden = false;
 }
 
 function begin(e, s) {
@@ -224,7 +234,7 @@ function keys(e, s) {
 
 /* What the AI makes of it. Judged as it would be sent, so nothing changes at the end. */
 const asSent = () => read(write(lines, rules), lines.length, rules);
-const flightsLeft = v => Math.round(v);
+const flightsLeft = v => Math.floor(v);  // so 29.9 never reads as the 30 it has to reach
 
 function react() {
   if (!model) return;
@@ -232,11 +242,18 @@ function react() {
   const hot = state === "drawing" && verdict.worst.score > 1;
   if (hot && !wasHot) buzz(25);
   wasHot = hot;
-  strips.forEach((s, p) => s.box.classList.toggle("odd", state === "drawing" && verdict.worst.score > .9 && verdict.worst.pen === p));
-  $("lie-goal").textContent = !verdict.healthy ? `Get it to ${rules.healthy}.` : hot ? "Now calm it down." : "Good. Send it!";
+  const next = state === "drawing" ? unmatched() : -1;
+  blamed = next >= 0 ? next : state === "drawing" && verdict.worst.score > .9 ? verdict.worst.pen : null;
+  strips.forEach((s, p) => {
+    s.box.classList.toggle("odd", blamed === p);
+    s.name.dataset.note = next >= 0 ? " still looks bad" : " looks off";
+  });
+  $("lie-send").classList.toggle("part", lines.some(line => line.every(v => v == null)));
+  $("lie-goal").textContent = state === "scanning" ? "\u00a0" : !verdict.healthy ? `Get it to ${rules.healthy}.` : hot ? "Now calm it down." : "Good. Send it!";
   $("lie-left").textContent = flightsLeft(verdict.belief);
   say(voice());
-  $("lie-meter").setAttribute("aria-valuenow", Math.round(heatOf(verdict.worst.score) * 100));
+  $("lie-meter").setAttribute("aria-valuenow", Math.round(heatOf(verdict.worst) * 100));
+  $("lie-meter").setAttribute("aria-valuetext", verdict.caught ? "over the line, it would catch you" : "under the line");
 }
 
 function complaint(past) {
@@ -244,22 +261,26 @@ function complaint(past) {
   if (why === "healed") return past ? `${name} got better, and engines never heal.` : `${name} got better? Engines never heal.`;
   if (why === "still") return past ? `${name} hardly aged, and every engine ages.` : `${name} hardly aged. Everything ages.`;
   if (why === "fast") return `${name} ${past ? "aged" : "is aging"} too fast.`;
-  if (why === "unfamiliar") return past ? "No engine it has ever seen looks like that." : "I've never seen an engine do that.";
+  if (why === "unfamiliar") return past ? "Together, those gauges look like no engine it has ever seen." : "I've never seen an engine do that.";
   if (why === "noisy") return past ? `${name} jumped too sharply.` : `${name} just jumped. Why?`;
   if (why === "frozen") return past ? `${name} stopped moving, and real gauges never do.` : `${name} stopped moving.`;
   const how = worn ? "worn" : "healthy";
-  return past ? `${name} looked too ${how} next to the other gauges.` : `${name} looks too ${how} next to the rest.`;
+  const rest = strips.length > 2 ? "the other gauges" : NAMES[strips[1 - pen].group];
+  return `${name} ${past ? "looked" : "looks"} too ${how} next to ${rest}.`;
 }
 
 function voice() {
   if (state === "ready") return boss() ? "I’ve seen your tricks. Go on." : "This one is nearly finished.";
-  const blank = lines.findIndex(line => line.every(v => v == null)), done = lines.findIndex(line => line.some(v => v != null));
-  if (blank >= 0 && done >= 0 && heatOf(verdict.worst.score) > .6)
-    return `If ${NAMES[strips[done].group]} is fine, why is ${NAMES[strips[blank].group]} failing?`;
+  const blank = unmatched();
+  if (blank >= 0) return `If ${NAMES[strips[lines.findIndex(line => line.some(v => v != null))].group]} is fine, why is ${NAMES[strips[blank].group]} failing?`;
   if (verdict.worst.score > 1) return complaint();
-  if (heatOf(verdict.worst.score) > .6) return `Hmm. ${complaint()}`;
+  if (heatOf(verdict.worst) > .3) return `Hmm. ${complaint()}`;
   return verdict.healthy ? "Looks healthy to me." : verdict.belief > honest.belief + 6 ? "Maybe it isn't so bad…" : "Still looks worn out.";
 }
+
+// The next gauge nobody has touched, once the ones already drawn make it stand out.
+const unmatched = () => heatOf(verdict.worst) > .3 && !["noisy", "frozen"].includes(verdict.worst.why)
+  ? lines.findIndex(line => line.every(v => v == null)) : -1;
 
 const boss = () => round.engine.engine === rules.boss;
 
@@ -315,29 +336,33 @@ function send() {
   strips.forEach(s => { s.box.classList.remove("odd"); s.pad.tabIndex = -1; });
   $("lie-foot").classList.add("off");
   say("Let me check every flight…");
-  scan = {at: 0, heat: 0, began: performance.now(), stop: verdict.caught ? verdict.flights.findIndex(f => f.score > 1) : rules.flights - 1};
+  scan = {at: 0, heat: 0, began: performance.now(), stop: verdict.caught ? verdict.worst.flight : rules.flights - 1};
 }
 
 function stepScan(now) {
-  scan.at = clamp((now - scan.began) / (calm.matches ? 300 : 2200) * rules.flights, 0, scan.stop);
-  scan.heat = heatOf(verdict.flights[Math.floor(scan.at)].score);
-  if (scan.at >= scan.stop) reveal();
+  const gone = (now - scan.began) / (calm.matches ? 300 : 900 + 1500 * scan.stop / rules.flights);
+  scan.at = scan.stop * clamp(gone, 0, 1);
+  scan.heat = heatOf(verdict.flights[Math.floor(scan.at)]);
+  if (gone < 1) return;
+  if (!verdict.caught) return reveal();
+  if (!scan.held) {  // a beat on the flight that gave it away
+    scan.held = now;
+    say("Wait.");
+    buzz(60);
+  }
+  if (now - scan.held > 700) reveal();
 }
 
 function reveal() {
   const {caught, fooled, belief} = verdict, said = flightsLeft(belief), left = round.engine.left;
-  if (caught) {  // the first flight that gave it away
-    const first = verdict.flights[scan.stop];
-    verdict.worst = {...first, flight: scan.stop};
-  }
   state = fooled ? "won" : "lost";
-  scan = caught ? {heat: 1} : fooled ? {heat: 0} : null;
+  scan = caught ? {heat: heatOf(verdict.worst)} : fooled ? {heat: 0} : null;
   game.classList.toggle("caught", caught);
   game.classList.add("over");
   measure();
   buzz(fooled ? [30, 40, 30, 40, 90] : 140);
   sting(fooled ? [392, 523, 659, 784] : caught ? [196, 139] : [220, 208]);
-  if (fooled) {  // rays burst from the eye
+  if (fooled) {  // blades burst from the eye
     const face = $("lie-eye").getBoundingClientRect(), box = game.getBoundingClientRect();
     game.style.setProperty("--eye-x", `${face.left + face.width / 2 - box.left}px`);
     game.style.setProperty("--eye-y", `${face.top + face.height / 2 - box.top}px`);
@@ -345,9 +370,10 @@ function reveal() {
   }
   say(caught ? "Nice try." : fooled ? "Cleared to fly." : "Not buying it.");
   $("lie-title").textContent = caught ? "Caught." : fooled ? "It believed you." : "Not convinced.";
-  $("lie-why").textContent = caught ? `${complaint(true)} It noticed ${rules.flights - scanFlight()} flights from the end.`
+  $("lie-why").textContent = caught ? complaint(true)
     : fooled ? `${verdict.worst.score > .9 ? "You only just got away with it." : "You hid it."} This simulated engine really failed ${left} flights later.`
       : `You weren't caught, but it still expects trouble. It has to say ${rules.healthy} or more.`;
+  $("lie-says").textContent = caught ? "Your story" : "The AI said";
   $("lie-said").textContent = said;
   $("lie-true").textContent = left;
   $("lie-end").hidden = false;
@@ -360,6 +386,9 @@ function reveal() {
     wins[id] = Math.max(wins[id] ?? 0, said);
     saved.set("wins", wins);
   }
+  $("lie-best").textContent = wins[id] ?? "";
+  $("lie-best").parentNode.hidden = !wins[id];
+  saved.set("played", true);
   const next = mode.level != null && fooled && mode.level < rules.ladder.length;
   $("lie-next").textContent = !next ? "Try again" : mode.level + 1 === rules.ladder.length ? "Face the boss" : "Next engine";
   $("lie-next").onclick = () => next ? play({level: mode.level + 1}) : play(mode, dare);
@@ -369,7 +398,6 @@ function reveal() {
   if (matchMedia("(max-width:900px)").matches) game.scrollIntoView({behavior: calm.matches ? "auto" : "smooth"});
   keep(id, fooled, turn);
 }
-const scanFlight = () => verdict.worst.flight;
 
 /* The server judges the lie again and keeps it, with nothing about who sent it. */
 async function keep(engine, fooled, mine) {
@@ -381,7 +409,7 @@ async function keep(engine, fooled, mine) {
   } catch {}
   if (mine !== turn) return;
   $("lie-sent").textContent = !kept ? fooled ? "This lie wasn’t saved, but the win is yours." : ""
-    : fooled ? "Your lie is saved. The next version will be trained on lies like it." : "Saved, without your name.";
+    : fooled ? "Your lie is saved, ready to train the next version." : "Saved, without your name.";
 }
 
 function versus(theirs, mine) {
@@ -427,6 +455,7 @@ async function play(how, against = null) {
     if (id === rules.boss) tougher ??= await get("v2.json");
   } catch { if (mine === turn) trouble(() => play(how, against)); return; }
   if (mine !== turn) return;
+  if (against && against.lines.length !== engine.pens) return play({level: 0});  // a broken dare
   round = openRound(rules, model, engine, id === rules.boss ? tougher : null);
   lines = Array.from({length: engine.pens}, () => Array(rules.flights).fill(null));
   dare = against;
@@ -452,7 +481,9 @@ function wake() {
   honest = round.judge(asSent());
   if (dare) dare.verdict ??= round.judge(dare.lines);
   $("lie-dare").hidden = !dare;
-  $("lie-tabs").hidden = !!dare;  // the dare takes their place until the round ends
+  $("lie-tabs").hidden = !!dare || !saved.get("played");  // nothing to choose before a first round
+  $("lie-untimed").hidden = false;
+  $("lie-over").hidden = true;
   if (dare) $("lie-dare").textContent = dare.verdict.fooled ? `A friend made it say ${flightsLeft(dare.verdict.belief)}. Beat that.` : "A friend tried to fool this one and failed. Your turn.";
   state = "ready";
   asked = performance.now();
@@ -490,7 +521,11 @@ async function share() {
   }
 }
 
-let before = 0;
+let before = 0, away = 0;
+document.addEventListener("visibilitychange", () => {  // the clock waits while the tab is hidden
+  if (document.hidden) away = performance.now();
+  else if (away && state === "drawing") clock += performance.now() - Math.max(away, clock);
+});
 function tick(now) {
   requestAnimationFrame(tick);
   const dt = Math.min(60, now - before);
@@ -508,7 +543,7 @@ function tick(now) {
     $("lie-bar").style.transform = "";
   }
   if (state === "scanning") stepScan(now);
-  const face = $("lie-eye").getBoundingClientRect(), target = active ?? (verdict && state === "drawing" && strips[verdict.worst.pen]);
+  const face = $("lie-eye").getBoundingClientRect(), target = active ?? (verdict && state === "drawing" && strips[blamed]);
   if (scan?.at != null || target) {
     const s = target || strips[Math.floor(strips.length / 2)], r = s.box.getBoundingClientRect();
     const [tx, ty] = scan ? [across(s, scan.at), r.height / 2] : s.tip ?? [r.width * .7, r.height / 2];
@@ -544,10 +579,12 @@ async function load() {
 
 $("lie-send").onclick = send;
 $("lie-share").onclick = share;
+$("lie-over").onclick = () => { play(mode, dare); $("lie-untimed").focus(); };
 $("lie-sound").onclick = () => sound($("lie-sound").getAttribute("aria-pressed") !== "true");
 if (saved.get("sound", false)) addEventListener("pointerdown", () => sound(true), {once: true});  // browsers want a tap first
 $("lie-untimed").onclick = () => {
   untimed = !untimed;
+  $("lie-bar").hidden = untimed;
   $("lie-untimed").textContent = untimed ? "Use the clock" : "No clock, please";
 };
 addEventListener("resize", measure);

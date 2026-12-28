@@ -29,8 +29,22 @@
    "v2": 1
   }
  },
+ "against_the_live_boss": {
+  "caught": {
+   "live": 0.8736681887366818,
+   "new": 0.845509893455099
+  },
+  "false_alarms": {
+   "live": 3,
+   "new": 1
+  },
+  "gain_95": [
+   -0.04798172124904798,
+   -0.009187834955783788
+  ]
+ },
  "sent": 1224,
  "saved": 1224,
  "saved_that_worked": 775,
- "would_be_released": true
+ "would_be_released": false
 }

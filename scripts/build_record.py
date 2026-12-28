@@ -18,10 +18,13 @@ def share(x):
 def render():
     versions = json.loads((ROOT / "results" / "game_versions.json").read_text())["attempts"]
     players = json.loads((ROOT / "results" / "game_players.json").read_text())
-    rows = []
+    adapted = json.loads((ROOT / "results" / "game_adapted.json").read_text())
+    rows, boss = [], max(k for k, a in enumerate(versions, 1) if a["released"])
     for number, attempt in enumerate(versions, 1):
         test = attempt["test"]
-        verdict = "Released. It is the boss." if attempt["released"] else "Rejected: more false alarms."
+        alarms = test["false_alarms"]
+        verdict = ("Released. It is the boss." if number == boss else "Released, then replaced." if attempt["released"]
+                   else "Rejected: more false alarms." if alarms["v2"] > alarms["v1"] else "Rejected: not a clear step up.")
         rows.append(
             f'<tr><th scope="row">Attempt {number}<br><span class="note">{verdict}</span></th>'
             f'<td>{share(test["caught"]["v1"])} → <b>{share(test["caught"]["v2"])}</b></td>'
@@ -34,13 +37,16 @@ def render():
         + "".join(f"<td>{share(row[who])}</td>" for who in ("first-time", "practised", "expert")) + "</tr>"
         for name, row in zip(names, players["ladder"] + players["boss"] + players["daily"], strict=True))
     last = next(a for a in reversed(versions) if a["released"])
-    return f"""<p>The boss trained on {last["lies_that_worked"]:,} lies that beat the first AI, all from {" and ".join(trained)}. It was then tested on {last["test"]["lies"]:,} new lies about {last["test"]["engines"]} engines it had never seen.</p>
+    players_too = any("players" == a["trained_on"] for a in versions if a["released"])
+    status = "A released version has trained on real players’ lies." if players_too else "No version has trained on real players’ lies yet."
+    return f"""<p>Lies that work train the next AI. <b>{status}</b></p>
+<p>The boss trained on {last["lies_that_worked"]:,} lies that beat the first AI, all from {" and ".join(trained)}. It was then tested on {last["test"]["lies"]:,} new lies about {last["test"]["engines"]} engines kept out of its training.</p>
 <div class="box tab"><table>
 <thead><tr><th scope="col">First AI → new AI</th><th scope="col">Lies caught</th><th scope="col">False alarms</th></tr></thead>
 <tbody>
 {chr(10).join(rows)}
 </tbody></table></div>
-<p class="note">“Lies caught” counts lies the flight estimate fell for. False alarms are untouched recordings called fake. The rule was set before the first attempt: release only if it catches more and raises no more false alarms. Each attempt had its own test engines, so compare within a row.</p>
+<p class="note">“Lies caught” counts lies the flight estimate fell for. False alarms are untouched recordings called fake. The rule was set before the first attempt: release only if it catches more and raises no more false alarms. Each attempt had its own test engines, so compare within a row. These lies were tuned against the first AI. When simulated players tune theirs against the boss itself, it catches {share(adapted["caught"])}.</p>
 <details><summary>How often simulated players win, for every engine</summary>
 <div class="tab"><table class="hits">
 <thead><tr><th scope="col">Round</th><th scope="col">Gauges</th><th scope="col">First-time</th><th scope="col">Practised</th><th scope="col">Expert</th></tr></thead>

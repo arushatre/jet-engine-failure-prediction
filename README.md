@@ -16,7 +16,7 @@ beat the first one. A link lets a friend try to beat your lie.
 
 - Simulated first-time players win 29% of rounds on the five engines, simulated experts 78%.
 - The boss's check caught 87% of new lies, against 47% for the first one, with 3 false alarms against 6 on
-  187 honest recordings. An earlier attempt raised more false alarms and was not released.
+  187 honest recordings. It caught 81% when the lies were tuned against it. An earlier attempt raised more false alarms and was not released.
 - So far it has trained on **simulated** lies only. How it works, and what is saved: [game model
   card](docs/MODEL_CARD_GAME.md).
 

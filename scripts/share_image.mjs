@@ -22,7 +22,7 @@ const chrome = spawn(process.env.CHROME ?? '/Applications/Google Chrome.app/Cont
   ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'], {stdio: 'ignore'});
 const wait = ms => new Promise(r => setTimeout(r, ms));
 async function until(what, attempt) {
-  for (let i = 0; i < 100; i++, await wait(200)) {
+  for (let i = 0; i < 300; i++, await wait(200)) {
     try { const value = await attempt(); if (value) return value; } catch {}
   }
   throw new Error(`timed out waiting for ${what}`);

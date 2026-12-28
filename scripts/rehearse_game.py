@@ -17,9 +17,9 @@ import numpy as np
 from fastapi.testclient import TestClient
 
 from api import index
-from game import lie
+from game import lie, tougher
 from game.players import KINDS, play
-from scripts.learn_game import learn
+from scripts.learn_game import LIVE, learn
 
 EACH = 12  # players of each kind on each engine
 
@@ -40,7 +40,7 @@ def main():
     with tempfile.TemporaryDirectory() as folder:
         saved = Path(folder) / "lies.jsonl"
         saved.write_text("".join(json.dumps(row) + "\n" for row in rows.values()))
-        report, _ = learn(str(saved))
+        report, _ = learn(str(saved), 2, tougher.load(LIVE))  # attempt 2's test, so not new evidence
     report |= {"trained_on": "simulated players, through the real save route", "sent": sent, "saved": len(rows),
                "saved_that_worked": sum(row["fooled"] for row in rows.values()),
                "would_be_released": report.pop("released")}

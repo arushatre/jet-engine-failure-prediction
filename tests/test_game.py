@@ -11,6 +11,7 @@ from api import index
 from game import lie, tougher
 from game.players import KINDS, play
 from scripts import build_record
+from scripts.learn_game import better, split
 
 ROOT = Path(__file__).parents[1]
 SITE = ROOT / "site" / "game"
@@ -124,3 +125,23 @@ def test_a_sent_lie_is_judged_again_and_kept_without_its_sender(monkeypatch):
 def test_the_page_shows_the_published_record():
     page = build_record.PAGE.read_text()
     assert build_record.START + build_record.render() + build_record.END in page
+
+
+def result(caught_more, alarms, before):
+    return {"gain_95": [caught_more, .5], "false_alarms": {"v1": before, "v2": alarms}}
+
+
+def test_a_version_is_released_only_if_it_catches_more_without_more_false_alarms():
+    assert better(result(.1, 3, 3))
+    assert not better(result(.1, 4, 3)) and not better(result(-.01, 1, 3)) and not better(result(0, 1, 3))
+
+
+def test_the_rehearsal_is_refused_because_it_does_not_beat_the_live_boss():
+    rehearsal = json.loads((ROOT / "results" / "game_rehearsal.json").read_text())
+    against = rehearsal["against_the_live_boss"]["caught"]
+    assert against["new"] < against["live"] and not rehearsal["would_be_released"]
+
+
+def test_every_attempt_draws_its_own_test_engines():
+    tests = [{u for u, part in split(k).items() if part == "test"} for k in (1, 2, 3, 4)]
+    assert all(a != b for i, a in enumerate(tests) for b in tests[i + 1:])

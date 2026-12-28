@@ -274,12 +274,13 @@ h2.big{font-size:clamp(30px,4.2vw,48px);line-height:1.08;letter-spacing:-.025em;
 <header class="top"><div class="wrap"><b><img src="/favicon.svg" alt="" width="20" height="20">Failcast</b><nav aria-label="On this page"><a href="#game">Play</a><a href="#demo">Break it</a><a href="#public">Forecast</a><a href="#score">Scoreboard</a><a href="#fleet">Engines</a><a href="#limits">Limits</a></nav><a href="https://github.com/arushatre/jet-engine-failure-prediction">Code on GitHub</a></div></header>
 <main id="main" tabindex="-1">
 <section id="game" aria-labelledby="lie-h">
+<svg id="lie-burst" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
 <div class="lie-in">
 <div class="lie-say"><h1 id="lie-h">Can you fool it?</h1>
 <button type="button" id="lie-sound" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l6 5V4L8 9Z"/><path class="on" d="M17 8.5a5 5 0 0 1 0 7M19.5 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="m17 9.5 5 5m0-5-5 5"/></svg></button>
 <p id="lie-pitch">This engine is about to fail. Redraw its gauges so the AI says it’s healthy.</p></div>
 <svg id="lie-eye" viewBox="-100 -100 200 200" aria-hidden="true"><defs><clipPath id="lie-clip"><circle r="84"/></clipPath></defs>
-<circle r="98" fill="#10222f"/><circle r="91" fill="#fff"/><circle r="84" fill="#10222f"/>
+<circle r="98" fill="#10222f"/><circle r="91" fill="#fff"/><circle r="83" fill="#10222f"/>
 <g clip-path="url(#lie-clip)"><g id="lie-blades" fill="#dfeaf1"></g>
 <g id="lie-pupil"><circle r="33" fill="#10222f"/><path d="M0 0c4-9 17-7 17 5 0 14-18 20-29 10-13-12-8-35 11-38" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g>
 <path id="lie-top" fill="#fff" stroke="#10222f" stroke-width="5" d="M-100-110H100V0Q0 26 -100 0Z"/><path id="lie-low" fill="#fff" stroke="#10222f" stroke-width="5" d="M-100 110H100V26Q0 48 -100 26Z"/></g></svg>
@@ -289,15 +290,16 @@ h2.big{font-size:clamp(30px,4.2vw,48px);line-height:1.08;letter-spacing:-.025em;
 <button type="button" class="lie-alt" id="lie-retry" hidden>Try again</button></div>
 <div class="lie-play">
 <p id="lie-dare" hidden></p>
-<div class="lie-tabs" id="lie-tabs" role="group" aria-label="Choose an engine"></div>
+<div class="lie-tabs" id="lie-tabs" role="group" aria-label="Choose an engine" hidden></div>
 <div id="lie-strips"><div class="lie-strip"></div><div class="lie-strip"></div></div>
 <div class="lie-foot" id="lie-foot"><div id="lie-clock"><span id="lie-seconds">20 seconds</span><i id="lie-bar"></i></div>
 <button type="button" class="lie-link" id="lie-untimed">No clock, please</button>
+<button type="button" class="lie-link" id="lie-over" hidden>Start over</button>
 <button type="button" class="lie-big" id="lie-send" disabled>Send it</button></div>
 <div id="lie-end" hidden>
 <p class="lie-key"><span><i></i>You drew</span><span><i class="t"></i>What really happened</span></p>
 <h2 id="lie-title" tabindex="-1"></h2><p id="lie-why"></p>
-<dl class="lie-facts"><div><dt>The AI said</dt><dd><span id="lie-said"></span> flights</dd></div><div><dt>The truth</dt><dd><span id="lie-true"></span> flights</dd></div></dl>
+<dl class="lie-facts"><div><dt id="lie-says">The AI said</dt><dd><span id="lie-said"></span> flights</dd></div><div><dt>The truth</dt><dd><span id="lie-true"></span> flights</dd></div><div hidden><dt>Your best</dt><dd id="lie-best"></dd></div></dl>
 <p id="lie-friend" hidden></p>
 <div class="lie-acts"><button type="button" class="lie-big" id="lie-next">Try again</button><button type="button" class="lie-alt" id="lie-share">Dare a friend</button></div>
 <p id="lie-sent" aria-live="polite"></p></div>
@@ -308,16 +310,16 @@ h2.big{font-size:clamp(30px,4.2vw,48px);line-height:1.08;letter-spacing:-.025em;
 <div class="wrap">
 <section id="record" aria-labelledby="record-h">
 <h2 id="record-h">Every version’s record</h2>
-<p>Lies that work train the next AI. <b>No version has trained on real players’ lies yet.</b></p>
 <!-- record -->
-<p>The boss trained on 2,054 lies that beat the first AI, all from simulated players. It was then tested on 1,350 new lies about 25 engines it had never seen.</p>
+<p>Lies that work train the next AI. <b>No version has trained on real players’ lies yet.</b></p>
+<p>The boss trained on 2,054 lies that beat the first AI, all from simulated players. It was then tested on 1,350 new lies about 25 engines kept out of its training.</p>
 <div class="box tab"><table>
 <thead><tr><th scope="col">First AI → new AI</th><th scope="col">Lies caught</th><th scope="col">False alarms</th></tr></thead>
 <tbody>
 <tr><th scope="row">Attempt 1<br><span class="note">Rejected: more false alarms.</span></th><td>37% → <b>83%</b></td><td>4 → <b>7</b> of 179</td></tr>
 <tr><th scope="row">Attempt 2<br><span class="note">Released. It is the boss.</span></th><td>47% → <b>87%</b></td><td>6 → <b>3</b> of 187</td></tr>
 </tbody></table></div>
-<p class="note">“Lies caught” counts lies the flight estimate fell for. False alarms are untouched recordings called fake. The rule was set before the first attempt: release only if it catches more and raises no more false alarms. Each attempt had its own test engines, so compare within a row.</p>
+<p class="note">“Lies caught” counts lies the flight estimate fell for. False alarms are untouched recordings called fake. The rule was set before the first attempt: release only if it catches more and raises no more false alarms. Each attempt had its own test engines, so compare within a row. These lies were tuned against the first AI. When simulated players tune theirs against the boss itself, it catches 81%.</p>
 <details><summary>How often simulated players win, for every engine</summary>
 <div class="tab"><table class="hits">
 <thead><tr><th scope="col">Round</th><th scope="col">Gauges</th><th scope="col">First-time</th><th scope="col">Practised</th><th scope="col">Expert</th></tr></thead>
