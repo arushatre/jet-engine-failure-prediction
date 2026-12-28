@@ -1,21 +1,29 @@
-# Every package the API is deployed with. After changing one of the first six, list what they need:
-# head -8 api/requirements.txt | uv pip compile - -c requirements.txt --python-version 3.12 --python-platform linux
+# Every package the API is deployed with. After changing one of the first seven, list what they need:
+# head -9 api/requirements.txt | uv pip compile - -c requirements.txt --python-version 3.12 --python-platform linux
 fastapi==0.168.5
 pydantic==2.14.4
 lightgbm==4.7.0
 numpy==2.4.6
 pandas==3.1.2
 scipy==1.17.1
+vercel-blob==0.6.6
 # What those need:
 annotated-doc==0.0.7
 annotated-types==0.8.0
 anyio==4.16.0
+h11==0.16.0
+httpcore2==2.18.2
+httpx2==2.18.2
 idna==3.22
 narwhals==2.31.0
 opentelemetry-api==1.46.2
 pydantic-core==2.50.5
 python-dateutil==4.0.0
 starlette==1.11.2
+truststore==0.10.5
 typing-extensions==4.16.0
 typing-inspection==0.4.5
 tzdata==2026.6
+vercel-headers==0.8.0
+vercel-internal-core==0.3.4
+vercel-oidc==0.13.1

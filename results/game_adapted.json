@@ -1,0 +1,12 @@
+{
+ "players": "simulated, correcting their lies against the boss itself",
+ "engines": 25,
+ "lies": 1350,
+ "lies_believed": 1306,
+ "caught": 0.8116385911179173,
+ "won_by_kind": {
+  "first-time": 0.07111111111111111,
+  "practised": 0.22666666666666666,
+  "expert": 0.24888888888888888
+ }
+}

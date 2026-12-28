@@ -1,12 +1,19 @@
-"""Live predictions for one engine at a time. Stateless: nothing sent here is stored."""
+"""Live predictions for one engine at a time, and the lies players send from the game.
+
+Readings sent to /api/predict are never stored. /api/lie stores the lie and nothing about its sender.
+"""
 import ctypes
+import hashlib
 import json
 import math
+import os
 import sys
 import time
+from functools import cache
 from pathlib import Path
 from typing import Annotated
 
+import numpy as np
 import pandas as pd
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -18,6 +25,7 @@ sys.path.insert(0, str(Path(__file__).parents[1]))
 if sys.platform == "linux":  # LightGBM needs this, and Vercel's production machines lack it
     ctypes.CDLL(str(Path(__file__).parent / "lib" / "libgomp.so.1"), mode=ctypes.RTLD_GLOBAL)
 
+from game import lie, tougher
 from rul.artifact import Artifact
 from rul.trust import DONT_TRUST, SERVING, Detector
 
@@ -27,6 +35,11 @@ SENSORS = MODEL.meta["sensors"]
 DETECTOR = Detector.from_json(SERVING.read_text())
 MAX_CYCLES = 600
 MAX_BYTES = 200_000
+GAME = Path(__file__).parents[1] / "site" / "game"
+# shortcut: a cap per running copy of the API, not a global one. The free plan allows 2,000 writes a
+# month and then locks the store for 30 days, so move the count into a database if lies get popular.
+MAX_LIES = 300
+kept = 0
 # Lowest and highest believable reading, and the unit NASA's C-MAPSS paper gives (s15 and s17 have
 # none). Wide enough for all four NASA data sets, but too narrow for a temperature in Celsius,
 # Fahrenheit or Kelvin, or a pressure in bar or kPa.
@@ -155,3 +168,62 @@ def predict(body: History):
     print(json.dumps({"model": reply["model"], "state": reply["state"],
                       "cycles": len(body.cycles), "latency_ms": reply["latency_ms"]}))
     return reply
+
+
+class Lie(BaseModel):
+    """One finished round of "Can you fool it?": the drawn lines as text, as in a dare link."""
+    model_config = ConfigDict(extra="forbid")
+    engine: Annotated[int, Field(ge=1, le=100)]
+    lie: Annotated[str, Field(max_length=4 * lie.FLIGHTS + 3)]
+
+
+@cache
+def game_round(engine):
+    """The engine as the browser got it and its judge, or None when it is not in the game."""
+    rules = json.loads((GAME / "rules.json").read_text())
+    if engine not in [*rules["ladder"], *rules["daily"], rules["boss"]]:
+        return None
+    data = json.loads((GAME / f"e{engine}.json").read_text())
+    line = np.array(rules["new"]), np.array(rules["load"])
+    version = 2 if engine == rules["boss"] else 1
+    judge = lie.judge if version == 1 else tougher.judge_with(tougher.load(GAME / "v2.json"))
+    return lie.Round(np.array(data["raw"]), data["last"], data["pens"], line), version, judge
+
+
+def store(name, record):
+    """Keep one lie in the project's private store. The same lie twice is one file."""
+    import vercel.blob.sync as blob  # only this route needs it, so other calls start faster
+
+    blob.put_blob(name, json.dumps(record).encode(), access="private", allow_overwrite=True,
+                  content_type="application/json")
+
+
+@app.post("/api/lie")
+def keep_lie(body: Lie):
+    """Judge a player's lie again here, so nobody can claim a win, and keep it for training."""
+    global kept
+    found = game_round(body.engine)
+    if found is None:
+        return JSONResponse({"detail": "that engine is not in the game"}, 422)
+    game, version, judge = found
+    try:
+        drawn = lie.read(body.lie, game.pens)
+    except ValueError as error:
+        return JSONResponse({"detail": str(error)}, 422)
+    if np.isnan(drawn).all():
+        return JSONResponse({"detail": "nothing was drawn"}, 422)
+    belief, suspicion = judge([game], [drawn])
+    fooled = bool(lie.fooled(belief, suspicion)[0])
+    reply = {"fooled": fooled, "said": round(float(belief[0]), 2), "saved": False}
+    # The switch: with no store connected, the game works the same and says nothing was saved.
+    if not (os.environ.get("BLOB_STORE_ID") or os.environ.get("BLOB_READ_WRITE_TOKEN")) or kept >= MAX_LIES:
+        return reply
+    record = {**body.model_dump(), "version": version, "fooled": fooled, "said": reply["said"]}
+    digest = hashlib.sha256(json.dumps(record, sort_keys=True).encode()).hexdigest()[:20]
+    try:
+        store(f"lies/{'worked' if fooled else 'failed'}/{digest}.json", record)
+    except Exception as error:  # noqa: BLE001  a full or sleeping store must never spoil a finished round
+        print(json.dumps({"lie": "not saved", "error": type(error).__name__}))
+        return reply
+    kept += 1
+    return reply | {"saved": True}

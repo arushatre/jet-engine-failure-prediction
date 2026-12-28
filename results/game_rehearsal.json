@@ -1,0 +1,50 @@
+{
+ "trained_on": "simulated players, through the real save route",
+ "tested_on": "simulated players",
+ "lies_that_worked": 629,
+ "engines": {
+  "train": 75,
+  "test": 25
+ },
+ "test": {
+  "engines": 25,
+  "lies": 1350,
+  "lies_believed": 1314,
+  "caught": {
+   "v1": 0.4703196347031963,
+   "v2": 0.845509893455099
+  },
+  "gain_95": [
+   0.2806330905456562,
+   0.46575472581921135
+  ],
+  "won_by_player": {
+   "v1": 0.5155555555555555,
+   "v2": 0.15037037037037038
+  },
+  "caught_by_v1_missed_by_v2": 3,
+  "honest_recordings": 187,
+  "false_alarms": {
+   "v1": 6,
+   "v2": 1
+  }
+ },
+ "against_the_live_boss": {
+  "caught": {
+   "live": 0.8736681887366818,
+   "new": 0.845509893455099
+  },
+  "false_alarms": {
+   "live": 3,
+   "new": 1
+  },
+  "gain_95": [
+   -0.04798172124904798,
+   -0.009187834955783788
+  ]
+ },
+ "sent": 1224,
+ "saved": 1224,
+ "saved_that_worked": 775,
+ "would_be_released": false
+}

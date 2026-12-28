@@ -236,7 +236,7 @@ def test_deployed_packages_are_all_pinned_all_needed_and_the_tested_versions():
     assert set(deployed) <= set(tested) and all("==" in line for line in deployed)
     vercel = {"python_version": "3.12", "python_full_version": "3.12.0", "sys_platform": "linux",
               "platform_system": "Linux", "os_name": "posix", "extra": ""}
-    needed = {"fastapi", "pydantic", "lightgbm", "numpy", "pandas", "scipy"}  # the API's imports
+    needed = {"fastapi", "pydantic", "lightgbm", "numpy", "pandas", "scipy", "vercel-blob"}  # the API's imports
     queue = list(needed)
     while queue:
         for need in map(Requirement, requires(queue.pop()) or []):

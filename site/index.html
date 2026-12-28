@@ -3,25 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Failcast: machine failure prediction</title>
-<meta name="description" content="Predicts which jet engines and hard drives will fail next, and for simulated engines says when not to trust the answer. Break a sensor, or read the public drive forecast.">
+<title>Can you fool it? A game by Failcast</title>
+<meta name="description" content="Draw fake gauge readings and make a real failure model call a dying engine healthy, without getting caught. Then see the public hard drive forecast behind it.">
 <link rel="canonical" href="https://jet-engine-failure-prediction.vercel.app/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://jet-engine-failure-prediction.vercel.app/">
-<meta property="og:title" content="Failcast: machine failure prediction">
-<meta property="og:description" content="Predicts which jet engines and hard drives will fail next, and for simulated engines says when not to trust the answer. Break a sensor, or read the public drive forecast.">
+<meta property="og:title" content="Can you fool it? Lie to an AI about a dying jet engine">
+<meta property="og:description" content="Draw fake gauge readings and make a real failure model call a dying engine healthy, without getting caught. Then see the public hard drive forecast behind it.">
 <meta property="og:image" content="https://jet-engine-failure-prediction.vercel.app/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Failcast chart: after a sensor freezes, the answer with checks stays near the truth and the answer without checks drifts away.">
+<meta property="og:image:alt" content="A cartoon jet engine shaped like a suspicious eye, next to the words: Can you fool it?">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Failcast: machine failure prediction">
-<meta name="twitter:description" content="Predicts which jet engines and hard drives will fail next, and for simulated engines says when not to trust the answer. Break a sensor, or read the public drive forecast.">
+<meta name="twitter:title" content="Can you fool it? Lie to an AI about a dying jet engine">
+<meta name="twitter:description" content="Draw fake gauge readings and make a real failure model call a dying engine healthy, without getting caught. Then see the public hard drive forecast behind it.">
 <meta name="twitter:image" content="https://jet-engine-failure-prediction.vercel.app/share.png">
-<meta name="twitter:image:alt" content="Failcast chart: after a sensor freezes, the answer with checks stays near the truth and the answer without checks drifts away.">
+<meta name="twitter:image:alt" content="A cartoon jet engine shaped like a suspicious eye, next to the words: Can you fool it?">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="modulepreload" href="sabotage.js">
+<link rel="modulepreload" href="game/game.js">
+<link rel="modulepreload" href="game/judge.js">
+<link rel="preload" href="game/rules.json" as="fetch" crossorigin>
 <style>
 :root{color-scheme:light dark;--page:#f5f6f8;--card:#fff;--ink:#191b1f;--mut:#5d626b;--rule:#dfe2e7;--edge:#8a8f99;--acc:#205ea8;--on-acc:#fff;--fill:#cfe0f5;--bad:#b3261e;--warn:#9a5b00;--lift:0 1px 2px rgb(20 20 30/.04),0 12px 32px -18px rgb(20 20 30/.18);--ease:cubic-bezier(.2,.8,.2,1)}
 @media (prefers-color-scheme:dark){:root{--page:#131417;--card:#1b1d21;--ink:#ecedf0;--mut:#a0a5ae;--rule:#30333a;--edge:#737884;--acc:#8db8ee;--on-acc:#10131a;--fill:#27466c;--bad:#ff9186;--warn:#f0b45a;--lift:none}}
@@ -262,14 +264,106 @@ html{scroll-padding-top:56px}
 .dtab tbody th span{margin-right:-9em}
 .read:has(.stale) #d-status:not(.failed){inset:-24px auto auto 0}}
 @media (max-width:360px){.top nav{gap:0}.top nav a{padding-inline:4px;font-size:13px}.hits tr>*+*{padding-left:6px}.hits td>i{display:none}} /* all five links and all four columns fit */
+@media (max-width:640px){.top nav{display:none}}
+h2.big{font-size:clamp(30px,4.2vw,48px);line-height:1.08;letter-spacing:-.025em;max-width:24em}
 </style>
+<link rel="stylesheet" href="game/game.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="top"><div class="wrap"><b><img src="/favicon.svg" alt="" width="20" height="20">Failcast</b><nav aria-label="On this page"><a href="#demo">Break it</a><a href="#public">Forecast</a><a href="#score">Scoreboard</a><a href="#fleet">Engines</a><a href="#limits">Limits</a></nav><a href="https://github.com/arushatre/jet-engine-failure-prediction">Code on GitHub</a></div></header>
-<main class="wrap" id="main" tabindex="-1">
+<header class="top"><div class="wrap"><b><img src="/favicon.svg" alt="" width="20" height="20">Failcast</b><nav aria-label="On this page"><a href="#game">Play</a><a href="#demo">Break it</a><a href="#public">Forecast</a><a href="#score">Scoreboard</a><a href="#fleet">Engines</a><a href="#limits">Limits</a></nav><a href="https://github.com/arushatre/jet-engine-failure-prediction">Code on GitHub</a></div></header>
+<main id="main" tabindex="-1">
+<section id="game" aria-labelledby="lie-h">
+<svg id="lie-burst" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
+<div class="lie-in">
+<div class="lie-say"><h1 id="lie-h">Can you fool it?</h1>
+<button type="button" id="lie-sound" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l6 5V4L8 9Z"/><path class="on" d="M17 8.5a5 5 0 0 1 0 7M19.5 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="m17 9.5 5 5m0-5-5 5"/></svg></button>
+<p id="lie-pitch">This engine is about to fail. Redraw its gauges so the AI says it’s healthy.</p></div>
+<svg id="lie-eye" viewBox="-100 -100 200 200" aria-hidden="true"><defs><clipPath id="lie-clip"><circle r="84"/></clipPath></defs>
+<circle r="98" fill="#10222f"/><circle r="91" fill="#fff"/><circle r="83" fill="#10222f"/>
+<g clip-path="url(#lie-clip)"><g id="lie-blades" fill="#dfeaf1"></g>
+<g id="lie-pupil"><circle r="33" fill="#10222f"/><path d="M0 0c4-9 17-7 17 5 0 14-18 20-29 10-13-12-8-35 11-38" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g>
+<path id="lie-top" fill="#fff" stroke="#10222f" stroke-width="5" d="M-100-110H100V0Q0 26 -100 0Z"/><path id="lie-low" fill="#fff" stroke="#10222f" stroke-width="5" d="M-100 110H100V26Q0 48 -100 26Z"/></g></svg>
+<div class="lie-mind"><p id="lie-voice" aria-live="polite">Shh. It’s waking up…</p>
+<p class="lie-belief"><b id="lie-left">–</b> <span>flights left, it thinks.<br><span id="lie-goal">Get it to 30.</span></span></p>
+<div class="lie-meter"><span id="lie-sus">Suspicion</span><i id="lie-meter" role="meter" aria-labelledby="lie-sus" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></i></div>
+<button type="button" class="lie-alt" id="lie-retry" hidden>Try again</button></div>
+<div class="lie-play">
+<p id="lie-dare" hidden></p>
+<div class="lie-tabs" id="lie-tabs" role="group" aria-label="Choose an engine" hidden></div>
+<div id="lie-strips"><div class="lie-strip"></div><div class="lie-strip"></div></div>
+<div class="lie-foot" id="lie-foot"><div id="lie-clock"><span id="lie-seconds">20 seconds</span><i id="lie-bar"></i></div>
+<button type="button" class="lie-link" id="lie-untimed">No clock, please</button>
+<button type="button" class="lie-link" id="lie-over" hidden>Start over</button>
+<button type="button" class="lie-big" id="lie-send" disabled>Send it</button></div>
+<div id="lie-end" hidden>
+<p class="lie-key"><span><i></i>You drew</span><span><i class="t"></i>What really happened</span></p>
+<h2 id="lie-title" tabindex="-1"></h2><p id="lie-why"></p>
+<dl class="lie-facts"><div><dt id="lie-says">The AI said</dt><dd><span id="lie-said"></span> flights</dd></div><div><dt>The truth</dt><dd><span id="lie-true"></span> flights</dd></div><div hidden><dt>Your best</dt><dd id="lie-best"></dd></div></dl>
+<p id="lie-friend" hidden></p>
+<div class="lie-acts"><button type="button" class="lie-big" id="lie-next">Try again</button><button type="button" class="lie-alt" id="lie-share">Dare a friend</button></div>
+<p id="lie-sent" aria-live="polite"></p></div>
+<p class="lie-note">Every lie you send is kept, without your name, to train a tougher AI.</p>
+</div></div>
+<noscript><p class="lie-in">The game needs JavaScript. The forecast and results below don’t.</p></noscript>
+</section>
+<div class="wrap">
+<section id="record" aria-labelledby="record-h">
+<h2 id="record-h">Every version’s record</h2>
+<!-- record -->
+<p>Lies that work train the next AI. <b>No version has trained on real players’ lies yet.</b></p>
+<p>The boss trained on 2,054 lies that beat the first AI, all from simulated players. It was then tested on 1,350 new lies about 25 engines kept out of its training.</p>
+<div class="box tab"><table>
+<thead><tr><th scope="col">First AI → new AI</th><th scope="col">Lies caught</th><th scope="col">False alarms</th></tr></thead>
+<tbody>
+<tr><th scope="row">Attempt 1<br><span class="note">Rejected: more false alarms.</span></th><td>37% → <b>83%</b></td><td>4 → <b>7</b> of 179</td></tr>
+<tr><th scope="row">Attempt 2<br><span class="note">Released. It is the boss.</span></th><td>47% → <b>87%</b></td><td>6 → <b>3</b> of 187</td></tr>
+</tbody></table></div>
+<p class="note">“Lies caught” counts lies the flight estimate fell for. False alarms are untouched recordings called fake. The rule was set before the first attempt: release only if it catches more and raises no more false alarms. Since attempt 2 it must also beat the boss in use. Each attempt had its own test engines, so compare within a row. These lies were tuned against the first AI. When simulated players tune theirs against the boss itself, it catches 81%.</p>
+<details><summary>How often simulated players win, for every engine</summary>
+<div class="tab"><table class="hits">
+<thead><tr><th scope="col">Round</th><th scope="col">Gauges</th><th scope="col">First-time</th><th scope="col">Practised</th><th scope="col">Expert</th></tr></thead>
+<tbody>
+<tr><th scope="row">Engine 1</th><td>2</td><td>56%</td><td>88%</td><td>94%</td></tr>
+<tr><th scope="row">Engine 2</th><td>3</td><td>32%</td><td>56%</td><td>80%</td></tr>
+<tr><th scope="row">Engine 3</th><td>3</td><td>31%</td><td>64%</td><td>76%</td></tr>
+<tr><th scope="row">Engine 4</th><td>4</td><td>14%</td><td>56%</td><td>83%</td></tr>
+<tr><th scope="row">Engine 5</th><td>4</td><td>14%</td><td>35%</td><td>57%</td></tr>
+<tr><th scope="row">Boss</th><td>3</td><td>26%</td><td>76%</td><td>94%</td></tr>
+<tr><th scope="row">Daily 1</th><td>4</td><td>39%</td><td>73%</td><td>96%</td></tr>
+<tr><th scope="row">Daily 2</th><td>4</td><td>24%</td><td>72%</td><td>96%</td></tr>
+<tr><th scope="row">Daily 3</th><td>4</td><td>47%</td><td>99%</td><td>100%</td></tr>
+<tr><th scope="row">Daily 4</th><td>4</td><td>44%</td><td>76%</td><td>92%</td></tr>
+<tr><th scope="row">Daily 5</th><td>4</td><td>23%</td><td>73%</td><td>89%</td></tr>
+<tr><th scope="row">Daily 6</th><td>4</td><td>18%</td><td>52%</td><td>82%</td></tr>
+<tr><th scope="row">Daily 7</th><td>4</td><td>22%</td><td>42%</td><td>64%</td></tr>
+<tr><th scope="row">Daily 8</th><td>4</td><td>33%</td><td>83%</td><td>95%</td></tr>
+<tr><th scope="row">Daily 9</th><td>4</td><td>24%</td><td>56%</td><td>86%</td></tr>
+<tr><th scope="row">Daily 10</th><td>4</td><td>52%</td><td>96%</td><td>100%</td></tr>
+<tr><th scope="row">Daily 11</th><td>4</td><td>20%</td><td>48%</td><td>62%</td></tr>
+<tr><th scope="row">Daily 12</th><td>4</td><td>27%</td><td>66%</td><td>90%</td></tr>
+<tr><th scope="row">Daily 13</th><td>4</td><td>28%</td><td>70%</td><td>88%</td></tr>
+<tr><th scope="row">Daily 14</th><td>4</td><td>31%</td><td>64%</td><td>78%</td></tr>
+<tr><th scope="row">Daily 15</th><td>4</td><td>32%</td><td>78%</td><td>96%</td></tr>
+<tr><th scope="row">Daily 16</th><td>4</td><td>34%</td><td>91%</td><td>99%</td></tr>
+<tr><th scope="row">Daily 17</th><td>4</td><td>30%</td><td>78%</td><td>91%</td></tr>
+<tr><th scope="row">Daily 18</th><td>4</td><td>35%</td><td>78%</td><td>96%</td></tr>
+<tr><th scope="row">Daily 19</th><td>4</td><td>22%</td><td>52%</td><td>76%</td></tr>
+<tr><th scope="row">Daily 20</th><td>4</td><td>47%</td><td>94%</td><td>99%</td></tr>
+<tr><th scope="row">Daily 21</th><td>4</td><td>37%</td><td>78%</td><td>96%</td></tr>
+<tr><th scope="row">Daily 22</th><td>4</td><td>40%</td><td>86%</td><td>99%</td></tr>
+<tr><th scope="row">Daily 23</th><td>4</td><td>25%</td><td>64%</td><td>79%</td></tr>
+<tr><th scope="row">Daily 24</th><td>4</td><td>26%</td><td>62%</td><td>82%</td></tr>
+<tr><th scope="row">Daily 25</th><td>4</td><td>26%</td><td>44%</td><td>74%</td></tr>
+<tr><th scope="row">Daily 26</th><td>4</td><td>26%</td><td>52%</td><td>82%</td></tr>
+<tr><th scope="row">Daily 27</th><td>4</td><td>25%</td><td>74%</td><td>96%</td></tr>
+<tr><th scope="row">Daily 28</th><td>4</td><td>38%</td><td>88%</td><td>100%</td></tr>
+</tbody></table></div>
+<p class="note">200 simulated players of each kind on each engine. They are my guess at how people draw, not a measurement of people.</p></details>
+<!-- /record -->
+</section>
 <div class="hero">
-<h1>It predicts which machines will die, and tells you when not to trust it.</h1>
+<h2 class="big">It predicts which machines will die, and tells you when not to trust it.</h2>
 <p class="lead">Break a sensor on a simulated jet engine and see whether Failcast catches it, or refuses to answer. For real hard drives, where it has no such check, it published a forecast of 17,914 drives before the results were released. <span id="p-unscored">None of it is scored yet.</span></p>
 <div class="go"><button id="d-go" type="button" disabled>Show me in 20 seconds</button><a href="#public">See the live drive forecast</a>
 <p class="note">Built by <a href="https://github.com/arushatre">Arush Atre</a></p></div>
@@ -545,6 +639,7 @@ html{scroll-padding-top:56px}
 </section>
 <script type="module" src="drives.js"></script>
 <script type="module" src="insights.js"></script>
+</div>
 </main>
 <footer><div class="wrap">
 <p>Engine data: NASA C-MAPSS, which is simulated. Drive data: <a href="https://www.backblaze.com/cloud-storage/resources/hard-drive-test-data">Backblaze Hard Drive Test Data</a>, from real drives.</p>
@@ -552,6 +647,7 @@ html{scroll-padding-top:56px}
 <p>Built by <a href="https://github.com/arushatre">Arush Atre</a> with Python, Pandas, scikit-learn and LightGBM. A “flight” here is one cycle in the NASA data.</p>
 <nav aria-label="Project links"><a href="https://github.com/arushatre/jet-engine-failure-prediction/blob/main/LICENSE">Licence</a><a href="https://github.com/arushatre/jet-engine-failure-prediction/blob/main/MODEL_CARD.md">Engine model card</a><a href="https://github.com/arushatre/jet-engine-failure-prediction/blob/main/docs/MODEL_CARD_DRIVES.md">Drive model card</a><a href="/api/docs">API docs</a><a href="https://github.com/arushatre/jet-engine-failure-prediction">Code</a><a href="https://github.com/arushatre/jet-engine-failure-prediction/blob/main/run.py">Code behind the engine numbers</a></nav>
 </div></footer>
+<script type="module" src="game/game.js"></script>
 <script type="module" src="pairs.js"></script>
 <script type="module" src="demo.js"></script>
 <script type="module" src="engines.js"></script>

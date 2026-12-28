@@ -1,0 +1,71 @@
+{
+ "attempts": [
+  {
+   "trained_on": "simulated players",
+   "tested_on": "simulated players",
+   "lies_that_worked": 1425,
+   "engines": {
+    "train": 55,
+    "limit": 20,
+    "test": 25
+   },
+   "test": {
+    "engines": 25,
+    "lies": 1350,
+    "lies_believed": 1283,
+    "caught": {
+     "v1": 0.36944660950896335,
+     "v2": 0.8324240062353858
+    },
+    "gain_95": [
+     0.37647013259215384,
+     0.5505684768218304
+    ],
+    "won_by_player": {
+     "v1": 0.5992592592592593,
+     "v2": 0.15925925925925927
+    },
+    "caught_by_v1_missed_by_v2": 1,
+    "honest_recordings": 179,
+    "false_alarms": {
+     "v1": 4,
+     "v2": 7
+    }
+   },
+   "released": false
+  },
+  {
+   "trained_on": "simulated players",
+   "tested_on": "simulated players",
+   "lies_that_worked": 2054,
+   "engines": {
+    "train": 75,
+    "test": 25
+   },
+   "test": {
+    "engines": 25,
+    "lies": 1350,
+    "lies_believed": 1314,
+    "caught": {
+     "v1": 0.4703196347031963,
+     "v2": 0.8736681887366818
+    },
+    "gain_95": [
+     0.3052276090984921,
+     0.4984828462626863
+    ],
+    "won_by_player": {
+     "v1": 0.5155555555555555,
+     "v2": 0.12296296296296297
+    },
+    "caught_by_v1_missed_by_v2": 1,
+    "honest_recordings": 187,
+    "false_alarms": {
+     "v1": 6,
+     "v2": 3
+    }
+   },
+   "released": true
+  }
+ ]
+}
