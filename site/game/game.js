@@ -13,7 +13,7 @@ const saved = {
 };
 
 let rules, model, tougher, round, honest, verdict, lines, strips = [], state = "asleep", mode = {}, dare = null;
-let clock = 0, limit = 0, untimed = false, active = null, scan = null, asked = 0;
+let clock = 0, limit = 0, untimed = false, active = null, scan = null, asked = 0, failed = false;
 
 /* The eye */
 const eye = {lid: 1, tilt: 0, x: 0, y: 0, heat: 0, spin: 0, speed: 0, want: {lid: 1, tilt: 0, x: 0, y: 0}};
@@ -233,7 +233,7 @@ function react() {
   if (hot && !wasHot) buzz(25);
   wasHot = hot;
   strips.forEach((s, p) => s.box.classList.toggle("odd", state === "drawing" && verdict.worst.score > .9 && verdict.worst.pen === p));
-  $("lie-goal").textContent = !verdict.healthy ? `Get it to ${rules.healthy}.` : hot ? "Enough. Now calm it down." : "Enough. Send it!";
+  $("lie-goal").textContent = !verdict.healthy ? `Get it to ${rules.healthy}.` : hot ? "Now calm it down." : "Good. Send it!";
   $("lie-left").textContent = flightsLeft(verdict.belief);
   say(voice());
   $("lie-meter").setAttribute("aria-valuenow", Math.round(heatOf(verdict.worst.score) * 100));
@@ -433,7 +433,7 @@ async function play(how, against = null) {
   active = scan = verdict = null;
   limit = (8 + 4 * engine.pens) * 1000;
   game.classList.remove("caught", "won", "over");
-  $("lie-retry").hidden = true;
+  $("lie-retry").hidden = !failed;
   $("lie-pitch").textContent = id === rules.boss ? "A tougher AI, trained on simulated lies that beat the last one."
     : "This engine is about to fail. Redraw its gauges so the AI says it’s healthy.";
   $("lie-end").hidden = true;
@@ -448,7 +448,7 @@ async function play(how, against = null) {
 }
 
 function wake() {
-  if (!model) { say("Shh. It's waking up…"); return; }
+  if (!model) { if (!failed) say("Shh. It's waking up…"); return; }
   honest = round.judge(asSent());
   if (dare) dare.verdict ??= round.judge(dare.lines);
   $("lie-dare").hidden = !dare;
@@ -524,6 +524,7 @@ function tick(now) {
 
 async function load() {
   $("lie-retry").hidden = true;
+  failed = false;
   say("Shh. It's waking up…");
   try {
     rules ??= await get("rules.json");
@@ -538,7 +539,7 @@ async function load() {
       lines = drawn;
       wake();
     }
-  } catch { trouble(); }
+  } catch { failed = true; trouble(); }
 }
 
 $("lie-send").onclick = send;

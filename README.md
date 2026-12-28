@@ -5,9 +5,23 @@ you when not to trust it. (The trust check covers the engines, not the drives.)
 
 **Live demo: https://jet-engine-failure-prediction.vercel.app**
 
-Break a simulated engine's sensor in six ways, or browse the drive forecast and its scoreboard.
+## Can you fool it?
 
-![Breaking a sensor in the Failcast demo](docs/demo.gif)
+![A losing round, then a winning one: gauges are redrawn by finger while a jet engine shaped like an eye grows suspicious](docs/game.gif)
+
+A simulated jet engine is about to fail. Redraw its gauges with your finger and make the AI say it is
+healthy, without getting caught. The AI is the real failure model and the real sensor check from this
+repo, running in your browser. Beat five engines, then the boss: a tougher check trained on lies that
+beat the first one. A link lets a friend try to beat your lie.
+
+- Simulated first-time players win 29% of rounds on the five engines, simulated experts 78%.
+- The boss's check caught 87% of new lies, against 47% for the first one, with 3 false alarms against 6 on
+  187 honest recordings. An earlier attempt raised more false alarms and was not released.
+- So far it has trained on **simulated** lies only. How it works, and what is saved: [game model
+  card](docs/MODEL_CARD_GAME.md).
+
+Below the game: break a simulated engine's sensor in six ways, or browse the drive forecast and its
+scoreboard.
 
 ## In 10 seconds
 
@@ -242,7 +256,9 @@ python3.11 -m venv .venv && .venv/bin/pip install -r requirements.txt
 | Check the published forecast files | `(cd forecasts/2026-09-30 && shasum -a 256 -c SHA256SUMS)` |
 | Check the live site | `.venv/bin/python scripts/verify_live.py` |
 | Measure the live API's speed | `.venv/bin/python scripts/latency.py https://jet-engine-failure-prediction.vercel.app` |
-| Redraw the share image and this page's GIF (needs ffmpeg and Chrome) | `node scripts/share_image.mjs https://jet-engine-failure-prediction.vercel.app/` |
+| Redraw the share image and this page's GIF (needs ffmpeg and Chrome) | `node scripts/share_image.mjs` |
+| Rebuild the game's engines and simulated win rates | `.venv/bin/python scripts/build_game.py && .venv/bin/python scripts/build_record.py` |
+| Rehearse the learning loop on simulated lies | `.venv/bin/python scripts/rehearse_game.py` |
 | Download the drive data (about 25 minutes on the author's Mac) | `for q in Q1_2025 Q2_2025 Q3_2025 Q4_2025 Q1_2026 Q2_2026 Q3_2026; do .venv/bin/python -m drives.extract $q; done` |
 | Repeat the drive model choice (needs the drive data; move `results/drives.json` away first) | `.venv/bin/python -m drives.model 182 && .venv/bin/python -m drives.model 90` |
 | Score the forecasts (needs the drive data) | `.venv/bin/python -m drives.ledger score` |

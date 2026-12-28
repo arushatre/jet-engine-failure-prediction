@@ -138,10 +138,8 @@ def compare(test, params):
             "false_alarms": {"v1": int(total[4]), "v2": int(total[5])}}
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--lies", help="saved lies, one JSON object per line")
-    saved = parser.parse_args().lies
+def learn(saved=None):
+    """Train on the lies, test on unseen players and engines. Returns the report and the new version."""
     units = np.random.default_rng(8).permutation(np.arange(1, 101))
     parts = dict.fromkeys(units[:75], "train") | dict.fromkeys(units[75:], "test")
     long_enough = lie.training_engines().groupby("unit").size() >= lie.TAPE + LEFT + 1
@@ -154,10 +152,17 @@ def main():
     report = {"trained_on": "players" if saved else "simulated players", "tested_on": "simulated players",
               "lies_that_worked": worked, "engines": {k: len(v) for k, v in by.items()},
               "test": result, "released": release}
+    return report, params
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--lies", help="saved lies, one JSON object per line")
+    report, params = learn(parser.parse_args().lies)
     attempts = json.loads(HISTORY.read_text())["attempts"] if HISTORY.exists() else []
     HISTORY.write_text(json.dumps({"attempts": [*attempts, report]}, indent=1) + "\n")
     print(json.dumps(report, indent=1))
-    if release:
+    if report["released"]:
         (ROOT / "site" / "game" / "v2.json").write_text(json.dumps(params, separators=(",", ":")) + "\n")
 
 

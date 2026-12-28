@@ -17,7 +17,8 @@
 .lie-say p{margin-top:10px;font-size:18px;line-height:1.4;font-weight:500;max-width:32ch}
 #lie-eye{grid-area:eye;justify-self:center;display:block;width:min(100%,330px);margin-block:14px;overflow:visible}
 .lie-mind{grid-area:mind;text-align:center}
-#lie-voice{min-height:2.7em;font-size:18px;line-height:1.35;font-weight:600;text-wrap:balance;display:grid;place-items:center}
+#lie-goal{white-space:nowrap}#game #lie-title:focus-visible{outline:none}
+#lie-voice{height:2.7em;font-size:18px;line-height:1.35;font-weight:600;text-wrap:balance;display:grid;place-items:center}
 .lie-belief{display:flex;justify-content:center;align-items:baseline;gap:10px;font-weight:600}
 .lie-belief b{font-size:56px;line-height:1;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 .lie-meter{display:flex;align-items:center;gap:10px;margin:10px auto 0;max-width:330px;font-size:14px;font-weight:600}
@@ -68,7 +69,7 @@
   .lie-say p{margin-top:4px;font-size:16px;line-height:1.3;max-width:none}
   #lie-eye{width:118px;margin-block:10px}
   .lie-mind{text-align:left}
-  #lie-voice{font-size:15px;line-height:1.25;min-height:2.5em;display:block}
+  #lie-voice{font-size:15px;line-height:1.25;height:2.5em;display:block}
   .lie-belief{justify-content:flex-start;gap:7px;font-size:14px}.lie-belief b{font-size:40px}
   .lie-meter{margin:6px 0 0;gap:8px}
   .lie-strip{height:var(--tall-phone,86px)}
