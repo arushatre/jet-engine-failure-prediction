@@ -2,8 +2,9 @@
 
 `python scripts/build_game.py` scans all 100 training engines, then measures the chosen ones again with
 new random players, so a lucky scan cannot flatter them. Takes about a minute on 4 cores.
-Writes site/game/{rules.json,model.bin,e<engine>.json} and results/game_players.json.
+Writes site/game/{rules.json,model.bin.gz,e<engine>.json} and results/game_players.json.
 """
+import gzip
 import json
 import os
 import sys
@@ -24,7 +25,7 @@ from rul.data import load_train
 
 SITE = ROOT / "site" / "game"
 LEFT = 12  # flights every engine in the game really has left
-LADDER = [(2, .40), (3, .32), (3, .25), (4, .20), (4, .13)]  # pens, first-time win rate aimed at
+LADDER = [(2, .45), (3, .33), (3, .26), (4, .19), (4, .13)]  # pens, first-time win rate aimed at
 DAILY = 28
 
 
@@ -41,6 +42,11 @@ def rates(job):
     game, row = load(engine, pens), {"engine": engine, "pens": pens}
     belief, suspicion = lie.judge([game], [np.full((pens, lie.FLIGHTS), np.nan)])
     row |= {"honest": float(belief[0]), "suspicion": float(suspicion.max())}
+    # The careful lie: every gauge simply carries on from where it was, level or slightly worse.
+    joins = game.trend[:, -lie.FLIGHTS - 5:-lie.FLIGHTS].mean(axis=1, keepdims=True)
+    lies = [joins + rise * np.linspace(0, 1, lie.FLIGHTS) for rise in (0, .1, .2)]
+    belief, suspicion = lie.judge([game] * 3, lies)
+    row["careful"] = float(suspicion.max()) if (belief >= lie.HEALTHY).all() else 9.0
     for who, count in counts.items():
         rng = np.random.default_rng([seed, engine, pens, list(KINDS).index(who)])
         _, _, belief, suspicion = play(rng, game, who, count)
@@ -51,7 +57,7 @@ def rates(job):
 def choose(scan):
     """Engines that look honest untouched, beat a careless lie and lose to a careful one."""
     fair = [r for r in scan if len(load(r["engine"], 2).raw) == lie.TAPE and r["suspicion"] < .9
-            and r["honest"] < 20 and r["expert"] >= .7]
+            and r["honest"] < 20 and r["expert"] >= .7 and r["careful"] < .95]
     ladder, used = [], set()
     for pens, aim in LADDER:
         best = min((r for r in fair if r["pens"] == pens and r["engine"] not in used),
@@ -105,7 +111,7 @@ def main():
         "check": {k: detector.params[k] for k in ("mean", "scale", "noise", "longest_repeat", "limits")}
         | {"normal": detector.params["normal"]["drift"]},
     }, separators=(",", ":")) + "\n")
-    (SITE / "model.bin").write_bytes(pack_model())
+    (SITE / "model.bin.gz").write_bytes(gzip.compress(pack_model(), mtime=0))
     for old in SITE.glob("e*.json"):
         old.unlink()
     for engine, pens in ladder + daily:

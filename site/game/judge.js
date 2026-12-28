@@ -115,10 +115,11 @@ export function openRound(rules, model, engine) {
         return sum / 20 - m;
       });
       let distance = 0;
-      const by = gap.map((g, s) => {
+      const odd = [], by = gap.map((g, s) => {
         let pull = 0, sum = 0, square = 0;
         for (let k = 0; k < S; k++) pull += gap[k] * inverse[k][s];
         distance += g * pull;
+        odd.push(pull * rules.load[s] > 0);  // looks more worn than the other sensors imply
         for (let k = i - 9; k <= i; k++) sum += z[k][s];
         for (let k = i - 9; k <= i; k++) square += (z[k][s] - sum / 10) ** 2;
         return {drift: Math.abs(pull) / Math.sqrt(inverse[s][s]) / limits.drift,
@@ -126,9 +127,11 @@ export function openRound(rules, model, engine) {
           frozen: run[s] / check.longest_repeat[s] / limits.frozen};
       });
       const unfamiliar = distance / S / limits.unfamiliar;
-      let worst = {score: unfamiliar, why: "unfamiliar", sensor: null};
+      let worst = {score: unfamiliar, why: "unfamiliar", pen: null};
       by.forEach((scores, s) => {
-        for (const why in scores) if (scores[why] > worst.score) worst = {score: scores[why], why, sensor: s};
+        for (const why in scores) if (scores[why] > worst.score) {
+          worst = {score: scores[why], why, worn: odd[s], pen: members.findIndex(m => m.includes(s))};
+        }
       });
       found.push({...worst, pens: members.map(m => Math.max(...m.flatMap(s => Object.values(by[s]))))});
     }

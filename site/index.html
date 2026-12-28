@@ -21,7 +21,9 @@
 <meta name="twitter:image:alt" content="Failcast chart: after a sensor freezes, the answer with checks stays near the truth and the answer without checks drifts away.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="modulepreload" href="sabotage.js">
+<link rel="modulepreload" href="game/game.js">
+<link rel="modulepreload" href="game/judge.js">
+<link rel="preload" href="game/rules.json" as="fetch" crossorigin>
 <style>
 :root{color-scheme:light dark;--page:#f5f6f8;--card:#fff;--ink:#191b1f;--mut:#5d626b;--rule:#dfe2e7;--edge:#8a8f99;--acc:#205ea8;--on-acc:#fff;--fill:#cfe0f5;--bad:#b3261e;--warn:#9a5b00;--lift:0 1px 2px rgb(20 20 30/.04),0 12px 32px -18px rgb(20 20 30/.18);--ease:cubic-bezier(.2,.8,.2,1)}
 @media (prefers-color-scheme:dark){:root{--page:#131417;--card:#1b1d21;--ink:#ecedf0;--mut:#a0a5ae;--rule:#30333a;--edge:#737884;--acc:#8db8ee;--on-acc:#10131a;--fill:#27466c;--bad:#ff9186;--warn:#f0b45a;--lift:none}}
@@ -262,14 +264,48 @@ html{scroll-padding-top:56px}
 .dtab tbody th span{margin-right:-9em}
 .read:has(.stale) #d-status:not(.failed){inset:-24px auto auto 0}}
 @media (max-width:360px){.top nav{gap:0}.top nav a{padding-inline:4px;font-size:13px}.hits tr>*+*{padding-left:6px}.hits td>i{display:none}} /* all five links and all four columns fit */
+@media (max-width:640px){.top nav{display:none}}
+h2.big{font-size:clamp(30px,4.2vw,48px);line-height:1.08;letter-spacing:-.025em;max-width:24em}
 </style>
+<link rel="stylesheet" href="game/game.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="top"><div class="wrap"><b><img src="/favicon.svg" alt="" width="20" height="20">Failcast</b><nav aria-label="On this page"><a href="#demo">Break it</a><a href="#public">Forecast</a><a href="#score">Scoreboard</a><a href="#fleet">Engines</a><a href="#limits">Limits</a></nav><a href="https://github.com/arushatre/jet-engine-failure-prediction">Code on GitHub</a></div></header>
-<main class="wrap" id="main" tabindex="-1">
+<header class="top"><div class="wrap"><b><img src="/favicon.svg" alt="" width="20" height="20">Failcast</b><nav aria-label="On this page"><a href="#game">Play</a><a href="#demo">Break it</a><a href="#public">Forecast</a><a href="#score">Scoreboard</a><a href="#fleet">Engines</a><a href="#limits">Limits</a></nav><a href="https://github.com/arushatre/jet-engine-failure-prediction">Code on GitHub</a></div></header>
+<main id="main" tabindex="-1">
+<section id="game" aria-labelledby="lie-h">
+<div class="lie-in">
+<div class="lie-say"><h1 id="lie-h">Can you fool it?</h1>
+<p>This engine is about to fail. Redraw its gauges so the AI says it’s healthy.</p></div>
+<svg id="lie-eye" viewBox="-100 -100 200 200" aria-hidden="true"><defs><clipPath id="lie-clip"><circle r="84"/></clipPath></defs>
+<circle r="98" fill="#10222f"/><circle r="91" fill="#fff"/><circle r="84" fill="#10222f"/>
+<g clip-path="url(#lie-clip)"><g id="lie-blades" fill="#dfeaf1"></g>
+<g id="lie-pupil"><circle r="33" fill="#10222f"/><path d="M0 0c4-9 17-7 17 5 0 14-18 20-29 10-13-12-8-35 11-38" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g>
+<path id="lie-top" fill="#fff" stroke="#10222f" stroke-width="5" d="M-100-110H100V0Q0 26 -100 0Z"/><path id="lie-low" fill="#fff" stroke="#10222f" stroke-width="5" d="M-100 110H100V26Q0 48 -100 26Z"/></g></svg>
+<div class="lie-mind"><p id="lie-voice" aria-live="polite">Shh. It’s waking up…</p>
+<p class="lie-belief"><b id="lie-left">–</b> <span>flights left, it thinks.<br>Get it to 30.</span></p>
+<div class="lie-meter"><span id="lie-sus">Suspicion</span><i id="lie-meter" role="meter" aria-labelledby="lie-sus" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></i></div>
+<button type="button" class="lie-alt" id="lie-retry" hidden>Try again</button></div>
+<div class="lie-play">
+<p id="lie-dare" hidden></p>
+<div class="lie-tabs" id="lie-tabs" role="group" aria-label="Choose an engine"></div>
+<div id="lie-strips"><div class="lie-strip"></div><div class="lie-strip"></div></div>
+<div class="lie-foot" id="lie-foot"><div id="lie-clock"><span id="lie-seconds">20 seconds</span><i id="lie-bar"></i></div>
+<button type="button" class="lie-link" id="lie-untimed">No clock, please</button>
+<button type="button" class="lie-big" id="lie-send" disabled>Send it</button></div>
+<div id="lie-end" hidden>
+<p class="lie-key"><span><i></i>You drew</span><span><i class="t"></i>What really happened</span></p>
+<h2 id="lie-title" tabindex="-1"></h2><p id="lie-why"></p>
+<dl class="lie-facts"><div><dt>The AI said</dt><dd><span id="lie-said"></span> flights</dd></div><div><dt>The truth</dt><dd><span id="lie-true"></span> flights</dd></div></dl>
+<p id="lie-friend" hidden></p>
+<div class="lie-acts"><button type="button" class="lie-big" id="lie-next">Try again</button><button type="button" class="lie-alt" id="lie-share">Dare a friend</button></div>
+<p id="lie-sent" aria-live="polite"></p></div>
+</div></div>
+<noscript><p class="lie-in">The game needs JavaScript. The forecast and results below don’t.</p></noscript>
+</section>
+<div class="wrap">
 <div class="hero">
-<h1>It predicts which machines will die, and tells you when not to trust it.</h1>
+<h2 class="big">It predicts which machines will die, and tells you when not to trust it.</h2>
 <p class="lead">Break a sensor on a simulated jet engine and see whether Failcast catches it, or refuses to answer. For real hard drives, where it has no such check, it published a forecast of 17,914 drives before the results were released. <span id="p-unscored">None of it is scored yet.</span></p>
 <div class="go"><button id="d-go" type="button" disabled>Show me in 20 seconds</button><a href="#public">See the live drive forecast</a>
 <p class="note">Built by <a href="https://github.com/arushatre">Arush Atre</a></p></div>
@@ -545,6 +581,7 @@ html{scroll-padding-top:56px}
 </section>
 <script type="module" src="drives.js"></script>
 <script type="module" src="insights.js"></script>
+</div>
 </main>
 <footer><div class="wrap">
 <p>Engine data: NASA C-MAPSS, which is simulated. Drive data: <a href="https://www.backblaze.com/cloud-storage/resources/hard-drive-test-data">Backblaze Hard Drive Test Data</a>, from real drives.</p>
@@ -552,6 +589,7 @@ html{scroll-padding-top:56px}
 <p>Built by <a href="https://github.com/arushatre">Arush Atre</a> with Python, Pandas, scikit-learn and LightGBM. A “flight” here is one cycle in the NASA data.</p>
 <nav aria-label="Project links"><a href="https://github.com/arushatre/jet-engine-failure-prediction/blob/main/LICENSE">Licence</a><a href="https://github.com/arushatre/jet-engine-failure-prediction/blob/main/MODEL_CARD.md">Engine model card</a><a href="https://github.com/arushatre/jet-engine-failure-prediction/blob/main/docs/MODEL_CARD_DRIVES.md">Drive model card</a><a href="/api/docs">API docs</a><a href="https://github.com/arushatre/jet-engine-failure-prediction">Code</a><a href="https://github.com/arushatre/jet-engine-failure-prediction/blob/main/run.py">Code behind the engine numbers</a></nav>
 </div></footer>
+<script type="module" src="game/game.js"></script>
 <script type="module" src="pairs.js"></script>
 <script type="module" src="demo.js"></script>
 <script type="module" src="engines.js"></script>

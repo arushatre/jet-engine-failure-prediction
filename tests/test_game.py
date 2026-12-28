@@ -16,9 +16,10 @@ PLAYERS = json.loads((ROOT / "results" / "game_players.json").read_text())
 ENGINES = RULES["ladder"] + RULES["daily"]
 NODE = """
 import fs from "node:fs";
+import {gunzipSync} from "node:zlib";
 const {readModel, read, openRound} = await import(process.argv[1] + "/judge.js");
 const at = name => fs.readFileSync(process.argv[1] + "/" + name);
-const rules = JSON.parse(at("rules.json")), file = at("model.bin");
+const rules = JSON.parse(at("rules.json")), file = gunzipSync(at("model.bin.gz"));
 const model = readModel(file.buffer.slice(file.byteOffset, file.byteOffset + file.length));
 console.log(JSON.stringify(JSON.parse(fs.readFileSync(0)).map(({engine, lies}) => {
   const round = openRound(rules, model, JSON.parse(at(`e${engine}.json`)));
