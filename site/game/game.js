@@ -270,7 +270,7 @@ function complaint(past) {
 }
 
 function voice() {
-  if (state === "ready") return boss() ? "I’ve seen your tricks. Go on." : "This one is nearly finished.";
+  if (state === "ready") return boss() ? "I’ve seen better lies than yours." : "This one is nearly finished.";
   const blank = unmatched();
   if (blank >= 0) return `If ${NAMES[strips[lines.findIndex(line => line.some(v => v != null))].group]} is fine, why is ${NAMES[strips[blank].group]} failing?`;
   if (verdict.worst.score > 1) return complaint();
@@ -356,7 +356,7 @@ function stepScan(now) {
 function reveal() {
   const {caught, fooled, belief} = verdict, said = flightsLeft(belief), left = round.engine.left;
   state = fooled ? "won" : "lost";
-  scan = caught ? {heat: heatOf(verdict.worst)} : fooled ? {heat: 0} : null;
+  scan = null;
   game.classList.toggle("caught", caught);
   game.classList.add("over");
   measure();
