@@ -20,14 +20,14 @@ const eye = {lid: 1, tilt: 0, x: 0, y: 0, heat: 0, spin: 0, speed: 0, want: {lid
 $("lie-blades").innerHTML = Array.from({length: 18}, (_, i) =>
   `<path transform="rotate(${i * 20})" d="M-3-24C-9-44-6-62 6-79L17-77C8-60 6-44 5-24Z"/>`).join("");
 const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
-const SKY = [165, 216, 243], WARN = [255, 205, 96], ALARM = [255, 122, 98];
+const SKY = [165, 216, 243], WARN = [255, 205, 96], ALARM = [255, 122, 98], CLEAR = [134, 226, 160];
 
 function drawEye(dt) {
   const ease = calm.matches ? 1 : 1 - Math.exp(-dt / 90), w = eye.want;
   for (const k of ["lid", "tilt", "x", "y"]) eye[k] += (w[k] - eye[k]) * ease;
   const heat = scan?.heat ?? (verdict && state !== "asleep" ? heatOf(verdict.worst.score) : 0);
   eye.heat += (heat - eye.heat) * ease;
-  const sky = eye.heat < .5 ? mix(SKY, WARN, eye.heat * 2) : mix(WARN, ALARM, eye.heat * 2 - 1);
+  const sky = state === "won" ? CLEAR : eye.heat < .5 ? mix(SKY, WARN, eye.heat * 2) : mix(WARN, ALARM, eye.heat * 2 - 1);
   game.style.setProperty("--sky", `rgb(${sky})`);
   game.style.setProperty("--heat", eye.heat.toFixed(3));
   if (!calm.matches) {
@@ -55,11 +55,11 @@ const across = (strip, flight) => strip.wide * (.4 + .6 * (flight + .5) / rules.
 function buildStrips() {
   const pens = rules.pens[round.engine.pens];
   game.style.setProperty("--tall", `${{2: 190, 3: 134, 4: 104}[pens.length]}px`);
-  game.style.setProperty("--tall-phone", `${{2: 128, 3: 92, 4: 76}[pens.length]}px`);
+  game.style.setProperty("--tall-phone", `${{2: 128, 3: 84, 4: 61}[pens.length]}px`);
   strips = pens.map(([group], pen) => {
     const box = document.createElement("div"), name = document.createElement("b");
     const canvas = document.createElement("canvas"), pad = document.createElement("div");
-    box.className = "lie-strip";
+    box.className = FALLS.includes(group) ? "lie-strip falls" : "lie-strip";
     name.textContent = NAMES[group];
     pad.className = "lie-pad";
     pad.tabIndex = 0;
@@ -287,6 +287,12 @@ function reveal() {
   state = fooled ? "won" : "lost";
   scan = caught ? {heat: 1} : fooled ? {heat: 0} : null;
   game.classList.toggle("caught", caught);
+  if (fooled) {  // rays burst from the eye
+    const face = $("lie-eye").getBoundingClientRect(), box = game.getBoundingClientRect();
+    game.style.setProperty("--eye-x", `${face.left + face.width / 2 - box.left}px`);
+    game.style.setProperty("--eye-y", `${face.top + face.height / 2 - box.top}px`);
+    game.classList.add("won");
+  }
   say(caught ? "Nice try." : fooled ? "Cleared to fly." : "Not buying it.");
   $("lie-title").textContent = caught ? "Caught." : fooled ? "It believed you." : "Not convinced.";
   $("lie-why").textContent = caught ? `${complaint(true)} It noticed ${rules.flights - scanFlight()} flights from the end.`
@@ -297,6 +303,7 @@ function reveal() {
   $("lie-end").hidden = false;
   $("lie-foot").hidden = true;
   $("lie-friend").hidden = !dare;
+  $("lie-tabs").hidden = false;
   if (dare) $("lie-friend").textContent = versus(dare.verdict, verdict);
   const wins = saved.get("wins", {}), id = round.engine.engine;
   if (fooled) {
@@ -357,7 +364,7 @@ async function play(how, against = null) {
   dare = against;
   active = scan = verdict = null;
   limit = (8 + 4 * engine.pens) * 1000;
-  game.classList.remove("caught");
+  game.classList.remove("caught", "won");
   $("lie-end").hidden = true;
   $("lie-foot").hidden = false;
   $("lie-foot").classList.remove("off");
@@ -374,6 +381,7 @@ function wake() {
   honest = round.judge(asSent());
   if (dare) dare.verdict ??= round.judge(dare.lines);
   $("lie-dare").hidden = !dare;
+  $("lie-tabs").hidden = !!dare;  // the dare takes their place until the round ends
   if (dare) $("lie-dare").textContent = dare.verdict.fooled ? `A friend made it say ${flightsLeft(dare.verdict.belief)}. Beat that.` : "A friend tried to fool this one and failed. Your turn.";
   state = "ready";
   asked = performance.now();

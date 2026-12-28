@@ -1,7 +1,10 @@
 /* The game's own world: a flat sky that heats up with the AI's real suspicion, an engine for an eye,
    and white chart paper. The rest of the page keeps its own style. */
 #game{--sky:#a5d8f3;--ink2:#10222f;--paper:#fff;--hot:#c92f1b;background:var(--sky);color:var(--ink2);
-  color-scheme:light;margin:0;padding:20px 0 28px;overflow:hidden}
+  color-scheme:light;margin:0;position:relative;isolation:isolate;padding:20px 0 28px;overflow:hidden}
+#game::before{content:"";position:absolute;z-index:-1;left:var(--eye-x,50%);top:var(--eye-y,50%);width:3200px;height:3200px;margin:-1600px;opacity:0;scale:.2;
+  background:repeating-conic-gradient(#ffffff80 0 10deg,#fff0 0 20deg);border-radius:50%}
+#game.won::before{opacity:1;scale:1;transition:scale .7s cubic-bezier(.2,.8,.2,1),opacity .2s}
 #game :focus-visible{outline:3px solid var(--ink2);outline-offset:3px}
 .lie-in{max-width:1120px;margin:auto;padding-inline:24px;display:grid;gap:0 48px;align-items:start;
   grid-template:"say strips" auto "eye strips" auto "mind strips" 1fr/minmax(0,5fr) minmax(0,6fr)}
@@ -25,6 +28,7 @@
 .lie-strip{position:relative;height:var(--tall,108px);border-radius:10px;background:var(--paper);overflow:hidden;box-shadow:0 0 0 2px var(--ink2)}
 .lie-strip canvas{display:block;width:100%;height:100%;pointer-events:none}
 .lie-strip b{position:absolute;left:10px;top:6px;font-size:14px;line-height:1.2;pointer-events:none}
+.lie-strip.falls b{top:auto;bottom:6px}
 .lie-pad{position:absolute;inset:0 0 0 40%;cursor:crosshair;touch-action:none;-webkit-touch-callout:none}
 #game .lie-pad:focus-visible{outline-offset:-5px;border-radius:12px}
 .lie-strip.odd{box-shadow:0 0 0 4px var(--hot)}
@@ -66,4 +70,4 @@
   .lie-tabs{flex-wrap:nowrap;overflow-x:auto;padding:2px}
   .lie-foot{margin-top:8px}
 }
-@media (prefers-reduced-motion:reduce){#game.caught .lie-in{animation:none}}
+@media (prefers-reduced-motion:reduce){#game.caught .lie-in{animation:none}#game.won::before{transition:none}}
